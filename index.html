@@ -308,6 +308,8 @@ html[data-layout="night"]{--frame:color-mix(in srgb, #dcb87c 46%, transparent);
 html[data-layout="night"] .brand{font-size:20px;letter-spacing:3px;font-weight:400;padding-top:6px}
 html[data-layout="night"] .brand .dot{color:var(--gold);font-size:14px;vertical-align:2px}
 html[data-layout="night"] .rule{display:none}
+/* night hides the rule, so the sections row carries the air under the title itself */
+html[data-layout="night"] .sections{margin-top:12px}
 html[data-layout="night"] .rec-chip{background:none;border:0;color:var(--gold);padding:6px 2px;font-size:14.5px}
 html[data-layout="night"] .row .num{border:0;width:20px;height:auto;font-size:11px;opacity:.55}
 html[data-layout="night"] .row .name{font-size:18px}
@@ -675,17 +677,21 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
   padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 .ts-wrap.open .ts{transform:none}
 .ts-grip{width:38px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--gold) 34%,transparent);margin:9px auto 0;flex:0 0 auto}
+.ts-grip,.ts-seg{touch-action:none}
 .ts-seg{display:flex;gap:6px;justify-content:center;padding:10px 14px 8px;flex:0 0 auto;position:relative}
-.ts-close{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+.ts-close{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;padding:0;line-height:0;
-  border:1.6px solid color-mix(in srgb,var(--gold) 60%,transparent);color:color-mix(in srgb,var(--gold) 88%,var(--ink));
+  border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent;
+  color:color-mix(in srgb,var(--gold) 88%,var(--ink))}
+.ts-close::before{content:'';position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  border:1.3px solid color-mix(in srgb,var(--gold) 58%,transparent);
   background:
     radial-gradient(130% 62% at 50% -12%, rgba(255,255,255,.96), rgba(255,255,255,0) 62%),
     linear-gradient(168deg, rgba(255,255,255,.78), rgba(255,255,255,.26) 46%, color-mix(in srgb,var(--gold) 18%,transparent));
   box-shadow:0 6px 15px rgba(150,112,38,.18), inset 0 1px 0 rgba(255,255,255,.98),
     inset 0 -1px 0 color-mix(in srgb,var(--gold) 20%,transparent);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-.ts-close svg{width:20px;height:20px;display:block;flex:0 0 auto}
+.ts-close svg{width:13px;height:13px;display:block;flex:0 0 auto;position:relative}
 #tsGo{margin-bottom:8px}
 #tsSeg button[data-m]{padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
@@ -750,20 +756,26 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 /* ===== بحث ===== */
 .srch-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--muted);opacity:.85}
 .srch-btn svg{width:22px;height:22px}
-.bm-btn{position:absolute;right:44px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--gold);transition:opacity .2s}
+.bm-btn{position:absolute;right:44px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--gold);transition:opacity .2s,filter .2s}
 .bm-btn svg{width:21px;height:21px}
-.bm-btn.none{opacity:.40}
+/* lit = there is a place to go back to; dark = there is none. No text, ever. */
+.bm-btn.none{opacity:.26;filter:none}
+.bm-btn:not(.none){opacity:1;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--gold) 55%,transparent))}
 .bm-btn:active{transform:translateY(-50%) scale(.94)}
 .rec-styles{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin:4px 0 0}
 .rec-list .rec-row{padding:11px 4px;gap:0}
 .rec-list .rec-name{flex:0 0 auto;white-space:nowrap;text-align:right}
 .rec-sp{flex:1 1 auto}
 .rec-pair{display:flex;align-items:center;gap:13px;flex:0 0 auto;margin-inline-start:0}
+.rec-row,.rec-row *{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .rec-pair .sty.disc{margin:0;opacity:1;cursor:pointer;transition:opacity .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .rec-pair .sty.disc.off{opacity:.34}
 .rec-pair .sty.disc.deny{opacity:1;color:#cf4636;border-color:#cf4636;box-shadow:0 0 0 3px rgba(207,70,54,.20)}
-.rec-styles .sty.disc{margin:0;opacity:.40;cursor:pointer;transition:opacity .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
-.rec-styles .sty.disc.on{opacity:1}
+.rec-styles .sty.disc{margin:0;opacity:.38;cursor:pointer;transition:opacity .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease,background .18s ease}
+/* the recording in use is filled and glowing; the other one stays a bare outline */
+.rec-styles .sty.disc.on,.rec-pair .sty.disc.on{opacity:1;color:#33230a;border-color:rgba(255,246,212,.9);
+  background:linear-gradient(166deg,#fbeec4,#e6c887 46%,#c79a45 100%);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 34%,transparent),0 0 13px color-mix(in srgb,var(--gold) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.92)}
 .rec-styles .sty.disc.deny{opacity:1;color:#cf4636;border-color:#cf4636;box-shadow:0 0 0 3px rgba(207,70,54,.20)}
 #search{position:fixed;inset:0;background:var(--bg);z-index:8;display:flex;flex-direction:column;
   transform:translateX(-102%);transition:transform .34s cubic-bezier(.22,.61,.36,1)}
@@ -875,7 +887,7 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
   box-shadow:0 0 0 1px rgba(120,164,214,.55) inset;
   transition:top .16s ease,height .16s ease}
 html[data-layout="night"] #ayahHl{background:rgba(120,160,205,.34);mix-blend-mode:screen;box-shadow:0 0 0 1px rgba(150,190,230,.45) inset}
-.pgfoot{flex:0 0 auto;height:32px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;background:#fff}
+.pgfoot{flex:0 0 auto;height:auto;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 0 8px;background:#fff}
 /* night layouts: the strip under the page takes the page's own dark, and the page
    number badge is true gold whatever the palette's accent is */
 /* night: the control discs read as polished gold - a lit top edge, a soft sheen down the
@@ -909,7 +921,7 @@ html[data-layout="night"] .tg-disc.tg-rg.num .rgn{color:#f0d9a6}
 html[data-layout="night"] .pgwrap{background:var(--bg)}
 html[data-layout="night"] .pgfoot{background:var(--bg);border-top:0}
 html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-shadow:none;color:#dcb87c}
-.pgcart{display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:30px;padding:0 14px;
+.pgcart{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:56px;height:30px;padding:0 14px;
   border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);border-radius:9px;
   background:linear-gradient(180deg,rgba(255,255,255,.70),rgba(0,0,0,.035));
   box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.85);
@@ -1054,7 +1066,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.29</div>
+      <div class="foot">v1.32</div>
     </div>
   </div>
 
@@ -1227,36 +1239,38 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 /* ================= data ================= */
 const SURAHS = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبإ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبإ", "النازعات", "عبس", "التكوير", "الانفطار", "المطففين", "الانشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
 const RECITERS = [
-  {id:'abkar', name:'أبكر', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/idrees-abkar/r1/'},
-  {id:'budair', name:'البدير', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/salah-budair/r1/'},
+  {id:'shatri', name:'أبو بكر الشاطري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/'},
+  {id:'ajmi', name:'أحمد بن علي العجمي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'},
+  {id:'nufais', name:'أحمد النفيس', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/ahmad-nufais/r1/'},
+  {id:'abkar', name:'إدريس أبكر', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/idrees-abkar/r1/'},
   {id:'baleela', name:'بندر بليلة', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/bandar-baleela/r1/'},
-  {id:'jibreel', name:'جبريل', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/'},
-  {id:'juhani', name:'الجهني', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/'},
-  {id:'hudhaifi', name:'الحذيفي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'},
-  {id:'husary', name:'الحصري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'},
-  {id:'husary-j', name:'الحصري', sub:'مجود', base:'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/'},
-  {id:'dosari', name:'الدوسري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/'},
-  {id:'sudais', name:'السديس', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/'},
-  {id:'shatri', name:'الشاطري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abubakr-shatri/r1/'},
-  {id:'shuraim', name:'الشريم', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/'},
-  {id:'tablawi', name:'الطبلاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/'},
-  {id:'tablawi-j', name:'الطبلاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/'},
-  {id:'abdulbasit', name:'عبد الباسط', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'},
-  {id:'abdulbasit-j', name:'عبد الباسط', sub:'مجود', base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/'},
-  {id:'ajmi', name:'العجمي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/'},
-  {id:'afasy', name:'العفاسي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'},
-  {id:'ghamdi', name:'الغامدي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/'},
-  {id:'qasim', name:'القاسم', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/'},
+  {id:'ghamdi', name:'سعد الغامدي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/'},
+  {id:'shuraim', name:'سعود الشريم', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/saud-shuraim/r1/'},
+  {id:'budair', name:'صلاح البدير', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/salah-budair/r1/'},
+  {id:'abdulbasit', name:'عبد الباسط عبد الصمد', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/'},
+  {id:'abdulbasit-j', name:'عبد الباسط عبد الصمد', sub:'مجود', base:'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/'},
+  {id:'sudais', name:'عبد الرحمن السديس', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/'},
+  {id:'zahrani', name:'عبد العزيز الزهراني', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/'},
+  {id:'juhani', name:'عبد الله الجهني', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdullah-juhani/r1/'},
+  {id:'qasim', name:'عبد المحسن القاسم', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/'},
+  {id:'hudhaifi', name:'علي الحذيفي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/'},
+  {id:'muaiqly', name:'ماهر المعيقلي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/'},
+  {id:'muaiqly-j', name:'ماهر المعيقلي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/'},
   {id:'ayyub', name:'محمد أيوب', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'},
+  {id:'jibreel', name:'محمد جبريل', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/'},
+  {id:'minshawi-m', name:'محمد صديق المنشاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/'},
+  {id:'minshawi', name:'محمد صديق المنشاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/'},
+  {id:'tablawi', name:'محمد الطبلاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/'},
+  {id:'tablawi-j', name:'محمد الطبلاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/'},
+  {id:'husary', name:'محمود خليل الحصري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/'},
+  {id:'husary-j', name:'محمود خليل الحصري', sub:'مجود', base:'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/'},
   {id:'banna', name:'محمود علي البنا', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mahmoud-banna/r1/'},
   {id:'banna-j', name:'محمود علي البنا', sub:'مجود', base:'https://cdn.mp3quran.net/audio/mahmoud-banna/r2/'},
+  {id:'afasy', name:'مشاري العفاسي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'},
   {id:'ismail', name:'مصطفى إسماعيل', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mustafa-ismail/r1/'},
   {id:'ismail-j', name:'مصطفى إسماعيل', sub:'مجود', base:'https://cdn.mp3quran.net/audio/mustafa-ismail/r2/'},
-  {id:'muaiqly', name:'المعيقلي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/'},
-  {id:'muaiqly-j', name:'المعيقلي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/'},
-  {id:'minshawi-m', name:'المنشاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/'},
-  {id:'minshawi', name:'المنشاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/'},
-  {id:'qatami', name:'ناصر القطامي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/'}
+  {id:'qatami', name:'ناصر القطامي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/'},
+  {id:'dosari', name:'ياسر الدوسري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/'}
 ];
 const pad3 = n => String(n).padStart(3,'0');
 const urlFor = (rid,n) => RECITERS.find(r=>r.id===rid).base + pad3(n) + '.mp3';
@@ -1468,7 +1482,7 @@ function buildReciterList(){
     b.dataset.name = r.name;
     b.innerHTML = '<span class="rec-name">'+r.name+'</span>'+
       '<span class="rec-pair">'+STYLES.map(sub=>
-        '<span class="sty disc'+(recHasStyle(r, sub) ? '' : ' off')+'" data-sub="'+sub+'" role="button" tabindex="0" aria-label="'+r.name+' — '+sub+'">'+STYLE_MARKS[sub]+'</span>'
+        '<span class="sty disc'+(recHasStyle(r, sub) ? '' : ' off')+((r.name===cur.name && sub===cur.sub) ? ' on' : '')+'" data-sub="'+sub+'" role="button" tabindex="0" aria-label="'+r.name+' — '+sub+'">'+STYLE_MARKS[sub]+'</span>'
       ).join('')+'</span>'+
       '<span class="rec-sp"></span>'+
       '<span class="tick">'+ICON.check+'</span>';
@@ -1504,6 +1518,17 @@ function buildReciterList(){
 function selectReciter(id){
   closeSheet('#recSheet');
   if(id===S.reciter) return;
+  /* a new voice never inherits the old one's playback: the recitation stops, the repeat
+     starts from the first round, and the notification is cleared instead of sitting paused */
+  try{
+    if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
+    S.stopped = true;
+    audio.pause();
+    S.cycle = 0;
+    if(typeof TG !== 'undefined'){ TG.cycle = 0; TG.idx = 0; }
+    paintMediaState(); updateCycle();
+    const c = document.getElementById('tgCycle'); if(c && !(TG && TG.playing)) c.textContent = '';
+  }catch(e){}
   S.reciter = id;
   localStorage.setItem('hifzi.rec', id);
   renderReciterChip(); refreshRows();
@@ -1548,6 +1573,38 @@ function closeSheet(sel){ const el = document.querySelector(sel); if(el) el.clas
 document.querySelectorAll('.sheet-wrap').forEach(w=>{
   w.addEventListener('click', e=>{ if(e.target===w) w.classList.remove('open'); });
 });
+/* ---------- pull the reciter list down by its top edge to close it ----------
+   Only the strip above the list is a grab handle: the grip, the title and the space around
+   the style filters. A finger that lands inside the list scrolls it as usual and never
+   closes the sheet. Released past 44px it closes; short of that it springs back. */
+(function(){
+  const wrap = document.getElementById('recSheet');
+  if(!wrap) return;
+  const sheet = wrap.querySelector('.sheet');
+  const list = document.getElementById('recList');
+  const filters = document.getElementById('recFilters');
+  if(!sheet) return;
+  let drag=false, y0=0, dy=0;
+  sheet.addEventListener('pointerdown', e=>{
+    if(!wrap.classList.contains('open')) return;
+    if(filters && e.target.closest('#recFilters button')) return;
+    if(list){ const lr=list.getBoundingClientRect(); if(e.clientY >= lr.top - 2) return; }
+    drag=true; y0=e.clientY; dy=0; sheet.style.transition='none';
+  }, {passive:true});
+  sheet.addEventListener('pointermove', e=>{
+    if(!drag) return;
+    dy = Math.max(0, e.clientY - y0);
+    sheet.style.transform = 'translateY(' + dy + 'px)';
+  }, {passive:true});
+  const end = ()=>{
+    if(!drag) return;
+    drag=false; sheet.style.transition=''; sheet.style.transform='';
+    if(dy > 44) closeSheet('#recSheet');
+    dy=0;
+  };
+  sheet.addEventListener('pointerup', end);
+  sheet.addEventListener('pointercancel', end);
+})();
 const COVER_MS = 4000;           // cover stays this long, then moves on by itself
 const COVERS = [
   /* every entry here has its image in the package — no option opens on a blank cover */
@@ -1700,11 +1757,10 @@ function leaveApp(){
    screen edge, like her Azkar app. Vertical scrolling and row taps are untouched: a swipe only
    counts when it is clearly horizontal, and an edge tap only when the finger did not move. */
 (function sideSwitch(){
-  const el = document.getElementById('listScroll'); if(!el) return;
   const ORDER = ['read','listen','together'];
   function current(){
     if(document.body.classList.contains('reading')) return 'read';
-    if(window.TG && TG.open) return 'together';
+    if(typeof TG !== 'undefined' && TG.open) return 'together';
     return 'listen';
   }
   function go(dir){
@@ -1718,31 +1774,195 @@ function leaveApp(){
     const btn = document.querySelector(map[ORDER[j]]);
     if(btn) btn.click();
   }
-  let x0=0, y0=0, t0=0, edge=0, down=false;
-  el.addEventListener('pointerdown', e=>{
-    if(e.pointerType === 'mouse' && e.button !== 0) return;
-    x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); down = true;
-    const w = window.innerWidth;
-    edge = (x0 < 26) ? 1 : ((x0 > w-26) ? -1 : 0);   /* right edge = back towards قراءة */
-  }, {passive:true});
-  el.addEventListener('pointerup', e=>{
-    if(!down) return; down = false;
-    const dx = e.clientX-x0, dy = e.clientY-y0, dt = Date.now()-t0;
-    if(Math.abs(dy) > 46 || dt > 800) return;          /* a vertical scroll, not a flip */
-    /* the flip must not also open the surah row that happened to be under the finger */
-    const eatClick = ()=>{
-      const stop = ev=>{
-        /* the section tab click is ours (it performs the flip): let it through */
-        if(ev.target && ev.target.closest && ev.target.closest('.sec-btn')){ window.removeEventListener('click', stop, true); return; }
-        ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true);
+  window.__sideGo = go;
+  window.__sideCurrent = current;
+  /* one binder, three surfaces. `skip` keeps a gesture that starts on a control a tap:
+     a pill, the reciter chip, a style disc or any button never flips the section. */
+  function bind(el, opts){
+    if(!el) return;
+    opts = opts || {};
+    const skip = opts.skip || null;
+    let x0=0, y0=0, t0=0, edge=0, down=false;
+    el.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      if(skip && e.target && e.target.closest && e.target.closest(skip)){ down = false; return; }
+      x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); down = true;
+      const w = window.innerWidth;
+      edge = opts.edge ? ((x0 < 26) ? 1 : ((x0 > w-26) ? -1 : 0)) : 0;
+    }, {passive:true});
+    el.addEventListener('pointerup', e=>{
+      if(!down) return; down = false;
+      const dx = e.clientX-x0, dy = e.clientY-y0, dt = Date.now()-t0;
+      if(Math.abs(dy) > 46 || dt > 800) return;          /* a vertical scroll, not a flip */
+      const eatClick = ()=>{
+        const stop = ev=>{
+          /* the section tab click is ours (it performs the flip): let it through, but keep
+             listening for the real tap that follows, or the flip would also open a row */
+          if(ev.target && ev.target.closest && ev.target.closest('.sec-btn')) return;
+          ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true);
+        };
+        window.addEventListener('click', stop, true);
+        setTimeout(()=>window.removeEventListener('click', stop, true), 420);
       };
+      if(Math.abs(dx) > 56){ eatClick(); go(dx < 0 ? 1 : -1); return; }
+      if(edge && Math.abs(dx) < 12 && Math.abs(dy) < 12){ eatClick(); go(edge); }
+    }, {passive:true});
+    el.addEventListener('pointercancel', ()=>{ down = false; }, {passive:true});
+  }
+  /* the surah list keeps its swipe and its edge taps exactly as they were */
+  bind(document.getElementById('listScroll'), {edge:true, skip:'#search, #tg, #player, .sheet-wrap, .ts-wrap, button, .rec-chip, .sty'});
+  /* the home header strip: everything except the controls inside it */
+  bind(document.querySelector('header.top'), {skip:'button, .rec-chip, .sty, .sw, a, input, .swatches'});
+  /* inside قراءة and معًا the page owns the sideways swipe (it turns pages), so the section
+     flip lives on the strip above the page - the reading top bar, minus its buttons */
+  bind(document.querySelector('.r-top'), {skip:'button, a, input'});
+
+  /* ---- the division selector: سورة / جزء / حزب / ربع ----
+     Same gesture, one level down: the swipe inside the divisions panel moves the division,
+     never the section, because the panel is its own full-screen surface. */
+  const DIV = ['sura','juz','hizb','rub'];
+  function divGo(dir){
+    const i = DIV.indexOf(SR.tab);
+    let j = i + dir;
+    if(j < 0) j = 0;
+    if(j > DIV.length-1) j = DIV.length-1;
+    if(j === i) return;
+    SR.tab = DIV[j]; SR.q = '';
+    const inp = document.getElementById('srInput'); if(inp) inp.value = '';
+    srRender();
+  }
+  function eatNextClick(){
+    const stop = ev=>{
+      if(ev.target && ev.target.closest && ev.target.closest('#srTabs .sr-tab, #recFilters .fbtn')) return;  /* our own chip */
+      ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true);
+    };
+    window.addEventListener('click', stop, true);
+    setTimeout(()=>window.removeEventListener('click', stop, true), 420);
+  }
+  function bindDiv(el, skip){
+    if(!el) return;
+    let x0=0,y0=0,t0=0,down=false;
+    el.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      if(skip && e.target && e.target.closest && e.target.closest(skip)){ down=false; return; }
+      x0=e.clientX; y0=e.clientY; t0=Date.now(); down=true;
+      try{ el.setPointerCapture(e.pointerId); }catch(_){}
+    }, {passive:true});
+    el.addEventListener('pointerup', e=>{
+      if(!down) return; down=false;
+      const dx=e.clientX-x0, dy=e.clientY-y0, dt=Date.now()-t0;
+      if(Math.abs(dy) > 46 || dt > 800) return;
+      if(Math.abs(dx) > 56){ eatNextClick(); divGo(dx < 0 ? 1 : -1); }
+    }, {passive:true});
+    el.addEventListener('pointercancel', ()=>{ down=false; }, {passive:true});
+  }
+  /* the division strip only. The panel body is a card deck in the سورة division and keeps its
+     own drag; a chip tap never moves far enough to count as a swipe, and the click that follows
+     a real swipe is eaten, so the chips stay taps. */
+  bindDiv(document.getElementById('srTabs'));
+
+  /* ---- the style filter: الكل / مرتل / مجود ----
+     The chips live inside the reciter sheet, which has its own pull-down strip above the list.
+     The sideways swipe therefore lives on the list itself: a vertical list that never needed a
+     horizontal gesture, so the filter moves and the sheet still closes by pulling down. */
+  /* ---- the style filter: الكل / مرتل / مجود ----
+     The rows are rebuilt on every filter change, so the gesture is bound to the sheet itself
+     (which never moves) and only arms when the finger lands inside the list. That is why the
+     earlier version failed in one direction: the row under the finger was replaced mid-gesture
+     and the pointerup never came back to the list. */
+  const FILTERS = ['all','مرتل','مجود'];
+  function filterGo(dir){
+    const i = FILTERS.indexOf(S.filter);
+    if(i < 0) return;
+    let j = i + dir;
+    if(j < 0) j = 0;
+    if(j > FILTERS.length-1) j = FILTERS.length-1;
+    if(j === i) return;
+    S.filter = FILTERS[j];
+    try{ localStorage.setItem('hifzi.filter', S.filter); }catch(e){}
+    buildReciterList();
+  }
+  /* bound on the document, not on the sheet: the rows are rebuilt a tick after a filter change,
+     so a row can be detached mid-gesture and the pointerup never reaches the sheet. The document
+     still sees it, and the gesture is only armed when the finger landed inside the list. */
+  let fx0=0, fy0=0, ft0=0, fdown=false;
+  document.addEventListener('pointerdown', e=>{
+    if(e.pointerType === 'mouse' && e.button !== 0){ fdown=false; return; }
+    const inList = !!(e.target && e.target.closest && e.target.closest('#recList'));
+    if(!inList){ fdown=false; return; }
+    const sheet = document.getElementById('recSheet');
+    if(!sheet || !sheet.classList.contains('open')){ fdown=false; return; }
+    fx0=e.clientX; fy0=e.clientY; ft0=Date.now(); fdown=true;
+  }, {passive:true, capture:true});
+  document.addEventListener('pointerup', e=>{
+    if(!fdown) return; fdown=false;
+    const dx=e.clientX-fx0, dy=e.clientY-fy0, dt=Date.now()-ft0;
+    if(Math.abs(dy) > 46 || dt > 800) return;
+    if(Math.abs(dx) > 56){ eatNextClick(); filterGo(dx < 0 ? 1 : -1); }
+  }, {passive:true, capture:true});
+  document.addEventListener('pointercancel', ()=>{ fdown=false; }, {passive:true, capture:true});
+  /* a native drag on a row would swallow the pointerup and kill the gesture mid-way */
+  document.addEventListener('dragstart', e=>{ if(e.target && e.target.closest && e.target.closest('#recList')) e.preventDefault(); }, true);
+})();
+
+/* ---------- up swipe = back exactly one level ----------
+   A fixed ladder, so one gesture can never skip a level or jump to the top:
+   tafsir / divisions panel / any sheet  ->  the player  ->  the reader  ->  the cover.
+   Only surfaces that do not scroll take the gesture: an upward swipe on the surah list is
+   how she scrolls it, and that stays scrolling. */
+(function upBack(){
+  let last = 0;
+  function stepBack(){
+    const ts = document.getElementById('tsWrap');
+    if(ts && ts.classList.contains('open')){ if(typeof tsClose === 'function') tsClose(); return 'tafsir'; }
+    if(typeof SR !== 'undefined' && SR.open){ if(typeof closeSearch === 'function') closeSearch(); return 'search'; }
+    const sh = document.querySelector('.sheet-wrap.open');
+    if(sh){ sh.classList.remove('open'); return 'sheet'; }
+    const pl = document.getElementById('player');
+    const tgEl = document.getElementById('tg');
+    if(pl && pl.classList.contains('open')){
+      /* the reader underneath owns its own history entry: popping here would close both */
+      if(tgEl && tgEl.classList.contains('open')){ pl.classList.remove('open'); return 'player'; }
+      if(typeof closePlayer === 'function') closePlayer();
+      return 'player';
+    }
+    const tg = document.getElementById('tg');
+    if(tg && tg.classList.contains('open')){
+      if(window.tgForceClose) window.tgForceClose();
+      document.body.classList.remove('reading');
+      return 'reader';
+    }
+    if(typeof showCover === 'function'){ showCover(); return 'cover'; }
+    return null;
+  }
+  function onUp(){
+    const now = Date.now();
+    if(now - last < 520) return;        /* a fast double flick still takes one step */
+    const r = stepBack();
+    if(r){
+      last = now;
+      /* the finger that swiped must not also tap whatever it ended on: that tap was closing
+         the player a second way and dragging the reader down with it */
+      const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
       window.addEventListener('click', stop, true);
       setTimeout(()=>window.removeEventListener('click', stop, true), 420);
-    };
-    if(Math.abs(dx) > 56){ eatClick(); go(dx < 0 ? 1 : -1); return; }
-    if(edge && Math.abs(dx) < 12 && Math.abs(dy) < 12){ eatClick(); go(edge); }
-  }, {passive:true});
-  el.addEventListener('pointercancel', ()=>{ down = false; }, {passive:true});
+    }
+  }
+  window.__upBack = onUp;
+  const SKIP = 'button, .sty, .tg-play, .sr-tab, input, .rec-chip';
+  ['header.top', '.tg-stage', '#search .sr-head'].forEach(sel=>{
+    const el = document.querySelector(sel);
+    if(el) upFlick(el, onUp, {ignore:SKIP});
+  });
+  const pl = document.getElementById('player');
+  /* the player's page area: the cover zone above the control row, never the controls */
+  const plEl = document.getElementById('player');
+  if(plEl) upFlick(plEl, onUp, {ignore:'button, .p-rec, .play, .step, .dl-row, input, .tg-play, .rep-card'});
+  document.querySelectorAll('.sheet-wrap').forEach(w=>upFlick(w, onUp, {ignore:'.sheet, button'}));
+  const tsW = document.getElementById('tsWrap');
+  if(tsW) upFlick(tsW, onUp, {ignore:'.ts-body, button'});
+  const srHead = document.querySelector('#search .sr-head');
+  if(srHead) upFlick(srHead, onUp, {ignore:'button, input'});
 })();
 document.addEventListener('visibilitychange', ()=>{
   document.body.classList.toggle('page-hidden', document.hidden);
@@ -1750,6 +1970,21 @@ document.addEventListener('visibilitychange', ()=>{
   else {
     const c = document.getElementById('cover');
     if(c && !c.classList.contains('hide') && !c.classList.contains('gone')) coverVideoPlay();
+    /* the recitation and the repeat keep running while the screen is off, so when the page
+       comes back the screen has to catch up with playback instead of showing a stale ayah */
+    try{
+      if(typeof TG !== 'undefined' && TG.playing && TG.list && TG.list[TG.idx] != null){
+        const t = document.getElementById('tgCycle');
+        if(t) t.textContent = 'الآية ' + arDigits(TG.list[TG.idx]) + ' — المرة ' + (TG.cycle+1) + ' من ' + TG.rep;
+        if(window.hlTick) window.hlTick();
+      }
+      if(audio.duration){
+        setRing(audio.currentTime/audio.duration);
+        const tc = document.getElementById('tCur');
+        if(tc) tc.textContent = fmtTime(audio.currentTime);
+      }
+      paintMediaState(); paintMediaPosition(); updateMediaSession();
+    }catch(e){}
   }
 });
 function armCover(){
@@ -1839,11 +2074,13 @@ function updateMediaSession(){
   try{
     const rec = RECITERS.find(r=>r.id===S.reciter) || RECITERS[0];
     const ms = navigator.mediaSession;
+    /* the artwork must be a real URL the system UI can fetch, not a relative path */
+    const abs = p => { try{ return new URL(p, location.href).href; }catch(e){ return p; } };
     ms.metadata = new MediaMetadata({
       title: 'سورة ' + SURAHS[no-1], artist: rec.name, album: 'القرآن',
       artwork: [
-        {src:'./icon-192.png', sizes:'192x192', type:'image/png'},
-        {src:'./icon-512.png', sizes:'512x512', type:'image/png'}
+        {src:abs('./icon-192.png'), sizes:'192x192', type:'image/png'},
+        {src:abs('./icon-512.png'), sizes:'512x512', type:'image/png'}
       ]
     });
     const jump = d=>{ if(audio.duration) audio.currentTime = Math.max(0, Math.min(audio.duration-0.5, audio.currentTime + d)); };
@@ -1853,14 +2090,25 @@ function updateMediaSession(){
     ms.setActionHandler('seekbackward', d=>jump(-(d.seekOffset||10)));
     ms.setActionHandler('seekforward', d=>jump(d.seekOffset||10));
     ms.setActionHandler('seekto', d=>{ if(d.seekTime!=null && audio.duration) audio.currentTime=Math.min(d.seekTime, audio.duration-0.5); });
-    try{ ms.setActionHandler('nexttrack', ()=>{ if(window.tgNext) window.tgNext(); else if(S.surah<114) pick(S.surah+1); }); }catch(e){}
-    try{ ms.setActionHandler('previoustrack', ()=>{ if(S.surah>1) pick(S.surah-1); }); }catch(e){}
-    try{ ms.setActionHandler('stop', ()=>{ audio.pause(); audio.currentTime = 0; }); }catch(e){}
+    const inTG = (typeof TG !== 'undefined') && TG.playing;
+    try{ ms.setActionHandler('nexttrack', ()=>{ if(inTG && window.tgNext) window.tgNext(); else if(S.surah<114) pick(S.surah+1); }); }catch(e){}
+    try{ ms.setActionHandler('previoustrack', ()=>{ if(inTG && TG.idx>0){ TG.idx--; tgPlayIndex(); } else if(S.surah>1) pick(S.surah-1); }); }catch(e){}
+    /* stop means stop: the recitation ends and the notification goes away */
+    try{ ms.setActionHandler('stop', ()=>{
+      S.stopped = true;
+      if(typeof TG!=='undefined' && TG.playing && window.tgStop) window.tgStop();
+      else { try{ audio.pause(); }catch(e){} audio.currentTime = 0; }
+      paintMediaState();
+    }); }catch(e){}
   }catch(e){}
 }
 function paintMediaState(){
   if(!('mediaSession' in navigator)) return;
-  try{ navigator.mediaSession.playbackState = audio.paused ? 'paused' : 'playing'; }catch(e){}
+  try{
+    /* a stopped recitation must take the notification away with it, not leave it sitting
+       there paused: 'none' is what tells Android to drop the media card */
+    navigator.mediaSession.playbackState = (S.stopped || !audio.src) ? 'none' : (audio.paused ? 'paused' : 'playing');
+  }catch(e){}
 }
 /* progress bar in the Android media notification / lock screen */
 function paintMediaPosition(){
@@ -1882,6 +2130,7 @@ async function prepareSurah(n){
   }
   S.surah = n;
   markCurSurah();
+  try{ bmSave(n, 1, surahStartPage(n), 'listen'); }catch(e){}
   updateMediaSession();
   $('#pName').textContent = SURAHS[n-1];
   renderReciterChip();
@@ -2029,7 +2278,7 @@ $('#playBtn').addEventListener('click', async ()=>{
    never stop the recitation. Nothing in this file pauses audio on visibilitychange, pagehide,
    blur or freeze; the cover video is the only thing that stops when the page is hidden. The
    Media Session block above is what keeps the Android media notification and lock screen alive. */
-audio.addEventListener('play', ()=>{ document.body.classList.add('playing'); updateMediaSession(); paintMediaState(); });
+audio.addEventListener('play', ()=>{ S.stopped = false; document.body.classList.add('playing'); updateMediaSession(); paintMediaState(); });
 audio.addEventListener('pause', ()=>{ document.body.classList.remove('playing'); paintMediaState(); });
 audio.addEventListener('loadedmetadata', ()=>{ $('#tDur').textContent = fmtTime(audio.duration); });
 audio.addEventListener('timeupdate', ()=>{
@@ -2076,6 +2325,9 @@ function openPlayer(n){
 }
 function closePlayer(){
   $('#player').classList.remove('open');
+  /* the reader underneath keeps its own history entry: popping here would close it too */
+  const tgEl = document.getElementById('tg');
+  if(tgEl && tgEl.classList.contains('open')) return;
   if(history.state && history.state.p){ try{ history.back(); }catch(e){} }
 }
 $('#backBtn').addEventListener('click', closePlayer);
@@ -2120,7 +2372,7 @@ const AY_FOLDER = {
   afasy:'Alafasy_64kbps', ajmi:'ahmed_ibn_ali_al_ajamy_128kbps',
   shatri:'Abu_Bakr_Ash-Shaatree_64kbps', jibreel:'Muhammad_Jibreel_64kbps',
   qasim:'Muhsin_Al_Qasim_192kbps', budair:'Salah_Al_Budair_128kbps',
-  ismail:'Mustafa_Ismail_48kbps', tablawi:'Mohammad_al_Tablaway_64kbps',
+   tablawi:'Mohammad_al_Tablaway_64kbps',
   banna:'mahmoud_ali_al_banna_32kbps'
 };
 const AY_COUNT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
@@ -2681,6 +2933,7 @@ $('#shareBtn').addEventListener('click', async (e)=>{
 });
 
 window.tgNext = tgNext;
+window.tgStop = tgStop;
 window.tgIsPlaying = ()=>TG.playing;
 window.tgForceClose = tgForceClose;
 /* ---------- tafsir + gharib: one sheet, three states, off by default, follows the page ---------- */
@@ -2878,8 +3131,14 @@ async function tsAll(){
   const xb = $('#tsXBtn'); if(xb) xb.addEventListener('click', e=>{ e.stopPropagation(); tsClose(); });
   const gb = $('#tsGo'); if(gb) gb.addEventListener('click', ()=>{ const j = TS.jump; tsClose(); if(j){ closeSearch(); tgOpen(j.surah); tgOpenPage(j.page); } });
   const el = $('#ts'); let y0 = null, dy = 0, drag = false;
+  /* the whole top edge of the sheet is a grab handle, not only the gold bar: any finger
+     landing on the top strip (or the tab row) pulls it down. The × keeps its own job. */
+  const TOP_GRAB = 76;
   el.addEventListener('pointerdown', e=>{
-    if(!e.target.closest('.ts-grip,.ts-seg')) return;
+    if(e.target.closest('#tsXBtn, .ts-close')) return;
+    const box = el.getBoundingClientRect();
+    const onTop = (e.clientY - box.top) <= TOP_GRAB;
+    if(!onTop && !e.target.closest('.ts-grip,.ts-seg')) return;
     drag = true; y0 = e.clientY; dy = 0; el.style.transition='none';
   });
   el.addEventListener('pointermove', e=>{
@@ -2890,12 +3149,67 @@ async function tsAll(){
   const end = ()=>{
     if(!drag) return;
     drag = false; el.style.transition=''; el.style.transform='';
-    if(dy > 64) tsClose();
+    if(dy > 44) tsClose();
     y0 = null; dy = 0;
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
   tsPaintSeg(); tsPaintChip();
+})();
+/* ---------- pull up from the bottom edge opens the tafsir sheet ----------
+   The zone is the control row itself, which sits below the page stage, so this never
+   fights the stage's own upward flick (that one still closes the reading view) and it
+   never starts on the page. A finger that lands on a button and lifts without moving is
+   a plain tap: the drag only begins after 12px of upward travel, and once it has begun
+   the release is swallowed so the button underneath does not also fire. */
+(function(){
+  const el = document.getElementById('ts');
+  const bar = document.querySelector('.tg-bar');
+  const cyc = document.getElementById('tgCycle');
+  if(!el || !bar) return;
+  let armed=false, drag=false, y0=0, dy=0, swallow=false;
+  const inside = (x,y)=>{
+    if(TS.open) return false;
+    if(typeof TG === 'undefined' || !TG.open) return false;
+    for(const node of [bar,cyc]){
+      if(!node) continue;
+      const r=node.getBoundingClientRect();
+      if(r.height>0 && x>=r.left && x<=r.right && y>=r.top-6 && y<=r.bottom+6) return true;
+    }
+    return false;
+  };
+  const start=(x,y)=>{ if(!inside(x,y)) return; armed=true; drag=false; y0=y; dy=0; };
+  const move=(y)=>{
+    if(!armed) return;
+    dy = y0 - y;
+    if(!drag){
+      if(dy <= 12) return;
+      drag=true; swallow=true; window.__tsPulling=true;
+      tsOpen(); el.style.transition='none';
+    }
+    const h = el.getBoundingClientRect().height || 400;
+    el.style.transform = 'translateY(' + Math.max(0, h-dy) + 'px)';
+  };
+  const end=()=>{
+    if(!armed) return;
+    if(drag){
+      el.style.transition='';
+      if(dy > 90) el.style.transform='';    /* stays open */
+      else tsClose();                        /* not far enough: back down */
+    }
+    armed=false; drag=false; dy=0;
+    if(window.__tsPulling) setTimeout(()=>{ window.__tsPulling=false; }, 400);
+  };
+  document.addEventListener('pointerdown', e=>start(e.clientX,e.clientY), {passive:true});
+  document.addEventListener('pointermove', e=>{ if(armed) move(e.clientY); }, {passive:true});
+  document.addEventListener('pointerup', end, {passive:true});
+  document.addEventListener('pointercancel', end, {passive:true});
+  document.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) start(t.clientX,t.clientY); }, {passive:true});
+  document.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t&&armed) move(t.clientY); }, {passive:true});
+  document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('click', e=>{
+    if(swallow){ swallow=false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
 })();
 /* page turning inside معًا, so the sheet can follow the page */
 function tgSetPage(p){
@@ -3046,11 +3360,12 @@ function tgLeaf(dir){
   stage.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
 })();
 /* a light upward flick goes back one step; the scrolling lists keep their own gestures */
-upFlick(document.querySelector('.tg-stage'), ()=>{ if(TG.open) tgClose(); });
+/* the up gesture on the page is owned by the back ladder (one level per swipe), so this
+   duplicate handler is gone: it closed the reader while the ladder was closing the player. */
 upFlick(document.querySelector('header.top'), ()=>{ if(!TG.open && !SR.open && !(audio && !audio.paused)) showCover(); });
 /* on the cover, an upward flick leaves the app — never while the recitation is playing */
 upFlick(document.getElementById('cover'), ()=>{ if(!(audio && !audio.paused)) leaveApp(); });
-upFlick(document.getElementById('ts'), ()=>{ if(typeof tsClose === 'function') tsClose(); }, {ignore:'.ts-body'});
+upFlick(document.getElementById('ts'), ()=>{ if(window.__tsPulling) return; if(typeof tsClose === 'function') tsClose(); }, {ignore:'.ts-body'});
 (function(){
   const ls = document.getElementById('listScroll'); if(!ls) return;
   let topAtStart = 0;
@@ -3068,33 +3383,58 @@ function tgTapAyah(s,a){
 }
 window.tgTapAyah = tgTapAyah;
 
-/* ---------- bookmark: one for the whole Quran ---------- */
+/* ---------- bookmark: ONE saved place for the whole app ----------
+   It remembers the last place she was in - the section, the surah, the page and the ayah where
+   it applies. The icon is lit whenever that record exists, in every section, and a tap takes her
+   straight back to it. With nothing saved it stays dark and a tap does nothing at all. */
 var BM = null;
 try{ BM = JSON.parse(localStorage.getItem('hifzi.bm')||'null'); }catch(e){ BM = null; }
+(function migratePerSection(){
+  /* if a per-section record was written before this rule, keep the newest one as the place */
+  try{
+    const all = JSON.parse(localStorage.getItem('hifzi.bms')||'null');
+    if(all && !BM){
+      const list = Object.keys(all).map(k=>({sec:k, ...all[k]})).filter(x=>x && x.p);
+      if(list.length){ list.sort((a,b)=>(b.t||0)-(a.t||0)); BM = list[0]; localStorage.setItem('hifzi.bm', JSON.stringify(BM)); }
+    }
+  }catch(e){}
+})();
+function bmSection(){
+  if(document.body.classList.contains('reading')) return 'read';
+  if(typeof TG !== 'undefined' && TG.open) return 'together';
+  return 'listen';
+}
 function bmPaint(){
   const b = $('#bmBtn'); if(!b) return;
-  const has = !!(BM && BM.p && BM.a);
+  const has = !!(BM && BM.p);
   b.classList.toggle('none', !has);
   b.setAttribute('aria-label', has ? 'مرجعيتي' : 'مرجعيتي — لسه ما فيش موضع محفوظ');
 }
-function bmSave(s, a, p){
-  if(!s || !a) return;
-  const page = p || pageOfAyah(s, a);
+function bmSave(s, a, p, sec){
+  if(!s) return;
+  const page = p || (a ? pageOfAyah(s, a) : null);
   if(!page) return;
-  BM = { s:s, a:a, p:page };
+  BM = { sec: sec || bmSection(), s:s, a:a||1, p:page, t:Date.now() };
   try{ localStorage.setItem('hifzi.bm', JSON.stringify(BM)); }catch(e){}
   bmPaint();
 }
 function bmJump(){
-  if(!(BM && BM.p && BM.a)) return;
-  const want = { p:BM.p, a:BM.a, s:BM.s };
+  if(!(BM && BM.p)) return;
+  const want = { p:BM.p, a:BM.a || 1, s:BM.s, sec:BM.sec || 'together' };
   document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open'));
-  if(!TG.open && window.setSectionActive) window.setSectionActive('together');
+  if(want.sec === 'listen'){
+    if(typeof openPlayer === 'function') openPlayer(want.s || S.surah || 1);
+    return;
+  }
+  /* move the pills the same way a tap would, so the lit pill and the page agree */
+  const pill = document.querySelector(want.sec === 'read' ? '#secRead' : '#secTogether');
+  if(pill) pill.click();
+  else { if(window.setSectionActive) window.setSectionActive('together'); if(want.sec === 'read') document.body.classList.add('reading'); }
   tgOpenPage(want.p);
   let n = 0;
   (function paint(){
     if(TG.page !== want.p) return;
-    if(TG.k > 0 && TG.imgTop != null && TG.imgLeft != null){ TG.surah = want.s; ayShow(want.a); return; }
+    if(TG.k > 0 && TG.imgTop != null && TG.imgLeft != null){ TG.surah = want.s || TG.surah; ayShow(want.a); return; }
     if(++n < 50) setTimeout(paint, 80);
   })();
 }
