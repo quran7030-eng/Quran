@@ -3,7 +3,7 @@
    pages: the Madinah mushaf images from jsDelivr, cached as she reads or when she
           asks for the full download. Kept across app updates.
    audio: never here. Each surah she downloads is stored whole in IndexedDB by the app. */
-const V = '19';
+const V = '20';
 const APP = 'hifzi-';            /* every cache this app owns starts with this */
 const SHELL = APP + 'shell-v' + V;
 const PAGES = APP + 'pages-v1';
@@ -12,7 +12,7 @@ const PAGES_HOST = 'cdn.jsdelivr.net';
 const ASSETS = [
   './', './index.html', './read.html', './manifest.webmanifest', './manifest-quran.webmanifest',
   './icon-192.png', './icon-512.png',
-  './AmiriQuran.woff2',
+  './AmiriQuran.woff2', './uh9.woff2',
   './cover-pin-clean.webp', './cover-pin2-clean.webp', './cover-sky2.webp', './cover-sky3.webp',
   './cover-loop.mp4'
 ];
