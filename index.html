@@ -533,9 +533,16 @@ body.page-hidden .cov-anim *,body.page-hidden .cov-photo{animation-play-state:pa
 .sheet-wrap.open{opacity:1;pointer-events:auto}
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
 .sheet-wrap.open .sheet{transform:none}
-#recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh;touch-action:none}
-#recSheet .sheet>*{touch-action:none}
-#recSheet .sheet #recList,#recSheet .sheet #recList *{touch-action:pan-y}
+#recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
+/* ---------- every bottom sheet pulls down by its own top edge ----------
+   The drag is bound to the wrapper, so the sheet's own top pixel and its rounded corners arm
+   it, not only an inner strip. touch-action:none on the sheet keeps the browser from claiming
+   the gesture as a scroll, so the whole touch stream reaches the page; whatever really scrolls
+   inside (a list, the theme body) declares pan-y itself and keeps scrolling on its own. */
+.sheet-wrap .sheet{touch-action:none}
+.sheet-wrap .sheet .sheet-scroll,.sheet-wrap .sheet .rec-list,#recSheet .sheet #recList,#recSheet .sheet #recList *{touch-action:pan-y}
+.sheet-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;flex:1 1 auto;min-height:0;scrollbar-width:none}
+.sheet-scroll::-webkit-scrollbar{width:0}
 #recSheet .grip,#recSheet .st,#recSheet .filters,#recSheet .sheet>.grip{touch-action:none}
 .grip{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px;flex:0 0 auto}
 .sheet-title{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:6px;flex:0 0 auto}
@@ -627,7 +634,7 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 .tg-play.on .ic-play{display:none}
 .tg-play.on .ic-pause{display:block}
 .tg-play.on{background:color-mix(in srgb,var(--gold) 12%,transparent)}
-.tg-cycle{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);min-height:16px;margin:4px 0 2px;
+.tg-cycle{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);min-height:16px;margin:4px 0 2px;touch-action:none;
   display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .tg-cycle.act{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 14px 6px;
   padding:8px 12px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:14px;
@@ -680,6 +687,11 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
   display:flex;flex-direction:column;max-height:56vh;
   padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 .ts-wrap.open .ts{transform:none}
+/* the tafsir panel's own top edge is a grab handle too: without this the browser claims the
+   downward drag as a scroll and cancels the pointer stream before the drag begins */
+.ts{touch-action:none}
+.ts-body{touch-action:pan-y}
+.ts-idx{touch-action:pan-x}
 .ts-grip{width:38px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--gold) 34%,transparent);margin:9px auto 0;flex:0 0 auto}
 .ts-grip,.ts-seg{touch-action:none}
 .ts-seg{display:flex;gap:6px;justify-content:center;padding:10px 14px 8px;flex:0 0 auto;position:relative}
@@ -1074,7 +1086,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.39</div>
+      <div class="foot">v1.40</div>
     </div>
   </div>
 
@@ -1136,12 +1148,14 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div class="sheet">
     <div class="grip"></div>
     <div class="st">التخزين</div>
+    <div class="sheet-scroll">
     <div class="line"><span>صور المصحف المحفوظة</span><b id="pgCount">—</b></div>
     <div class="line"><span>حالة التخزين على الجهاز</span><b id="pgPersist">—</b></div>
     <button class="big" id="pgDl">نزّل المصحف كامل — ١١٦٫٦ م.ب</button>
     <div class="bar" id="pgBar"><i id="pgFill"></i></div>
     <div class="note" id="pgNote">التنزيل الكامل على واي فاي. ما ينزل شيء بدون طلبك.</div>
     <button class="small" id="pgDel">حذف صور المصحف من الجهاز</button>
+    </div>
   </div>
 </div>
 <div id="tg">
@@ -1201,11 +1215,13 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div class="sheet">
     <div class="grip"></div>
     <div class="sheet-title">الآيات والتكرار</div>
+    <div class="sheet-scroll">
     <div class="rg-row"><span>من الآية</span><div class="stepper"><button class="step" data-w="from" data-d="-1">−</button><b id="rgFromNum">١</b><button class="step" data-w="from" data-d="1">+</button></div></div>
     <div class="rg-row"><span>إلى الآية</span><div class="stepper"><button class="step" data-w="to" data-d="-1">−</button><b id="rgToNum">١</b><button class="step" data-w="to" data-d="1">+</button></div></div>
     <div class="rg-row"><span>عدد المرات</span><div class="stepper"><button class="step" data-w="rep" data-d="-1">−</button><b id="rgRepNum">٣</b><button class="step" data-w="rep" data-d="1">+</button></div></div>
     <div class="note" id="rgNote"></div>
     <button class="big" id="rgGo">تم</button>
+    </div>
   </div>
 </div>
 <div class="sheet-wrap" id="tgSurahSheet">
@@ -1219,6 +1235,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div class="sheet">
     <div class="grip"></div>
     <div class="sheet-title">اللون</div>
+    <div class="sheet-scroll">
     <div id="themeList"></div>
     <div class="sheet-title" style="margin-top:14px">الخلفية</div>
     <div id="bgList"></div>
@@ -1230,6 +1247,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
       <button class="mini" data-mode="tap">باللمس</button>
     </div>
     <div class="stor-line" id="storLine">التخزين: …</div>
+    </div>
   </div>
 </div>
 <div class="sheet-wrap" id="recSheet">
@@ -1581,58 +1599,67 @@ function closeSheet(sel){ const el = document.querySelector(sel); if(el) el.clas
 document.querySelectorAll('.sheet-wrap').forEach(w=>{
   w.addEventListener('click', e=>{ if(e.target===w) w.classList.remove('open'); });
 });
-/* ---------- pull the reciter list down by its top edge to close it ----------
-   Only the strip above the list is a grab handle: the grip, the title and the space around
-   the style filters. A finger that lands inside the list scrolls it as usual and never
-   closes the sheet. Released past 44px it closes; short of that it springs back. */
+/* ---------- pull any sheet down by its own top edge to close it ----------
+   Bound to the wrapper, not to an inner strip: the sheet's own top pixel and its rounded
+   corners arm the drag, which is what failed while only the strip above a list was bound.
+   The first 10px of travel is a threshold, so a tap or a sideways chip gesture stays a tap.
+   A sheet whose body scrolls arms only on the header above that body (and on the top strip),
+   so a finger that lands in the list scrolls it and never closes the sheet. Released past
+   44px it closes; short of that it springs back. */
 (function(){
-  const wrap = document.getElementById('recSheet');
-  if(!wrap) return;
-  const sheet = wrap.querySelector('.sheet');
-  const list = document.getElementById('recList');
-  const filters = document.getElementById('recFilters');
-  if(!sheet) return;
-  let pending=false, engaged=false, y0=0, x0=0, dy=0, touchActive=false;
-  const begin = (cx, cy)=>{
-    if(!wrap.classList.contains('open')) return;
-    if(list){ const lr=list.getBoundingClientRect(); if(cy >= lr.top - 2) return; }   /* the list scrolls itself */
-    pending=true; engaged=false; x0=cx; y0=cy; dy=0;
-  };
-  const move = (cx, cy)=>{
-    if(!pending) return;
-    const ddy = cy - y0, ddx = Math.abs(cx - x0);
-    if(!engaged){
-      /* a chip stays a tap until the finger has really gone down: 10px, vertical, dominant */
-      if(ddy > 10 && ddy > ddx*1.2){ engaged = true; sheet.style.transition='none'; }
-      else return;
-    }
-    dy = Math.max(0, ddy);
-    sheet.style.transform = 'translateY(' + dy + 'px)';
-  };
-  const end = (cy)=>{
-    const wasEngaged = engaged;
-    if(wasEngaged && typeof cy === 'number') dy = Math.max(dy, cy - y0);
-    pending=false; engaged=false;
-    sheet.style.transition=''; sheet.style.transform='';
-    if(wasEngaged){
-      /* the drag must not also fire the chip that was under the finger */
-      const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
-      window.addEventListener('click', stop, true);
-      setTimeout(()=>window.removeEventListener('click', stop, true), 420);
-      if(dy > 44) closeSheet('#recSheet');
-    }
-    dy=0;
-  };
-  wrap.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch'){ pending=false; return; } begin(e.clientX, e.clientY); }, {passive:true});
-  wrap.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY); }, {passive:true});
-  wrap.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(e.clientY); });
-  wrap.addEventListener('pointercancel', ()=>{ if(!touchActive) end(); });
-  /* the touch stream: on a phone the pointer stream is cancelled as soon as the browser
-     suspects a scroll, so the same drag is driven from touchstart / touchmove / touchend */
-  wrap.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(!t) return; touchActive=true; begin(t.clientX, t.clientY); }, {passive:true});
-  wrap.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
-  wrap.addEventListener('touchend', e=>{ touchActive=false; const t=e.changedTouches[0]; end(t?t.clientY:undefined); }, {passive:true});
-  wrap.addEventListener('touchcancel', ()=>{ touchActive=false; end(); }, {passive:true});
+  const CLOSE_AT = 44, ENGAGE = 10, TOP_STRIP = 18;
+  document.querySelectorAll('.sheet-wrap').forEach(wrap=>{
+    const sheet = wrap.querySelector('.sheet');
+    if(!sheet) return;
+    const scroller = sheet.querySelector('.sheet-scroll, .rec-list');
+    let pending=false, engaged=false, y0=0, x0=0, dy=0;
+    const begin = (cx, cy)=>{
+      pending=false; engaged=false; dy=0;
+      if(!wrap.classList.contains('open')) return;
+      const r = sheet.getBoundingClientRect();
+      if(cy < r.top - 1 || cy > r.bottom) return;              /* the backdrop is not a handle */
+      if(cy - r.top > TOP_STRIP && scroller){
+        const sr = scroller.getBoundingClientRect();
+        if(cy >= sr.top - 2) return;                            /* inside the body: it scrolls */
+      }
+      pending=true; x0=cx; y0=cy;
+    };
+    const move = (cx, cy)=>{
+      if(!pending) return;
+      const ddy = cy - y0, ddx = Math.abs(cx - x0);
+      if(!engaged){
+        if(ddy > ENGAGE && ddy > ddx*1.2){ engaged=true; sheet.style.transition='none'; }
+        else return;
+      }
+      dy = Math.max(0, ddy);
+      sheet.style.transform = 'translateY(' + dy + 'px)';
+    };
+    const reset = ()=>{ pending=false; engaged=false; dy=0; sheet.style.transition=''; sheet.style.transform=''; };
+    const end = (cy)=>{
+      const was = engaged;
+      if(was && typeof cy === 'number') dy = Math.max(dy, cy - y0);
+      pending=false; engaged=false;
+      sheet.style.transition=''; sheet.style.transform='';
+      if(was){
+        /* the drag must not also fire the control that was under the finger */
+        const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
+        window.addEventListener('click', stop, true);
+        setTimeout(()=>window.removeEventListener('click', stop, true), 420);
+        if(dy > CLOSE_AT) closeSheet('#' + wrap.id);
+      }
+      dy=0;
+    };
+    wrap.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX, t.clientY); }, {passive:true});
+    wrap.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
+    wrap.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; end(t ? t.clientY : undefined); }, {passive:true});
+    wrap.addEventListener('touchcancel', reset, {passive:true});
+    /* mouse and pen drive the same drag from the pointer stream; a touch never gets here,
+       because on a phone the pointer stream dies as soon as the browser suspects a scroll */
+    wrap.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch') return; begin(e.clientX, e.clientY); }, {passive:true});
+    wrap.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY); }, {passive:true});
+    wrap.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(e.clientY); });
+    wrap.addEventListener('pointercancel', e=>{ if(e.pointerType !== 'touch') reset(); });
+  });
 })();
 const COVER_MS = 4000;           // cover stays this long, then moves on by itself
 const COVERS = [
@@ -1681,6 +1708,7 @@ function upFlick(el, onUp, opts){
   const DIST = opts.dist || 45, MS = opts.ms || 1200;
   let sx=0, sy=0, lx=0, ly=0, t0=0, down=false;
   const begin=(x,y,target)=>{
+    if(opts.skip && opts.skip(x,y)){ down=false; return; }
     if(opts.ignore && target && target.closest && target.closest(opts.ignore)){ down=false; return; }
     sx=x; sy=y; lx=x; ly=y; t0=Date.now(); down=true;
     if(opts.begin) opts.begin();
@@ -1788,6 +1816,10 @@ function leaveApp(){
 (function sideSwitch(){
   const ORDER = ['read','listen','together'];
   function current(){
+    /* the player is its own screen: while it is open she is in استماع, whatever the page
+       under it was doing (the reading class can still be set from the reader behind it) */
+    const pl = document.getElementById('player');
+    if(pl && pl.classList.contains('open')) return 'listen';
     if(document.body.classList.contains('reading')) return 'read';
     if(typeof TG !== 'undefined' && TG.open) return 'together';
     return 'listen';
@@ -1795,13 +1827,30 @@ function leaveApp(){
   function go(dir){
     window._sideFlipAt = Date.now();
     const cur = current(), i = ORDER.indexOf(cur);
-    let j = i + dir;
-    if(j < 0) j = 0;
-    if(j > ORDER.length-1) j = ORDER.length-1;
+    /* three sections in a ring, in the order the pills sit on screen (قراءة | استماع | معًا):
+       a swipe always lands on the next one, and the ring never dead-ends in a direction */
+    const n = ORDER.length;
+    const j = (i + dir + n) % n;
     if(j === i) return;
+    const target = ORDER[j];
+    /* the surah she is on travels with her into the next section, and so does the page:
+       a section flip is a change of how she uses the surah, never a change of surah */
+    const inReader = typeof TG !== 'undefined' && TG.open;
+    const openSurah = inReader ? (TG.surah || S.surah || 1) : (S.surah || 1);
+    const openPage = inReader ? TG.page : null;
+    if(inReader) S.surah = openSurah;
+    if(target === 'listen' && inReader){
+      /* استماع on the surah she is reading: the player for that surah, not the list */
+      const at = window._sideFlipAt; window._sideFlipAt = 0;
+      try{ openPlayer(openSurah); }catch(e){}
+      window._sideFlipAt = at;
+      return;
+    }
     const map = {read:'#secRead', listen:'#secListen', together:'#secTogether'};
-    const btn = document.querySelector(map[ORDER[j]]);
+    const btn = document.querySelector(map[target]);
     if(btn) btn.click();
+    /* the pill handlers open the surah at its first page; stay on the page she was on */
+    if(openPage && typeof TG !== 'undefined' && TG.open && TG.page !== openPage) tgOpenPage(openPage);
   }
   window.__sideGo = go;
   window.__sideCurrent = current;
@@ -1851,6 +1900,9 @@ function leaveApp(){
   /* inside قراءة and معًا the page owns the sideways swipe (it turns pages), so the section
      flip lives on the strip above the page - the reading top bar, minus its buttons */
   bind(document.querySelector('.r-top'), {skip:'button, a, input'});
+  /* the player's own top bar flips sections too, so she can come back from استماع to the
+     page she was reading without pressing back first */
+  bind(document.querySelector('.p-top'), {skip:'button, a, input'});
 
   /* ---- the division selector: سورة / جزء / حزب / ربع ----
      Same gesture, one level down: the swipe inside the divisions panel moves the division,
@@ -1970,6 +2022,7 @@ function leaveApp(){
     if(el.closest('#tsWrap .ts')) return el.closest('button') ? null : 'ts';
     if(el.closest('header.top')) return el.closest('.rec-chip, .sty, .sw, a, input, .swatches') ? null : 'sec';
     if(el.closest('.r-top')) return el.closest('button, a, input') ? null : 'sec';
+    if(el.closest('.p-top')) return el.closest('button, a, input') ? null : 'sec';
     if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty') ? null : 'sec';
     return null;
   }
@@ -2099,19 +2152,29 @@ function leaveApp(){
   }
   window.__upBack = onUp;
   const SKIP = 'button, .sty, .tg-play, .sr-tab, input, .rec-chip';
+  /* the bottom band belongs to the tafsir opener, never to this gesture */
+  const notBand = (x,y)=> !!(window.__tsBand && window.__tsBand(x,y));
   ['header.top', '.tg-stage', '#search .sr-head'].forEach(sel=>{
     const el = document.querySelector(sel);
-    if(el) upFlick(el, onUp, {ignore:SKIP});
+    if(el) upFlick(el, onUp, {ignore:SKIP, skip:notBand});
+  });
+  /* the strip below the page - the control row and the cycle dots - is back one step too,
+     except in the band at the very bottom, which opens the card instead. Its buttons are
+     not skipped: a pull up that starts on one of them is still this gesture, and a tap on
+     one never travels far enough to count. */
+  ['.tg-bar', '#tgCycle'].forEach(sel=>{
+    const el = document.querySelector(sel);
+    if(el) upFlick(el, onUp, {skip:notBand});
   });
   const pl = document.getElementById('player');
   /* the player's page area: the cover zone above the control row, never the controls */
   const plEl = document.getElementById('player');
-  if(plEl) upFlick(plEl, onUp, {ignore:'button, .p-rec, .play, .step, .dl-row, input, .tg-play, .rep-card'});
-  document.querySelectorAll('.sheet-wrap').forEach(w=>upFlick(w, onUp, {ignore:'.sheet, button'}));
+  if(plEl) upFlick(plEl, onUp, {ignore:'button, .p-rec, .play, .step, .dl-row, input, .tg-play, .rep-card', skip:notBand});
+  document.querySelectorAll('.sheet-wrap').forEach(w=>upFlick(w, onUp, {ignore:'.sheet, button', skip:notBand}));
   const tsW = document.getElementById('tsWrap');
-  if(tsW) upFlick(tsW, onUp, {ignore:'.ts-body, button'});
+  if(tsW) upFlick(tsW, onUp, {ignore:'.ts-body, button', skip:notBand});
   const srHead = document.querySelector('#search .sr-head');
-  if(srHead) upFlick(srHead, onUp, {ignore:'button, input'});
+  if(srHead) upFlick(srHead, onUp, {ignore:'button, input', skip:notBand});
 })();
 document.addEventListener('visibilitychange', ()=>{
   document.body.classList.toggle('page-hidden', document.hidden);
@@ -3281,15 +3344,18 @@ async function tsAll(){
   const gb = $('#tsGo'); if(gb) gb.addEventListener('click', ()=>{ const j = TS.jump; tsClose(); if(j){ closeSearch(); tgOpen(j.surah); tgOpenPage(j.page); } });
   const el = $('#ts'); let y0 = null, dy = 0, drag = false;
   /* the whole top edge of the sheet is a grab handle, not only the gold bar: any finger
-     landing on the top strip (or the tab row) pulls it down. The × keeps its own job. */
+     landing on the top strip (or the tab row) pulls it down. The × keeps its own job, and
+     the body, the index and the footer are left out so their own scrolling is never a drag. */
   const TOP_GRAB = 76;
-  el.addEventListener('pointerdown', e=>{
-    if(e.target.closest('#tsXBtn, .ts-close')) return;
+  const grab = (y, target)=>{
+    const t = (target && target.closest) ? target : null;
+    if(t && t.closest('#tsXBtn, .ts-close')) return;
+    if(t && t.closest('.ts-body, .ts-idx, .ts-foot')) return;
     const box = el.getBoundingClientRect();
-    const onTop = (e.clientY - box.top) <= TOP_GRAB;
-    if(!onTop && !e.target.closest('.ts-grip,.ts-seg')) return;
-    drag = true; y0 = e.clientY; dy = 0; el.style.transition='none';
-  });
+    if((y - box.top) > TOP_GRAB && !(t && t.closest('.ts-grip,.ts-seg'))) return;
+    drag = true; y0 = y; dy = 0; el.style.transition='none';
+  };
+  el.addEventListener('pointerdown', e=>{ grab(e.clientY, e.target); });
   el.addEventListener('pointermove', e=>{
     if(!drag) return;
     dy = Math.max(0, e.clientY - y0);
@@ -3303,6 +3369,13 @@ async function tsAll(){
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
+  /* the touch stream too: touch-action:none on the panel keeps the browser from claiming the
+     downward drag as a scroll, so a finger on the top pixel pulls the panel down like a sheet */
+  el.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) grab(t.clientY, e.target); }, {passive:true});
+  el.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(!drag || !t) return;
+    dy = Math.max(0, t.clientY - y0); el.style.transform = 'translateY(' + dy + 'px)'; }, {passive:true});
+  el.addEventListener('touchend', end, {passive:true});
+  el.addEventListener('touchcancel', end, {passive:true});
   tsPaintSeg(); tsPaintChip();
 })();
 /* ---------- pull up from the bottom edge opens the tafsir sheet ----------
@@ -3316,16 +3389,25 @@ async function tsAll(){
   const bar = document.querySelector('.tg-bar');
   const cyc = document.getElementById('tgCycle');
   if(!el || !bar) return;
+  /* ---------- the opener band, and nothing else ----------
+     She named it: the bottom edge of the screen, in its middle. So the band is 28px tall
+     measured up from the very bottom, and 26% of the width either side of the centre line
+     (at least 96px), which is 202px wide on a 390px phone - 94px of each bottom corner
+     stays outside it. A pull up that starts inside the band opens the tafsir card; a pull
+     up that starts anywhere above it, or in those corners, is the back-one-step gesture,
+     and the band never runs that one (upBack asks this same test first). */
+  const BAND_H = 28;
+  const bandHalf = ()=> Math.max(96, Math.round(window.innerWidth * 0.26));
+  window.__tsBand = function(x, y){
+    if(typeof x !== 'number' || typeof y !== 'number') return false;
+    return y >= window.innerHeight - BAND_H && Math.abs(x - window.innerWidth/2) <= bandHalf();
+  };
   let armed=false, drag=false, y0=0, dy=0, swallow=false;
   const inside = (x,y)=>{
     if(TS.open) return false;
     if(typeof TG === 'undefined' || !TG.open) return false;
-    for(const node of [bar,cyc]){
-      if(!node) continue;
-      const r=node.getBoundingClientRect();
-      if(r.height>0 && x>=r.left && x<=r.right && y>=r.top-6 && y<=r.bottom+6) return true;
-    }
-    return false;
+    if(document.querySelector('.sheet-wrap.open')) return false;   /* a sheet is on top */
+    return window.__tsBand(x, y);
   };
   const start=(x,y)=>{ if(!inside(x,y)) return; armed=true; drag=false; y0=y; dy=0; };
   const move=(y)=>{
@@ -3348,14 +3430,20 @@ async function tsAll(){
     }
     armed=false; drag=false; dy=0;
     if(window.__tsPulling) setTimeout(()=>{ window.__tsPulling=false; }, 400);
+    /* the click that follows the gesture is swallowed; a tap half a second later is hers */
+    if(swallow) setTimeout(()=>{ swallow=false; }, 500);
   };
-  document.addEventListener('pointerdown', e=>start(e.clientX,e.clientY), {passive:true});
-  document.addEventListener('pointermove', e=>{ if(armed) move(e.clientY); }, {passive:true});
-  document.addEventListener('pointerup', end, {passive:true});
-  document.addEventListener('pointercancel', end, {passive:true});
+  /* the pointer stream is only for mouse and pen: on a phone the browser cancels it the
+     moment it takes the gesture for a scroll, and that cancel would end the touch drag
+     before it ever moved - the finger on the bottom edge is driven by the touch stream */
+  document.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch') return; start(e.clientX,e.clientY); }, {passive:true});
+  document.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; if(armed) move(e.clientY); }, {passive:true});
+  document.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(); }, {passive:true});
+  document.addEventListener('pointercancel', e=>{ if(e.pointerType === 'touch') return; end(); }, {passive:true});
   document.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) start(t.clientX,t.clientY); }, {passive:true});
   document.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t&&armed) move(t.clientY); }, {passive:true});
   document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('touchcancel', end, {passive:true});
   document.addEventListener('click', e=>{
     if(swallow){ swallow=false; e.stopPropagation(); e.preventDefault(); }
   }, true);
