@@ -533,7 +533,9 @@ body.page-hidden .cov-anim *,body.page-hidden .cov-photo{animation-play-state:pa
 .sheet-wrap.open{opacity:1;pointer-events:auto}
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
 .sheet-wrap.open .sheet{transform:none}
-#recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
+#recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh;touch-action:none}
+#recSheet .sheet>*{touch-action:none}
+#recSheet .sheet #recList,#recSheet .sheet #recList *{touch-action:pan-y}
 #recSheet .grip,#recSheet .st,#recSheet .filters,#recSheet .sheet>.grip{touch-action:none}
 .grip{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px;flex:0 0 auto}
 .sheet-title{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:6px;flex:0 0 auto}
@@ -1072,7 +1074,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.35</div>
+      <div class="foot">v1.39</div>
     </div>
   </div>
 
@@ -1621,16 +1623,16 @@ document.querySelectorAll('.sheet-wrap').forEach(w=>{
     }
     dy=0;
   };
-  sheet.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch'){ pending=false; return; } begin(e.clientX, e.clientY); }, {passive:true});
-  sheet.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY); }, {passive:true});
-  sheet.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(e.clientY); });
-  sheet.addEventListener('pointercancel', ()=>{ if(!touchActive) end(); });
+  wrap.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch'){ pending=false; return; } begin(e.clientX, e.clientY); }, {passive:true});
+  wrap.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY); }, {passive:true});
+  wrap.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(e.clientY); });
+  wrap.addEventListener('pointercancel', ()=>{ if(!touchActive) end(); });
   /* the touch stream: on a phone the pointer stream is cancelled as soon as the browser
      suspects a scroll, so the same drag is driven from touchstart / touchmove / touchend */
-  sheet.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(!t) return; touchActive=true; begin(t.clientX, t.clientY); }, {passive:true});
-  sheet.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
-  sheet.addEventListener('touchend', e=>{ touchActive=false; const t=e.changedTouches[0]; end(t?t.clientY:undefined); }, {passive:true});
-  sheet.addEventListener('touchcancel', ()=>{ touchActive=false; end(); }, {passive:true});
+  wrap.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(!t) return; touchActive=true; begin(t.clientX, t.clientY); }, {passive:true});
+  wrap.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
+  wrap.addEventListener('touchend', e=>{ touchActive=false; const t=e.changedTouches[0]; end(t?t.clientY:undefined); }, {passive:true});
+  wrap.addEventListener('touchcancel', ()=>{ touchActive=false; end(); }, {passive:true});
 })();
 const COVER_MS = 4000;           // cover stays this long, then moves on by itself
 const COVERS = [
@@ -1838,9 +1840,14 @@ function leaveApp(){
     el.addEventListener('pointercancel', ()=>{ down = false; }, {passive:true});
   }
   /* the surah list keeps its swipe and its edge taps exactly as they were */
-  bind(document.getElementById('listScroll'), {edge:true, skip:'#search, #tg, #player, .sheet-wrap, .ts-wrap, button, .rec-chip, .sty'});
+  document.addEventListener('click', ev=>{
+    if(ev.isTrusted && ev.target && ev.target.closest && ev.target.closest('.sec-btn') && Date.now() - (window._sideFlipAt||0) < 400){
+      ev.stopPropagation(); ev.preventDefault();
+    }
+  }, true);
+  bind(document.getElementById('listScroll'), {edge:true, skip:'#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty'});
   /* the home header strip: everything except the controls inside it */
-  bind(document.querySelector('header.top'), {skip:'button, .rec-chip, .sty, .sw, a, input, .swatches'});
+  bind(document.querySelector('header.top'), {skip:'.rec-chip, .sty, .sw, a, input, .swatches'});
   /* inside قراءة and معًا the page owns the sideways swipe (it turns pages), so the section
      flip lives on the strip above the page - the reading top bar, minus its buttons */
   bind(document.querySelector('.r-top'), {skip:'button, a, input'});
@@ -1959,9 +1966,11 @@ function leaveApp(){
     /* the reciter sheet's own drag handles its top edge, chips included */
     const sheet = document.getElementById('recSheet');
     if(el.closest('#srTabs')) return 'div';
-    if(el.closest('header.top')) return el.closest('button, .rec-chip, .sty, .sw, a, input, .swatches') ? null : 'sec';
+    if(el.closest('#srBody')) return 'body';   /* the panel's list: sideways changes the division */
+    if(el.closest('#tsWrap .ts')) return el.closest('button') ? null : 'ts';
+    if(el.closest('header.top')) return el.closest('.rec-chip, .sty, .sw, a, input, .swatches') ? null : 'sec';
     if(el.closest('.r-top')) return el.closest('button, a, input') ? null : 'sec';
-    if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, button, .rec-chip, .sty') ? null : 'sec';
+    if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty') ? null : 'sec';
     return null;
   }
   document.addEventListener('touchstart', e=>{
@@ -1995,6 +2004,30 @@ function leaveApp(){
       sheetDy = 0; sheetEl = null; return;
     }
     const dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
+    if(kind === 'ts'){
+      /* تفسير sits on the right, غريب on its left: finger left goes to غريب, finger right comes back */
+      const d2 = dx < 0 ? 1 : -1;
+      const next = (TS.mode === 'tafsir') ? 'gharib' : 'tafsir';
+      const ok = (TS.mode === 'tafsir' && d2 === 1) || (TS.mode === 'gharib' && d2 === -1);
+      if(!ok) return;
+      eat(); if(typeof tsSetMode === 'function') tsSetMode(next);
+      return;
+    }
+    if(kind === 'body'){
+      if(!(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)*1.1)) return;
+      const d2 = dx < 0 ? 1 : -1;
+      const i = DIV.indexOf(SR.tab); let j = i + d2;
+      if(j < 0) j = 0; if(j > DIV.length-1) j = DIV.length-1;
+      if(j === i) return;
+      eat(); SR.tab = DIV[j]; SR.q = '';
+      const inp = document.getElementById('srInput'); if(inp) inp.value = '';
+      srRender(); return;
+    }
+    if(kind === 'deck'){
+      /* the card deck moves under the finger; a release after a real drag must not pick a card */
+      if(Math.abs(dx) > 10 || Math.abs(dy) > 10) eat();
+      return;
+    }
     if(dt > 900) return;
     /* a slightly drifting line still counts; a vertical scroll never does */
     if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
@@ -3686,6 +3719,9 @@ function srDeck(){
     c.addEventListener('click',()=>{ if(c._moved){ c._moved=false; return; } pick(); });
     let x0=0,y0=0,down=false,drag=false;
     c.addEventListener('pointerdown',e=>{ x0=e.clientX; y0=e.clientY; down=true; drag=false; c._moved=false; });
+    c.addEventListener('touchmove',e=>{ const t=e.touches[0]; if(!t) return;
+      const ddx=Math.abs(t.clientX-x0), ddy=Math.abs(t.clientY-y0);
+      if(ddx>10 || ddy>10){ c._moved=true; } }, {passive:true});
     c.addEventListener('pointermove',e=>{ if(!down) return;
       const dx=e.clientX-x0, dy=e.clientY-y0;
       if(!drag){
@@ -3697,7 +3733,9 @@ function srDeck(){
     c.addEventListener('pointerup',e=>{ if(!down) return; down=false;
       const dx=e.clientX-x0;
       if(drag){ drag=false; c.style.transition='';
-        if(Math.abs(dx)>70){ c.style.transform='translate('+(dx>0?420:-420)+'px,0)'; setTimeout(pick,60); }
+        /* a fling moves the card aside and it comes back: a swipe never selects a surah */
+        if(Math.abs(dx)>70){ c.style.transform='translate('+(dx>0?420:-420)+'px,0)';
+          setTimeout(()=>{ c.style.transition=''; c.style.transform=''; }, 200); }
         else c.style.transform='';
       }
     },{passive:true});
