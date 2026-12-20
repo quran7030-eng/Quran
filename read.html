@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>قراءة</title>
+<style>
+:root{
+  --bg:#f3eee1; --ink:#2f3a2c; --muted:#6b6f60; --gold:#a8802f;
+  --line:color-mix(in srgb,#a8802f 24%,transparent);
+  --foil:linear-gradient(142deg,#7c5a18 0%,#c39a3f 7%,#f7e6b4 17%,#dcb46a 27%,#8f6a22 41%,#e7cb8b 55%,#fff6d4 66%,#cfa247 78%,#8a6520 90%,#6f4d12 100%);
+}
+html[data-t="night"]{
+  --bg:#0a1013; --ink:#e9e3d6; --muted:#8f9b98; --gold:#d9b87c;
+  --line:color-mix(in srgb,#dcb87c 24%,transparent);
+  --foil:linear-gradient(142deg,#6a4c14 0%,#b98f38 7%,#f2dda6 17%,#d3a95d 27%,#8a6520 41%,#e2c483 55%,#fdf1c8 66%,#c89b40 78%,#7d5a1a 90%,#5f420f 100%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+  overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:40;padding:5px;
+  background:var(--foil);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);mask-composite:exclude}
+
+.top{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 16px 4px;z-index:5}
+.back{width:34px;height:34px;display:grid;place-items:center;color:var(--gold);opacity:.95}
+.back svg{width:19px;height:19px;stroke:url(#gGold);filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+html[data-t="day"] .back svg{stroke:url(#gGoldDay);filter:drop-shadow(0 1px 0 rgba(255,255,255,.65))}
+.name{flex:1 1 auto;text-align:center;font-size:13px;color:var(--gold);letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn{width:34px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+.stage{flex:1 1 auto;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1}
+.stage img{width:100%;height:auto;display:block;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.stage img.pending{opacity:0}
+
+.saved{position:absolute;bottom:2px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:4px;
+  font-size:10.5px;color:var(--gold);opacity:0;transition:opacity .25s;pointer-events:none}
+.saved.on{opacity:.8}
+.saved svg{width:13px;height:13px}
+
+.tools{flex:0 0 auto;display:flex;justify-content:center;padding:4px 0 calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tool{font-size:11px;color:var(--muted);padding:6px 14px;border:1px solid var(--line);border-radius:999px}
+
+/* sheet */
+.sheet-wrap{position:fixed;inset:0;background:rgba(10,14,16,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;
+  display:flex;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:540px;background:var(--bg);border-radius:24px 24px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.18);
+  transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);max-height:82vh;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-width:none}
+.sheet::-webkit-scrollbar{width:0}
+.sheet-wrap.open .sheet{transform:none}
+.grip{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+.st{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.line:last-of-type{border-bottom:0}
+.line b{font-weight:400;color:var(--gold);font-size:12.5px}
+.big{width:100%;margin-top:10px;padding:13px;border-radius:14px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);
+  color:var(--gold);font-size:13.5px;text-align:center;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.big:disabled{opacity:.5}
+.small{width:100%;margin-top:10px;padding:11px;font-size:12px;color:var(--muted);text-align:center}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.bar.on{display:block}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.note{font-size:11.5px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.6}
+.warn{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:var(--ink);color:var(--bg);font-size:12.5px;padding:10px 18px;border-radius:999px;opacity:0;
+  transition:opacity .25s,transform .25s;pointer-events:none;z-index:80;max-width:86vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
+<linearGradient id="gGold" x1="0" y1="0" x2="0.25" y2="1">
+  <stop offset="0" stop-color="#fff8dd"/><stop offset=".3" stop-color="#f0d79a"/>
+  <stop offset=".62" stop-color="#d3a94f"/><stop offset="1" stop-color="#a87f2c"/></linearGradient>
+<linearGradient id="gGoldDay" x1="0" y1="0" x2="0.25" y2="1">
+  <stop offset="0" stop-color="#e2bd6c"/><stop offset=".45" stop-color="#c39a3f"/>
+  <stop offset="1" stop-color="#7d5a1a"/></linearGradient>
+</defs></svg>
+<div id="app">
+  <div class="top">
+    <button class="back" id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6"/><path d="M11 6l-6 6 6 6"/></svg></button>
+    <div class="name" id="surahName">—</div>
+    <div class="pn" id="pageNum">١</div>
+  </div>
+  <div class="stage" id="stage">
+    <img id="pg" alt="" class="pending">
+    <div class="saved" id="savedMark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>
+      <span>محفوظة</span>
+    </div>
+  </div>
+  <div class="tools"><button class="tool" id="stBtn">التخزين</button></div>
+</div>
+
+<div class="sheet-wrap" id="stSheet">
+  <div class="sheet">
+    <div class="grip"></div>
+    <div class="st">التخزين</div>
+    <div class="line"><span>صور المصحف المحفوظة</span><b id="pagesCount">—</b></div>
+    <div class="line"><span>حالة التخزين على الجهاز</span><b id="persistState">—</b></div>
+    <button class="big" id="dlAll">نزّل المصحف كامل — ١١٦٫٦ م.ب</button>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="note" id="dlNote">التنزيل الكامل على واي فاي. ما ينزل شيء بدون طلبك.</div>
+    <button class="small" id="delAll">حذف صور المصحف من الجهاز</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- constants ---------- */
+const SHA  = '7679356bc96f468c334f5a7d74fd548fc8e22682';
+const BASE = 'https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@'+SHA;
+const CACHE= 'hifzi-pages-v1';
+const TOTAL= 604;
+const FULL_SIZE='١١٦٫٦';
+
+/* page -> surah name(s), from the mushaf page ranges (see CHANGES/build notes) */
+const PAGES = {1:"الفاتحة",2:"البقرة",3:"البقرة",4:"البقرة",5:"البقرة",6:"البقرة",7:"البقرة",8:"البقرة",9:"البقرة",10:"البقرة",11:"البقرة",12:"البقرة",13:"البقرة",14:"البقرة",15:"البقرة",16:"البقرة",17:"البقرة",18:"البقرة",19:"البقرة",20:"البقرة",21:"البقرة",22:"البقرة",23:"البقرة",24:"البقرة",25:"البقرة",26:"البقرة",27:"البقرة",28:"البقرة",29:"البقرة",30:"البقرة",31:"البقرة",32:"البقرة",33:"البقرة",34:"البقرة",35:"البقرة",36:"البقرة",37:"البقرة",38:"البقرة",39:"البقرة",40:"البقرة",41:"البقرة",42:"البقرة",43:"البقرة",44:"البقرة",45:"البقرة",46:"البقرة",47:"البقرة",48:"البقرة",49:"البقرة",50:"آل عمران",51:"آل عمران",52:"آل عمران",53:"آل عمران",54:"آل عمران",55:"آل عمران",56:"آل عمران",57:"آل عمران",58:"آل عمران",59:"آل عمران",60:"آل عمران",61:"آل عمران",62:"آل عمران",63:"آل عمران",64:"آل عمران",65:"آل عمران",66:"آل عمران",67:"آل عمران",68:"آل عمران",69:"آل عمران",70:"آل عمران",71:"آل عمران",72:"آل عمران",73:"آل عمران",74:"آل عمران",75:"آل عمران",76:"آل عمران",77:"النساء",78:"النساء",79:"النساء",80:"النساء",81:"النساء",82:"النساء",83:"النساء",84:"النساء",85:"النساء",86:"النساء",87:"النساء",88:"النساء",89:"النساء",90:"النساء",91:"النساء",92:"النساء",93:"النساء",94:"النساء",95:"النساء",96:"النساء",97:"النساء",98:"النساء",99:"النساء",100:"النساء",101:"النساء",102:"النساء",103:"النساء",104:"النساء",105:"النساء",106:"النساء · المائدة",107:"المائدة",108:"المائدة",109:"المائدة",110:"المائدة",111:"المائدة",112:"المائدة",113:"المائدة",114:"المائدة",115:"المائدة",116:"المائدة",117:"المائدة",118:"المائدة",119:"المائدة",120:"المائدة",121:"المائدة",122:"المائدة",123:"المائدة",124:"المائدة",125:"المائدة",126:"المائدة",127:"المائدة",128:"الأنعام",129:"الأنعام",130:"الأنعام",131:"الأنعام",132:"الأنعام",133:"الأنعام",134:"الأنعام",135:"الأنعام",136:"الأنعام",137:"الأنعام",138:"الأنعام",139:"الأنعام",140:"الأنعام",141:"الأنعام",142:"الأنعام",143:"الأنعام",144:"الأنعام",145:"الأنعام",146:"الأنعام",147:"الأنعام",148:"الأنعام",149:"الأنعام",150:"الأنعام",151:"الأعراف",152:"الأعراف",153:"الأعراف",154:"الأعراف",155:"الأعراف",156:"الأعراف",157:"الأعراف",158:"الأعراف",159:"الأعراف",160:"الأعراف",161:"الأعراف",162:"الأعراف",163:"الأعراف",164:"الأعراف",165:"الأعراف",166:"الأعراف",167:"الأعراف",168:"الأعراف",169:"الأعراف",170:"الأعراف",171:"الأعراف",172:"الأعراف",173:"الأعراف",174:"الأعراف",175:"الأعراف",176:"الأعراف",177:"الأنفال",178:"الأنفال",179:"الأنفال",180:"الأنفال",181:"الأنفال",182:"الأنفال",183:"الأنفال",184:"الأنفال",185:"الأنفال",186:"الأنفال",187:"التوبة",188:"التوبة",189:"التوبة",190:"التوبة",191:"التوبة",192:"التوبة",193:"التوبة",194:"التوبة",195:"التوبة",196:"التوبة",197:"التوبة",198:"التوبة",199:"التوبة",200:"التوبة",201:"التوبة",202:"التوبة",203:"التوبة",204:"التوبة",205:"التوبة",206:"التوبة",207:"التوبة",208:"يونس",209:"يونس",210:"يونس",211:"يونس",212:"يونس",213:"يونس",214:"يونس",215:"يونس",216:"يونس",217:"يونس",218:"يونس",219:"يونس",220:"يونس",221:"يونس · هود",222:"هود",223:"هود",224:"هود",225:"هود",226:"هود",227:"هود",228:"هود",229:"هود",230:"هود",231:"هود",232:"هود",233:"هود",234:"هود",235:"هود · يوسف",236:"يوسف",237:"يوسف",238:"يوسف",239:"يوسف",240:"يوسف",241:"يوسف",242:"يوسف",243:"يوسف",244:"يوسف",245:"يوسف",246:"يوسف",247:"يوسف",248:"يوسف",249:"الرعد",250:"الرعد",251:"الرعد",252:"الرعد",253:"الرعد",254:"الرعد",255:"الرعد · ابراهيم",256:"ابراهيم",257:"ابراهيم",258:"ابراهيم",259:"ابراهيم",260:"ابراهيم",261:"ابراهيم",262:"الحجر",263:"الحجر",264:"الحجر",265:"الحجر",266:"الحجر",267:"الحجر · النحل",268:"النحل",269:"النحل",270:"النحل",271:"النحل",272:"النحل",273:"النحل",274:"النحل",275:"النحل",276:"النحل",277:"النحل",278:"النحل",279:"النحل",280:"النحل",281:"النحل",282:"الإسراء",283:"الإسراء",284:"الإسراء",285:"الإسراء",286:"الإسراء",287:"الإسراء",288:"الإسراء",289:"الإسراء",290:"الإسراء",291:"الإسراء",292:"الإسراء",293:"الإسراء · الكهف",294:"الكهف",295:"الكهف",296:"الكهف",297:"الكهف",298:"الكهف",299:"الكهف",300:"الكهف",301:"الكهف",302:"الكهف",303:"الكهف",304:"الكهف",305:"مريم",306:"مريم",307:"مريم",308:"مريم",309:"مريم",310:"مريم",311:"مريم",312:"مريم · طه",313:"طه",314:"طه",315:"طه",316:"طه",317:"طه",318:"طه",319:"طه",320:"طه",321:"طه",322:"الأنبياء",323:"الأنبياء",324:"الأنبياء",325:"الأنبياء",326:"الأنبياء",327:"الأنبياء",328:"الأنبياء",329:"الأنبياء",330:"الأنبياء",331:"الأنبياء",332:"الحج",333:"الحج",334:"الحج",335:"الحج",336:"الحج",337:"الحج",338:"الحج",339:"الحج",340:"الحج",341:"الحج",342:"المؤمنون",343:"المؤمنون",344:"المؤمنون",345:"المؤمنون",346:"المؤمنون",347:"المؤمنون",348:"المؤمنون",349:"المؤمنون",350:"النور",351:"النور",352:"النور",353:"النور",354:"النور",355:"النور",356:"النور",357:"النور",358:"النور",359:"النور · الفرقان",360:"الفرقان",361:"الفرقان",362:"الفرقان",363:"الفرقان",364:"الفرقان",365:"الفرقان",366:"الفرقان",367:"الشعراء",368:"الشعراء",369:"الشعراء",370:"الشعراء",371:"الشعراء",372:"الشعراء",373:"الشعراء",374:"الشعراء",375:"الشعراء",376:"الشعراء",377:"النمل",378:"النمل",379:"النمل",380:"النمل",381:"النمل",382:"النمل",383:"النمل",384:"النمل",385:"النمل · القصص",386:"القصص",387:"القصص",388:"القصص",389:"القصص",390:"القصص",391:"القصص",392:"القصص",393:"القصص",394:"القصص",395:"القصص",396:"القصص · العنكبوت",397:"العنكبوت",398:"العنكبوت",399:"العنكبوت",400:"العنكبوت",401:"العنكبوت",402:"العنكبوت",403:"العنكبوت",404:"العنكبوت · الروم",405:"الروم",406:"الروم",407:"الروم",408:"الروم",409:"الروم",410:"الروم",411:"لقمان",412:"لقمان",413:"لقمان",414:"لقمان",415:"السجدة",416:"السجدة",417:"السجدة",418:"الأحزاب",419:"الأحزاب",420:"الأحزاب",421:"الأحزاب",422:"الأحزاب",423:"الأحزاب",424:"الأحزاب",425:"الأحزاب",426:"الأحزاب",427:"الأحزاب",428:"سبإ",429:"سبإ",430:"سبإ",431:"سبإ",432:"سبإ",433:"سبإ",434:"سبإ · فاطر",435:"فاطر",436:"فاطر",437:"فاطر",438:"فاطر",439:"فاطر",440:"فاطر · يس",441:"يس",442:"يس",443:"يس",444:"يس",445:"يس",446:"الصافات",447:"الصافات",448:"الصافات",449:"الصافات",450:"الصافات",451:"الصافات",452:"الصافات",453:"ص",454:"ص",455:"ص",456:"ص",457:"ص",458:"ص · الزمر",459:"الزمر",460:"الزمر",461:"الزمر",462:"الزمر",463:"الزمر",464:"الزمر",465:"الزمر",466:"الزمر",467:"الزمر · غافر",468:"غافر",469:"غافر",470:"غافر",471:"غافر",472:"غافر",473:"غافر",474:"غافر",475:"غافر",476:"غافر",477:"فصلت",478:"فصلت",479:"فصلت",480:"فصلت",481:"فصلت",482:"فصلت",483:"الشورى",484:"الشورى",485:"الشورى",486:"الشورى",487:"الشورى",488:"الشورى",489:"الشورى · الزخرف",490:"الزخرف",491:"الزخرف",492:"الزخرف",493:"الزخرف",494:"الزخرف",495:"الزخرف",496:"الدخان",497:"الدخان",498:"الدخان",499:"الجاثية",500:"الجاثية",501:"الجاثية",502:"الجاثية · الأحقاف",503:"الأحقاف",504:"الأحقاف",505:"الأحقاف",506:"الأحقاف",507:"محمد",508:"محمد",509:"محمد",510:"محمد",511:"الفتح",512:"الفتح",513:"الفتح",514:"الفتح",515:"الفتح · الحجرات",516:"الحجرات",517:"الحجرات",518:"ق",519:"ق",520:"ق · الذاريات",521:"الذاريات",522:"الذاريات",523:"الذاريات · الطور",524:"الطور",525:"الطور",526:"النجم",527:"النجم",528:"النجم · القمر",529:"القمر",530:"القمر",531:"القمر · الرحمن",532:"الرحمن",533:"الرحمن",534:"الرحمن · الواقعة",535:"الواقعة",536:"الواقعة",537:"الواقعة · الحديد",538:"الحديد",539:"الحديد",540:"الحديد",541:"الحديد",542:"المجادلة",543:"المجادلة",544:"المجادلة",545:"المجادلة · الحشر",546:"الحشر",547:"الحشر",548:"الحشر",549:"الممتحنة",550:"الممتحنة",551:"الممتحنة · الصف",552:"الصف",553:"الجمعة",554:"الجمعة · المنافقون",555:"المنافقون",556:"التغابن",557:"التغابن",558:"الطلاق",559:"الطلاق",560:"التحريم",561:"التحريم",562:"الملك",563:"الملك",564:"الملك · القلم",565:"القلم",566:"القلم · الحاقة",567:"الحاقة",568:"الحاقة · المعارج",569:"المعارج",570:"المعارج · نوح",571:"نوح",572:"الجن",573:"الجن",574:"المزمل",575:"المزمل · المدثر",576:"المدثر",577:"المدثر · القيامة",578:"القيامة · الانسان",579:"الانسان",580:"الانسان · المرسلات",581:"المرسلات",582:"النبإ",583:"النبإ · النازعات",584:"النازعات",585:"عبس",586:"التكوير",587:"الإنفطار · المطففين",588:"المطففين",589:"المطففين · الإنشقاق",590:"البروج",591:"الطارق · الأعلى",592:"الأعلى · الغاشية",593:"الفجر",594:"الفجر · البلد",595:"الشمس · الليل",596:"الليل · الضحى · الشرح",597:"التين · العلق",598:"القدر · البينة",599:"البينة · الزلزلة · العاديات",600:"العاديات · القارعة · التكاثر",601:"العصر · الهمزة · الفيل",602:"قريش · الماعون · الكوثر",603:"الكافرون · النصر · المسد",604:"الإخلاص · الفلق · الناس"};
+
+const qs = new URLSearchParams(location.search);
+const THEME = qs.get('t') || (localStorage.getItem('hifzi.theme')==='night' ? 'night' : 'day');
+const NIGHT = THEME === 'night';
+document.documentElement.dataset.t = NIGHT ? 'night' : 'day';
+const PREFIX = BASE + '/' + (NIGHT ? 'dark' : 'light') + '/p';
+const pageUrl = n => PREFIX + n + '.png';
+
+const ad = s => String(s).replace(/[0-9]/g, d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = s => document.querySelector(s);
+const pg = $('#pg'), nameEl = $('#surahName'), numEl = $('#pageNum'), savedEl = $('#savedMark');
+
+let page = Math.min(TOTAL, Math.max(1, parseInt(qs.get('p'),10) || 1));
+let busy = false, persistAnswer = null;
+
+/* ---------- paging ---------- */
+function setPage(n, push){
+  page = Math.min(TOTAL, Math.max(1, n));
+  nameEl.textContent = PAGES[page] || '—';
+  numEl.textContent = ad(page);
+  savedEl.classList.remove('on');
+  pg.classList.add('pending');
+  const url = pageUrl(page);
+  const img = new Image();
+  img.onload = () => { pg.src = url; pg.classList.remove('pending'); checkSaved(); };
+  img.onerror = () => { pg.src = url; pg.classList.remove('pending'); };
+  img.src = url;
+  /* neighbours, so a swipe does not wait */
+  [page+1, page-1].forEach(p=>{ if(p>=1&&p<=TOTAL){ const i=new Image(); i.src = pageUrl(p); } });
+  if(push) history.replaceState(null,'', '?p='+page+'&t='+(NIGHT?'night':'day'));
+}
+async function checkSaved(){
+  try{
+    const hit = await caches.match(pageUrl(page));
+    savedEl.classList.toggle('on', !!hit);
+  }catch(e){ savedEl.classList.remove('on'); }
+}
+
+/* swipe + taps: forward is leftward */
+let sx=0, sy=0, tracking=false;
+const stage = $('#stage');
+stage.addEventListener('touchstart', e=>{ const t=e.touches[0]; sx=t.clientX; sy=t.clientY; tracking=true; }, {passive:true});
+stage.addEventListener('touchend', e=>{
+  if(!tracking) return; tracking=false;
+  const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+  if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ setPage(page + (dx<0?1:-1), true); return; }
+  if(Math.abs(dx)<12 && Math.abs(dy)<12){
+    const w = stage.clientWidth, x = t.clientX - stage.getBoundingClientRect().left;
+    if(x < w/3) setPage(page+1, true);
+    else if(x > w*2/3) setPage(page-1, true);
+  }
+}, {passive:true});
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowLeft') setPage(page+1,true);
+  if(e.key==='ArrowRight') setPage(page-1,true);
+});
+$('#back').addEventListener('click', ()=>{ location.href = './index.html'; });
+
+/* ---------- storage ---------- */
+const toastEl = $('#toast');
+let toastT;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('show'), 2600); }
+
+async function countSaved(){
+  try{
+    const cache = await caches.open(CACHE);
+    const keys = await cache.keys();
+    const tag = NIGHT ? '/dark/' : '/light/';
+    return keys.filter(r=>r.url.indexOf(tag)>-1).length;
+  }catch(e){ return 0; }
+}
+async function paintStorage(){
+  const n = await countSaved();
+  $('#pagesCount').textContent = ad(n) + ' من ' + ad(TOTAL);
+  const el = $('#persistState');
+  if(persistAnswer===null){ el.textContent = '…'; }
+  else if(persistAnswer){ el.textContent = 'دائم'; }
+  else { el.textContent = 'مؤقت — النظام يقدر يمسحه'; el.classList.add('warn'); }
+  $('#dlAll').textContent = (n>=TOTAL) ? 'المصحف كامل محفوظ' : (n>0 ? 'كمّل التنزيل — الباقي ' + ad(TOTAL-n) + ' صفحة' : 'نزّل المصحف كامل — ' + FULL_SIZE + ' م.ب');
+  $('#dlAll').disabled = (n>=TOTAL) || busy;
+}
+async function askPersist(){
+  try{ persistAnswer = await navigator.storage.persist(); }
+  catch(e){ persistAnswer = false; }
+  paintStorage();
+}
+
+const sheet = $('#stSheet');
+$('#stBtn').addEventListener('click', ()=>{ sheet.classList.add('open'); paintStorage(); });
+sheet.addEventListener('click', e=>{ if(e.target===sheet) sheet.classList.remove('open'); });
+
+/* big download: confirm first, honest progress, honest end state */
+let confirmArmed = false, armedT;
+$('#dlAll').addEventListener('click', async ()=>{
+  if(busy) return;
+  const have = await countSaved();
+  if(have>=TOTAL){ toast('المصحف كامل محفوظ'); return; }
+  if(!confirmArmed){
+    confirmArmed = true;
+    $('#dlNote').innerHTML = 'الحجم <span class="warn">'+FULL_SIZE+' م.ب</span> لصور المصحف كاملة، والأفضل على واي فاي. اضغط الزر مرة ثانية للتأكيد.';
+    clearTimeout(armedT); armedT = setTimeout(()=>{ confirmArmed=false; $('#dlNote').textContent='التنزيل الكامل على واي فاي. ما ينزل شيء بدون طلبك.'; }, 6000);
+    return;
+  }
+  confirmArmed = false;
+  downloadAll();
+});
+
+async function downloadAll(){
+  if(busy) return;
+  busy = true;
+  $('#dlAll').disabled = true;
+  $('#bar').classList.add('on');
+  $('#dlNote').textContent = 'ننزّل… لا تقفل الصفحة.';
+  let cache;
+  try{ cache = await caches.open(CACHE); }
+  catch(e){ busy=false; $('#bar').classList.remove('on'); $('#dlNote').textContent='التخزين ما فتح.'; $('#dlAll').disabled=false; return; }
+  let done = 0, failed = 0, quota = false;
+  const queue = [];
+  for(let n=1;n<=TOTAL;n++) queue.push(n);
+  async function worker(){
+    while(queue.length){
+      const n = queue.shift();
+      const u = pageUrl(n);
+      try{
+        const hit = await cache.match(u);
+        if(hit){ done++; paint(); continue; }
+        const r = await fetch(u, {mode:'cors'});
+        if(!r || !r.ok) throw new Error('bad');
+        await cache.put(u, r.clone());
+        done++;
+      }catch(err){
+        failed++;
+        if(err && (err.name==='QuotaExceededError' || String(err).indexOf('Quota')>-1)){ quota = true; queue.length = 0; }
+      }
+      paint();
+    }
+  }
+  function paint(){
+    const pct = (done+failed)/TOTAL;
+    $('#barFill').style.width = (pct*100).toFixed(1)+'%';
+    $('#dlAll').textContent = 'ننزّل… ' + ad(Math.round(pct*100)) + '٪';
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  const have = await countSaved();
+  busy = false;
+  $('#bar').classList.remove('on');
+  if(have >= TOTAL){
+    $('#dlNote').textContent = 'تم: صور المصحف كاملة محفوظة على الجهاز.';
+    toast('تم التنزيل');
+  } else if(quota){
+    $('#dlNote').innerHTML = 'ما كمّلنا: مساحة الجهاز ما كفت. محفوظ <span class="warn">'+ad(have)+'</span> من '+ad(TOTAL)+' صفحة.';
+  } else {
+    $('#dlNote').innerHTML = 'ما كمّل: محفوظ <span class="warn">'+ad(have)+'</span> من '+ad(TOTAL)+' صفحة'+(failed?'، '+ad(failed)+' صفحة ما نزلت':'')+'. جرّب مرة ثانية.';
+  }
+  paintStorage();
+}
+
+$('#delAll').addEventListener('click', async ()=>{
+  if(busy) return;
+  if(!confirmArmed){ confirmArmed = true; $('#dlNote').textContent = 'اضغط «حذف» مرة ثانية للتأكيد.'; clearTimeout(armedT);
+    armedT = setTimeout(()=>{ confirmArmed=false; $('#dlNote').textContent='التنزيل الكامل على واي فاي. ما ينزل شيء بدون طلبك.'; }, 6000); return; }
+  confirmArmed = false;
+  try{
+    const cache = await caches.open(CACHE);
+    const keys = await cache.keys();
+    const tag = NIGHT ? '/dark/' : '/light/';
+    await Promise.all(keys.filter(r=>r.url.indexOf(tag)>-1).map(r=>cache.delete(r)));
+  }catch(e){}
+  const n = await countSaved();
+  $('#dlNote').textContent = n===0 ? 'انحذفت صور المصحف من الجهاز.' : 'ما انحذف الكل، باقي '+ad(n)+' صفحة.';
+  paintStorage(); checkSaved();
+});
+
+/* ---------- boot ---------- */
+setPage(page, false);
+paintStorage();
+askPersist();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>
