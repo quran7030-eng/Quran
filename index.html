@@ -27,7 +27,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;color:inherit}
 
-#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;border-radius:0;
+#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;overflow:clip;border-radius:0;
   background:var(--bg);}
 /* one bold metallic gold frame, close to the screen edge */
 #app::before{
@@ -601,7 +601,7 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 .tg-play.on .ic-play{display:none}
 .tg-play.on .ic-pause{display:block}
 .tg-play.on{background:color-mix(in srgb,var(--gold) 12%,transparent)}
-.tg-cycle{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);min-height:22px;margin-top:8px;
+.tg-cycle{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted);min-height:22px;margin:8px 0 6px;
   display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .tg-cycle button{padding:7px 15px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--gold)}
 .tg-cycle button:disabled{opacity:.5}
@@ -618,10 +618,30 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
   padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 .ts-wrap.open .ts{transform:none}
 .ts-grip{width:38px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--gold) 34%,transparent);margin:9px auto 0;flex:0 0 auto}
-.ts-seg{display:flex;gap:6px;justify-content:center;padding:10px 14px 8px;flex:0 0 auto}
-.ts-seg button{padding:7px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1}
-.ts-seg button.on{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent);
-  background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.ts-seg{display:flex;gap:6px;justify-content:center;padding:10px 14px 8px;flex:0 0 auto;position:relative}
+.ts-close{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;padding:0;line-height:0;
+  border:1.6px solid color-mix(in srgb,var(--gold) 60%,transparent);color:color-mix(in srgb,var(--gold) 88%,var(--ink));
+  background:
+    radial-gradient(130% 62% at 50% -12%, rgba(255,255,255,.96), rgba(255,255,255,0) 62%),
+    linear-gradient(168deg, rgba(255,255,255,.78), rgba(255,255,255,.26) 46%, color-mix(in srgb,var(--gold) 18%,transparent));
+  box-shadow:0 6px 15px rgba(150,112,38,.18), inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 color-mix(in srgb,var(--gold) 20%,transparent);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.ts-close svg{width:20px;height:20px;display:block;flex:0 0 auto}
+#tsGo{margin-bottom:8px}
+#tsSeg button[data-m]{padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  color:color-mix(in srgb,var(--ink) 74%,var(--gold));
+  background:
+    radial-gradient(130% 62% at 50% -12%, rgba(255,255,255,.96), rgba(255,255,255,0) 62%),
+    linear-gradient(168deg, rgba(255,255,255,.78), rgba(255,255,255,.26) 46%, color-mix(in srgb,var(--gold) 14%,transparent));
+  box-shadow:0 6px 15px rgba(150,112,38,.14), inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#tsSeg button[data-m].on{color:#33230a;border-color:rgba(255,246,212,.6);
+  background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);
+  box-shadow:0 7px 18px rgba(160,120,40,.24), inset 0 1px 0 rgba(255,255,255,.92)}
 .ts-g{padding:9px 0;border-bottom:1px solid var(--line)}
 .ts-g:last-child{border-bottom:0}
 .ts-pair{display:flex;gap:8px;align-items:baseline;padding:3px 0}
@@ -670,7 +690,7 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 /* ===== بحث ===== */
 .srch-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--muted);opacity:.85}
 .srch-btn svg{width:22px;height:22px}
-#search{position:absolute;inset:0;background:var(--bg);z-index:8;display:flex;flex-direction:column;
+#search{position:fixed;inset:0;background:var(--bg);z-index:8;display:flex;flex-direction:column;
   transform:translateX(-102%);transition:transform .34s cubic-bezier(.22,.61,.36,1)}
 #search.open{transform:translateX(0)}
 .sr-head{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
@@ -683,8 +703,18 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 .sr-field input::-webkit-search-cancel-button,.sr-field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sr-tabs{flex:0 0 auto;display:flex;gap:6px;padding:2px 16px 8px;overflow-x:auto;scrollbar-width:none}
 .sr-tabs::-webkit-scrollbar{display:none}
-.sr-tab{flex:0 0 auto;padding:7px 13px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1;transition:.16s}
-.sr-tab.on{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 50%,transparent);background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.sr-tab{flex:0 0 auto;padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  color:color-mix(in srgb,var(--ink) 74%,var(--gold));
+  background:
+    radial-gradient(130% 62% at 50% -12%, rgba(255,255,255,.96), rgba(255,255,255,0) 62%),
+    linear-gradient(168deg, rgba(255,255,255,.78), rgba(255,255,255,.26) 46%, color-mix(in srgb,var(--gold) 14%,transparent));
+  box-shadow:0 6px 15px rgba(150,112,38,.14), inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.sr-tab.on{color:#33230a;border-color:rgba(255,246,212,.6);
+  background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);
+  box-shadow:0 7px 18px rgba(160,120,40,.24), inset 0 1px 0 rgba(255,255,255,.92)}
 .sr-body{flex:1 1 auto;overflow-y:auto;padding:0 16px calc(16px + env(safe-area-inset-bottom));scrollbar-width:none}
 .sr-body::-webkit-scrollbar{display:none}
 .sr-msg{padding:26px 6px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
@@ -704,7 +734,15 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;padding:8px 0 24px}
 .grid.g2{grid-template-columns:repeat(2,1fr)}
 .grid.g4{grid-template-columns:repeat(4,1fr);gap:9px}
-.grid.g4 button{min-height:48px;font-size:12.5px;padding:10px 4px}
+.grid.g1{grid-template-columns:repeat(2,1fr);justify-items:center;gap:8px;padding:6px 0 26px}
+.grid.g1 button{position:relative;justify-content:center;gap:8px;min-height:0;width:max-content;
+  padding:5px 12px 6px;border-radius:12px;
+  box-shadow:0 3px 7px rgba(0,0,0,.045),0 1px 0 rgba(255,255,255,.6) inset}
+.grid.g1 .jz{font-family:"UH9",serif;font-size:15px;line-height:1.2;color:var(--ink)}
+.grid.g1 .jn{font-family:inherit;font-size:10.5px;color:var(--muted);min-width:16px;text-align:left}
+.grid.g1 button.on .jz{color:var(--gold)}
+.grid.g2 button,.grid.g4 button{min-height:0;padding:8px 6px}
+.grid.g4 button{font-size:11.5px;padding:8px 3px}
 .grid button{width:100%;min-height:52px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);color:var(--ink);
   font-size:13.5px;line-height:1;display:flex;align-items:center;justify-content:center;white-space:nowrap;
   background:var(--bg);box-shadow:0 3px 8px rgba(0,0,0,.04)}
@@ -890,7 +928,7 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.2</div>
+      <div class="foot">v1.3</div>
     </div>
   </div>
 
@@ -998,13 +1036,14 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
   <div class="ts" id="ts">
     <div class="ts-grip" id="tsGrip"></div>
     <div class="ts-seg" id="tsSeg">
-      <button data-m="off">مفيش</button>
+      <button class="ts-close" id="tsXBtn" aria-label="إغلاق"><svg viewBox="4 4 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7.6 7.6l8.8 8.8"/><path d="M16.4 7.6l-8.8 8.8"/></svg></button>
       <button data-m="tafsir">تفسير السعدي</button>
       <button data-m="gharib">غريب القرآن</button>
     </div>
     <div class="ts-body" id="tsBody"></div>
     <div class="ts-foot" id="tsFoot">
       <div class="ts-attr" id="tsAttr"></div>
+      <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
     </div>
   </div>
@@ -1328,6 +1367,29 @@ function dismissCover(){
   setTimeout(()=>cov.classList.add('gone'), 560);
   setTimeout(()=>cov.classList.add('gone'), 1600); // safety net if the transition never fires
 }
+/* back one step with a light upward flick: mushaf page -> list, list -> cover */
+function showCover(){
+  const cov = $('#cover'); if(!cov) return;
+  coverDone = false;
+  cov.classList.remove('gone'); cov.classList.remove('hide');
+  coverVideoPlay();
+  ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev, dismissCover, {once:true, passive:true}));
+}
+function upFlick(el, onUp){
+  if(!el) return;
+  let sx=0, sy=0, t0=0, down=false;
+  const begin=(x,y)=>{ sx=x; sy=y; t0=Date.now(); down=true; };
+  const end=(x,y)=>{
+    if(!down) return; down=false;
+    const dy=y-sy, dx=x-sx;
+    if(dy < -55 && Math.abs(dy) > Math.abs(dx)*1.2 && (Date.now()-t0) < 700) onUp();
+  };
+  el.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY), {passive:true});
+  el.addEventListener('pointerup', e=>end(e.clientX,e.clientY), {passive:true});
+  el.addEventListener('pointercancel', ()=>{ down=false; }, {passive:true});
+  el.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY); }, {passive:true});
+  el.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
+}
 function buildSparks(){
   const wrap = document.querySelector('.cov-anim .sparks');
   if(!wrap || wrap.dataset.built) return;
@@ -1399,7 +1461,7 @@ function applyBrand(mode){
   paintSecIcons();
   setActive(a);
   a.addEventListener('click', ()=>{ if(window.tgForceClose) window.tgForceClose(); document.body.classList.remove('reading'); setActive(a); });
-  if(t) t.addEventListener('click', ()=>{ document.body.classList.remove('reading'); setActive(t); if(window.tgOpen) window.tgOpen(S.surah || 1); });
+  if(t) t.addEventListener('click', ()=>{ document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open')); document.body.classList.remove('reading'); setActive(t); if(window.tgOpen) window.tgOpen(S.surah || 1); });
   b.addEventListener('click', ()=>{ setActive(b); document.body.classList.add('reading'); if(window.tgOpen) window.tgOpen(S.surah || 1); });
 })();
 document.addEventListener('visibilitychange', ()=>{
@@ -1775,7 +1837,11 @@ function tgRender(){
   $('#tgRangeChip').disabled = !ok;
   $('#tgCountChip').disabled = !ok;
   $('#tgPlay').disabled = !ok;
-  if(!ok) $('#tgCycle').textContent = 'هذا القارئ ما عنده آية آية — استخدمي «استماع»';
+  if(!ok){
+    const cy=$('#tgCycle');
+    cy.innerHTML = '<span>القارئ ده ما عنده آية آية — يشتغل في «استماع» بس</span><button id="cyRec">غيّر القارئ</button>';
+    const cb=$('#cyRec'); if(cb) cb.onclick=()=>{ const rb=$('#reciterBtn'); if(rb) rb.click(); };
+  }
   else if(!TG.playing && !TG.cycle) $('#tgCycle').textContent = '';
   const img = $('#tgImg');
   const src = tgPageUrl(TG.page);
@@ -1983,12 +2049,12 @@ window.tgNext = tgNext;
 window.tgIsPlaying = ()=>TG.playing;
 window.tgForceClose = tgForceClose;
 /* ---------- tafsir + gharib: one sheet, three states, off by default, follows the page ---------- */
-const TS = { open:false, mode:'off', loading:false, cache:null, gcache:null, gdata:null, tcache:{}, full:false };
+const TS = { open:false, mode:'tafsir', loading:false, cache:null, gcache:null, gdata:null, tcache:{}, full:false };
 const TS_BASE = 'https://cdn.jsdelivr.net/gh/meibassam/Quran-Data-JSON@main/tafsir/ar/saadi/';
 const tsUrl = n => TS_BASE + String(n).padStart(3,'0') + '.json';
 const GH_URL = './gharib.json';   /* one file for the whole book, fetched and cached on first open */
 const tsEsc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-try{ TS.mode = localStorage.getItem('hifzi.tsmode') || 'off'; }catch(e){}
+try{ const m = localStorage.getItem('hifzi.tsmode'); TS.mode = (m==='gharib') ? 'gharib' : 'tafsir'; }catch(e){}
 async function tsCache(){ if(!TS.cache) TS.cache = await caches.open('hifzi-tafsir-v1'); return TS.cache; }
 async function ghCache(){ if(!TS.gcache) TS.gcache = await caches.open('hifzi-gharib-v1'); return TS.gcache; }
 async function cachedJson(cache, url){
@@ -2040,7 +2106,7 @@ function tsPaintSeg(){ document.querySelectorAll('#tsSeg button').forEach(b=>b.c
 function tsPaintChip(){
   const chip = $('#tgTafsirChip'); if(!chip) return;
   chip.textContent = TS.mode==='gharib' ? 'غريب' : 'تفسير';
-  chip.classList.toggle('on', TS.mode!=='off');
+  chip.classList.toggle('on', true);
 }
 function tsCard(ayahNum, rangeLabel, inner){
   return '<div class="ts-card"><div class="ts-card-h"><span class="ts-n">'+arDigits(ayahNum)+'</span>'+
@@ -2050,11 +2116,11 @@ function tsCard(ayahNum, rangeLabel, inner){
 function tsPaint(){
   const body = $('#tsBody'), foot = $('#tsFoot'), attr = $('#tsAttr'), dl = $('#tsDl');
   if(!body) return;
-  foot.style.display = TS.mode==='off' ? 'none' : '';
-  dl.style.display = TS.mode==='tafsir' ? '' : 'none';
+  foot.style.display = '';
+  dl.style.display = (TS.mode==='tafsir' && !TS.jump) ? '' : 'none';
+  const goBtn = $('#tsGo'); if(goBtn) goBtn.style.display = TS.jump ? '' : 'none';
   attr.textContent = TS.mode==='tafsir' ? 'تفسير السعدي'
     : (TS.mode==='gharib' ? 'الميسر في غريب القرآن — مركز الدراسات القرآنية بمجمع الملك فهد' : '');
-  if(TS.mode==='off'){ body.innerHTML = '<div class="ts-msg">اختاري تفسير أو غريب من فوق</div>'; return; }
   if(TS.loading){ body.innerHTML = '<div class="ts-msg">نجيب…</div>'; return; }
   const ayahs = tsAyahs();
   const out = [];
@@ -2065,22 +2131,24 @@ function tsPaint(){
       if(hit){
         const rng = (hit.from!==hit.to) ? ('الآيات ' + arDigits(hit.from) + '–' + arDigits(hit.to)) : '';
         out.push(tsCard(a, rng, '<div class="ts-x">'+tsEsc(hit.t)+'</div>'));
-      } else {
-        out.push(tsCard(a, '', '<div class="ts-empty">ما في تفسير للآية دي</div>'));
       }
     });
   } else {
     ayahs.forEach(([s,a])=>{
       const su = TS.gdata && TS.gdata.surahs && TS.gdata.surahs[String(s)];
       const list = (su && su[String(a)]) || [];
-      const inner = list.length
-        ? list.map(it=>'<div class="ts-pair"><span class="ts-w">﴿'+tsEsc(it.w)+'﴾</span><span class="ts-m">'+tsEsc(it.m)+'</span></div>').join('')
-        : '<div class="ts-empty">مفيش كلمات غريبة في الآية دي</div>';
+      if(!list.length) return;
+      const inner = list.map(it=>'<div class="ts-pair"><span class="ts-w">﴿'+tsEsc(it.w)+'﴾</span><span class="ts-m">'+tsEsc(it.m)+'</span></div>').join('');
       out.push(tsCard(a, '', inner));
     });
   }
-  body.innerHTML = out.length ? out.join('') : '<div class="ts-msg">ما في شيء لهذه الصفحة.</div>';
+  body.innerHTML = out.join('');
   body.scrollTop = 0;
+  if(TS.jump){
+    const want = arDigits(TS.jump.ayah);
+    const card = [...body.querySelectorAll('.ts-card')].find(c=>{ const n=c.querySelector('.ts-n'); return n && n.textContent.trim()===want; });
+    if(card) body.scrollTop = Math.max(0, card.offsetTop - 8);
+  }
   body.querySelectorAll('.ts-card').forEach(card=>{
     const b = card.querySelector('.ts-card-b'); if(!b) return;
     b.scrollTop = 0;
@@ -2090,7 +2158,6 @@ function tsPaint(){
   });
 }
 async function tsLoad(){
-  if(TS.mode==='off'){ tsPaint(); return; }
   const ayahs = tsAyahs();
   const surahs = [...new Set(ayahs.map(x=>x[0]))];
   TS.loading = true; tsPaint();
@@ -2105,11 +2172,10 @@ function tsSetMode(m){
   TS.mode = m;
   try{ localStorage.setItem('hifzi.tsmode', m); }catch(e){}
   tsPaintSeg(); tsPaintChip();
-  if(m==='off'){ tsClose(); return; }
   tsLoad();
 }
 function tsOpen(){ TS.open = true; $('#tsWrap').classList.add('open'); tsPaintSeg(); tsLoad(); }
-function tsClose(){ TS.open = false; $('#tsWrap').classList.remove('open'); $('#ts').style.transform=''; $('#ts').style.transition=''; }
+function tsClose(){ TS.open = false; TS.jump = null; $('#tsWrap').classList.remove('open'); $('#ts').style.transform=''; $('#ts').style.transition=''; }
 async function tsAll(){
   const btn = $('#tsDl');
   if(btn.dataset.arm !== '1'){
@@ -2142,12 +2208,14 @@ async function tsAll(){
     back.addEventListener('pointerdown', e=>{ sx=e.clientX; sy=e.clientY; t0=Date.now(); }, {passive:true});
     back.addEventListener('pointerup', e=>{
       const dx=e.clientX-sx, dy=e.clientY-sy;
-      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ tgSetPage(TG.page + (dx<0?1:-1)); return; }
+      if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ tgSetPage(TG.page + (dx>0?1:-1)); return; }
       if(Math.abs(dx)<12 && Math.abs(dy)<12 && Date.now()-t0 < 700) tsClose();
     }, {passive:true});
   })();
   $('#tsDl').addEventListener('click', tsAll);
-  document.querySelectorAll('#tsSeg button').forEach(b=>b.addEventListener('click', ()=>tsSetMode(b.dataset.m)));
+  document.querySelectorAll('#tsSeg button[data-m]').forEach(b=>b.addEventListener('click', ()=>tsSetMode(b.dataset.m)));
+  const xb = $('#tsXBtn'); if(xb) xb.addEventListener('click', e=>{ e.stopPropagation(); tsClose(); });
+  const gb = $('#tsGo'); if(gb) gb.addEventListener('click', ()=>{ const j = TS.jump; tsClose(); if(j){ closeSearch(); tgOpen(j.surah); tgOpenPage(j.page); } });
   const el = $('#ts'); let y0 = null, dy = 0, drag = false;
   el.addEventListener('pointerdown', e=>{
     if(!e.target.closest('.ts-grip,.ts-seg')) return;
@@ -2170,6 +2238,7 @@ async function tsAll(){
 })();
 /* page turning inside معًا, so the sheet can follow the page */
 function tgSetPage(p){
+  const from = TG.page;
   p = Math.min(604, Math.max(1, p));
   if(p === TG.page) return;
   TG.page = p;
@@ -2179,7 +2248,18 @@ function tgSetPage(p){
     TG.surah = firstSurah; TG.from = 1; TG.to = tgAyahCount(TG.surah); TG.idx = 0; TG.cycle = 0;
   }
   tgRender();
+  tgLeaf(p > from ? 1 : -1);
   if(TS.open) tsLoad();
+}
+/* the new leaf slides in the way a printed page turns under the hand */
+function tgLeaf(dir){
+  const w = $('#pgWrap'); if(!w) return;
+  w.style.transition = 'none';
+  w.style.transform = 'translateX(' + (-dir*22) + 'px)';
+  requestAnimationFrame(()=>{
+    w.style.transition = 'transform .2s cubic-bezier(.22,.61,.36,1)';
+    w.style.transform = 'translateX(0)';
+  });
 }
 /* ---- storage: whole mushaf page images, same cache the service worker fills ---- */
 (function pgStorage(){
@@ -2280,18 +2360,28 @@ function tgSetPage(p){
   const stage = document.querySelector('.tg-stage');
   if(!stage) return;
   let sx=0, sy=0, down=false;
-  stage.addEventListener('pointerdown', e=>{ sx=e.clientX; sy=e.clientY; down=true; }, {passive:true});
-  stage.addEventListener('pointerup', e=>{
+  /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back */
+  const begin = (x,y)=>{ sx=x; sy=y; down=true; };
+  const end = (x,y)=>{
     if(!down) return; down=false;
-    const dx=e.clientX-sx, dy=e.clientY-sy;
-    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ tgSetPage(TG.page + (dx<0?1:-1)); return; }
+    const dx=x-sx, dy=y-sy;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ tgSetPage(TG.page + (dx>0?1:-1)); return; }
     if(Math.abs(dx)<12 && Math.abs(dy)<12){
-      const r = stage.getBoundingClientRect(), x = e.clientX - r.left;
-      if(x < r.width/3) tgSetPage(TG.page+1);
-      else if(x > r.width*2/3) tgSetPage(TG.page-1);
+      const r = stage.getBoundingClientRect(), px = x - r.left;
+      if(px > r.width*2/3) tgSetPage(TG.page+1);
+      else if(px < r.width/3) tgSetPage(TG.page-1);
     }
-  }, {passive:true});
+  };
+  stage.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY), {passive:true});
+  stage.addEventListener('pointerup', e=>end(e.clientX,e.clientY), {passive:true});
+  stage.addEventListener('pointercancel', ()=>{ down=false; }, {passive:true});
+  /* some phones cancel the pointer stream mid-swipe; the touch events still arrive */
+  stage.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY); }, {passive:true});
+  stage.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
 })();
+/* a light upward flick goes back one step; the scrolling lists keep their own gestures */
+upFlick(document.querySelector('.tg-stage'), ()=>{ if(TG.open) tgClose(); });
+upFlick(document.querySelector('header.top'), ()=>{ if(!TG.open && !SR.open) showCover(); });
 window.tgOpen = tgOpen;
 window.tgOpenPage = tgOpenPage;
 window.openSearch = openSearch;
@@ -2361,7 +2451,11 @@ function srRender(){
   if(SR.tab==='sura'){ srDeck(); return; }
   const pages = SR.tab==='juz'?JUZ_PAGES : SR.tab==='hizb'?HIZB_PAGES : RUB_PAGES;
   const label = SR.tab==='juz'?'الجزء' : SR.tab==='hizb'?'الحزب' : 'الربع';
-  body.innerHTML='<div class="grid '+(SR.tab==='hizb'?'g2':SR.tab==='rub'?'g4':'g3')+'">'+pages.map((p,i)=>'<button data-page="'+p+'">'+label+' '+arDigits(i+1)+'</button>').join('')+'</div>';
+  if(SR.tab==='juz'){
+    body.innerHTML='<div class="grid g1">'+pages.map((p,i)=>'<button data-page="'+p+'"><span class="jz">'+label+'</span><span class="jn">'+arDigits(i+1)+'</span></button>').join('')+'</div>';
+  }else{
+    body.innerHTML='<div class="grid '+(SR.tab==='hizb'?'g2':'g4')+'">'+pages.map((p,i)=>'<button data-page="'+p+'">'+label+' '+arDigits(i+1)+'</button>').join('')+'</div>';
+  }
   body.querySelectorAll('button[data-page]').forEach(b=>b.addEventListener('click',()=>{ b.classList.add('on'); srGo(+b.dataset.page); }));
 }
 function srDeck(){
@@ -2418,7 +2512,7 @@ async function srWord(){
   }
   if(!hits.length){ body.innerHTML='<div class="sr-msg">مفيش آية فيها «'+q+'»</div>'; return; }
   let acc=0; const starts=[]; for(let s=0;s<114;s++){ starts.push(acc); acc+=AY_COUNT[s]; }
-  const head=loose?'<div class="sr-note">مفيش تطابق حرفي — دي أقرب الآيات</div>':'';
+  const head='';
   const out=hits.map(i=>{
     let s=1; while(s<114 && i>=starts[s]) s++;
     const a=i-starts[s-1]+1, p=pageOfAyah(s,a), txt=data[i];
@@ -2432,7 +2526,13 @@ async function srWord(){
       '<div class="pg">صفحة '+arDigits(p)+'</div></button>';
   }).join('');
   body.innerHTML=head+'<div class="reslist">'+out+'</div>';
-  body.querySelectorAll('.res').forEach(b=>b.addEventListener('click',()=>srGo(+b.dataset.page, +b.dataset.s)));
+  body.querySelectorAll('.res').forEach(b=>b.addEventListener('click',()=>srGoAyah(+b.dataset.page, +b.dataset.s, +b.dataset.a)));
+}
+function srGoAyah(page, surah, ayah){
+  TG.surah = surah; TG.from = 1; TG.to = tgAyahCount(surah); TG.page = page;
+  TS.jump = { page, surah, ayah };
+  TS.mode = 'tafsir';
+  tsPaintSeg(); tsPaintChip(); tsOpen();
 }
 function normAr(s){
   s=(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0653-\u0655]/g,'');
