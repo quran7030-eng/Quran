@@ -44,6 +44,7 @@ input{font:inherit;color:inherit}
 
 /* ---------- header ---------- */
 header.top{
+  touch-action:pan-y;
   padding:calc(14px + env(safe-area-inset-top)) 0 8px;flex:0 0 auto;
   background:linear-gradient(var(--bg) 78%,rgba(0,0,0,0));
 }
@@ -150,7 +151,7 @@ html[data-layout="night"] .sec-btn{border-color:color-mix(in srgb,var(--accent) 
 }
 
 /* ---------- surah list ---------- */
-#listScroll{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scroll-behavior:auto;will-change:scroll-position;scrollbar-width:none;scrollbar-color:transparent transparent}
+#listScroll{touch-action:pan-y;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scroll-behavior:auto;will-change:scroll-position;scrollbar-width:none;scrollbar-color:transparent transparent}
 #listScroll::-webkit-scrollbar{width:0;height:0}
 #listScroll::-webkit-scrollbar-thumb{background:transparent}
 #listScroll::-webkit-scrollbar-track{background:transparent}
@@ -533,6 +534,7 @@ body.page-hidden .cov-anim *,body.page-hidden .cov-photo{animation-play-state:pa
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
 .sheet-wrap.open .sheet{transform:none}
 #recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
+#recSheet .grip,#recSheet .st,#recSheet .filters,#recSheet .sheet>.grip{touch-action:none}
 .grip{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px;flex:0 0 auto}
 .sheet-title{text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:6px;flex:0 0 auto}
 .filters{display:flex;gap:8px;justify-content:center;margin:4px 0 10px;flex:0 0 auto}
@@ -759,8 +761,11 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 .bm-btn{position:absolute;right:44px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;color:var(--gold);transition:opacity .2s,filter .2s}
 .bm-btn svg{width:21px;height:21px}
 /* lit = there is a place to go back to; dark = there is none. No text, ever. */
-.bm-btn.none{opacity:.26;filter:none}
-.bm-btn:not(.none){opacity:1;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--gold) 55%,transparent))}
+.bm-btn.none{opacity:.28;filter:none;background:none;box-shadow:none;border:0}
+.bm-btn:not(.none){opacity:1;border-radius:50%;color:#33230a;
+  background:linear-gradient(166deg,#fbeec4,#e6c887 46%,#c79a45 100%);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent),0 0 12px color-mix(in srgb,var(--gold) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.9)}
+.bm-btn:not(.none) svg{stroke:#3a2a08;filter:none}
 .bm-btn:active{transform:translateY(-50%) scale(.94)}
 .rec-styles{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;margin:4px 0 0}
 .rec-list .rec-row{padding:11px 4px;gap:0}
@@ -768,6 +773,7 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 .rec-sp{flex:1 1 auto}
 .rec-pair{display:flex;align-items:center;gap:13px;flex:0 0 auto;margin-inline-start:0}
 .rec-row,.rec-row *{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+#recList{touch-action:pan-y}
 .rec-pair .sty.disc{margin:0;opacity:1;cursor:pointer;transition:opacity .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .rec-pair .sty.disc.off{opacity:.34}
 .rec-pair .sty.disc.deny{opacity:1;color:#cf4636;border-color:#cf4636;box-shadow:0 0 0 3px rgba(207,70,54,.20)}
@@ -788,7 +794,7 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 .sr-field input{flex:1 1 auto;border:0;background:none;outline:none;font-size:13.5px;color:var(--ink);min-width:0}
 .sr-field input::placeholder{color:var(--muted)}
 .sr-field input::-webkit-search-cancel-button,.sr-field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
-.sr-tabs{flex:0 0 auto;display:flex;gap:6px;padding:2px 16px 8px;overflow-x:auto;scrollbar-width:none}
+.sr-tabs{flex:0 0 auto;display:flex;gap:6px;padding:2px 16px 8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-y}
 .sr-tabs::-webkit-scrollbar{display:none}
 .sr-tab{flex:0 0 auto;padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
@@ -873,7 +879,7 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 #pgSheet .note{margin-top:10px;font-size:11px;color:var(--muted);line-height:1.7}
 #pgSheet .note .warn{color:#a8802f}
 #pgSheet .small{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:12px;background:none}
-.r-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px}
+.r-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;touch-action:pan-y}
 .r-top .g{display:flex;align-items:center;gap:9px;min-width:0}
 .r-top .nm{font-family:"UH9",serif;font-size:20px;color:var(--ink);line-height:1;padding-top:3px;white-space:nowrap}
 .r-top .jz{font-family:"UH9",serif;font-size:14.5px;color:var(--muted);line-height:1;padding-top:3px;word-spacing:2px;white-space:nowrap}
@@ -1066,7 +1072,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.32</div>
+      <div class="foot">v1.35</div>
     </div>
   </div>
 
@@ -1584,26 +1590,47 @@ document.querySelectorAll('.sheet-wrap').forEach(w=>{
   const list = document.getElementById('recList');
   const filters = document.getElementById('recFilters');
   if(!sheet) return;
-  let drag=false, y0=0, dy=0;
-  sheet.addEventListener('pointerdown', e=>{
+  let pending=false, engaged=false, y0=0, x0=0, dy=0, touchActive=false;
+  const begin = (cx, cy)=>{
     if(!wrap.classList.contains('open')) return;
-    if(filters && e.target.closest('#recFilters button')) return;
-    if(list){ const lr=list.getBoundingClientRect(); if(e.clientY >= lr.top - 2) return; }
-    drag=true; y0=e.clientY; dy=0; sheet.style.transition='none';
-  }, {passive:true});
-  sheet.addEventListener('pointermove', e=>{
-    if(!drag) return;
-    dy = Math.max(0, e.clientY - y0);
+    if(list){ const lr=list.getBoundingClientRect(); if(cy >= lr.top - 2) return; }   /* the list scrolls itself */
+    pending=true; engaged=false; x0=cx; y0=cy; dy=0;
+  };
+  const move = (cx, cy)=>{
+    if(!pending) return;
+    const ddy = cy - y0, ddx = Math.abs(cx - x0);
+    if(!engaged){
+      /* a chip stays a tap until the finger has really gone down: 10px, vertical, dominant */
+      if(ddy > 10 && ddy > ddx*1.2){ engaged = true; sheet.style.transition='none'; }
+      else return;
+    }
+    dy = Math.max(0, ddy);
     sheet.style.transform = 'translateY(' + dy + 'px)';
-  }, {passive:true});
-  const end = ()=>{
-    if(!drag) return;
-    drag=false; sheet.style.transition=''; sheet.style.transform='';
-    if(dy > 44) closeSheet('#recSheet');
+  };
+  const end = (cy)=>{
+    const wasEngaged = engaged;
+    if(wasEngaged && typeof cy === 'number') dy = Math.max(dy, cy - y0);
+    pending=false; engaged=false;
+    sheet.style.transition=''; sheet.style.transform='';
+    if(wasEngaged){
+      /* the drag must not also fire the chip that was under the finger */
+      const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
+      window.addEventListener('click', stop, true);
+      setTimeout(()=>window.removeEventListener('click', stop, true), 420);
+      if(dy > 44) closeSheet('#recSheet');
+    }
     dy=0;
   };
-  sheet.addEventListener('pointerup', end);
-  sheet.addEventListener('pointercancel', end);
+  sheet.addEventListener('pointerdown', e=>{ if(e.pointerType === 'touch'){ pending=false; return; } begin(e.clientX, e.clientY); }, {passive:true});
+  sheet.addEventListener('pointermove', e=>{ if(e.pointerType === 'touch') return; move(e.clientX, e.clientY); }, {passive:true});
+  sheet.addEventListener('pointerup', e=>{ if(e.pointerType === 'touch') return; end(e.clientY); });
+  sheet.addEventListener('pointercancel', ()=>{ if(!touchActive) end(); });
+  /* the touch stream: on a phone the pointer stream is cancelled as soon as the browser
+     suspects a scroll, so the same drag is driven from touchstart / touchmove / touchend */
+  sheet.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(!t) return; touchActive=true; begin(t.clientX, t.clientY); }, {passive:true});
+  sheet.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
+  sheet.addEventListener('touchend', e=>{ touchActive=false; const t=e.changedTouches[0]; end(t?t.clientY:undefined); }, {passive:true});
+  sheet.addEventListener('touchcancel', ()=>{ touchActive=false; end(); }, {passive:true});
 })();
 const COVER_MS = 4000;           // cover stays this long, then moves on by itself
 const COVERS = [
@@ -1784,6 +1811,7 @@ function leaveApp(){
     const skip = opts.skip || null;
     let x0=0, y0=0, t0=0, edge=0, down=false;
     el.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'touch'){ down = false; return; }   /* the touch layer owns this */
       if(e.pointerType === 'mouse' && e.button !== 0) return;
       if(skip && e.target && e.target.closest && e.target.closest(skip)){ down = false; return; }
       x0 = e.clientX; y0 = e.clientY; t0 = Date.now(); down = true;
@@ -1843,6 +1871,7 @@ function leaveApp(){
     if(!el) return;
     let x0=0,y0=0,t0=0,down=false;
     el.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'touch'){ down=false; return; }   /* the touch layer owns this */
       if(e.pointerType === 'mouse' && e.button !== 0) return;
       if(skip && e.target && e.target.closest && e.target.closest(skip)){ down=false; return; }
       x0=e.clientX; y0=e.clientY; t0=Date.now(); down=true;
@@ -1887,6 +1916,7 @@ function leaveApp(){
      still sees it, and the gesture is only armed when the finger landed inside the list. */
   let fx0=0, fy0=0, ft0=0, fdown=false;
   document.addEventListener('pointerdown', e=>{
+    if(e.pointerType === 'touch'){ fdown=false; return; }
     if(e.pointerType === 'mouse' && e.button !== 0){ fdown=false; return; }
     const inList = !!(e.target && e.target.closest && e.target.closest('#recList'));
     if(!inList){ fdown=false; return; }
@@ -1903,6 +1933,92 @@ function leaveApp(){
   document.addEventListener('pointercancel', ()=>{ fdown=false; }, {passive:true, capture:true});
   /* a native drag on a row would swallow the pointerup and kill the gesture mid-way */
   document.addEventListener('dragstart', e=>{ if(e.target && e.target.closest && e.target.closest('#recList')) e.preventDefault(); }, true);
+})();
+
+/* ---------- the same swipes, from the touch stream ----------
+   A phone claims a horizontal drag for panning and reports it as pointercancel, so the pointer
+   handlers above can die mid-gesture. These listen to touchstart / touchmove / touchend, which
+   always deliver a complete gesture, and the surfaces declare touch-action:pan-y so the browser
+   keeps the vertical pan for itself and leaves the horizontal movement to us. */
+(function touchSwipes(){
+  const DX = 48, DIV = ['sura','juz','hizb','rub'], FIL = ['all','مرتل','مجود'];
+  let x0=0, y0=0, t0=0, down=false, kind=null;
+  function eat(){
+    const stop = ev=>{
+      if(ev.target && ev.target.closest && ev.target.closest('.sec-btn, .sr-tab, .fbtn')) return;
+      ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true);
+    };
+    window.addEventListener('click', stop, true);
+    setTimeout(()=>window.removeEventListener('click', stop, true), 420);
+  }
+  let sheetEl = null, sheetDy = 0;
+  function surfaceOf(el){
+    if(!el || !el.closest) return null;
+    const recS = document.getElementById('recSheet');
+    if(recS && recS.classList.contains('open') && el.closest('#recList')) return 'filter';
+    /* the reciter sheet's own drag handles its top edge, chips included */
+    const sheet = document.getElementById('recSheet');
+    if(el.closest('#srTabs')) return 'div';
+    if(el.closest('header.top')) return el.closest('button, .rec-chip, .sty, .sw, a, input, .swatches') ? null : 'sec';
+    if(el.closest('.r-top')) return el.closest('button, a, input') ? null : 'sec';
+    if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, button, .rec-chip, .sty') ? null : 'sec';
+    return null;
+  }
+  document.addEventListener('touchstart', e=>{
+    const t=e.touches[0]; if(!t) return;
+    kind = surfaceOf(e.target);
+    if(!kind){ down=false; return; }
+    x0=t.clientX; y0=t.clientY; t0=Date.now(); down=true;
+    if(kind === 'recsheet'){
+      /* only the strip above the list drags the sheet; the list itself scrolls */
+      const lst = document.getElementById('recList');
+      if(lst && t.clientY >= lst.getBoundingClientRect().top - 2){ kind=null; down=false; return; }
+      if(e.target.closest && e.target.closest('#recFilters button')){ kind=null; down=false; return; }
+      sheetEl = document.querySelector('#recSheet .sheet');
+      sheetDy = 0;
+      if(sheetEl){ sheetEl.style.transition='none'; }
+    }
+  }, {passive:true, capture:true});
+  document.addEventListener('touchmove', e=>{
+    if(!down || kind !== 'recsheet' || !sheetEl) return;
+    const t=e.touches[0]; if(!t) return;
+    sheetDy = Math.max(0, t.clientY - y0);
+    sheetEl.style.transform = 'translateY(' + sheetDy + 'px)';
+  }, {passive:true, capture:true});
+  document.addEventListener('touchend', e=>{
+    if(!down) return; down=false;
+    const t=e.changedTouches[0]; if(!t) return;
+    if(kind === 'recsheet'){
+      if(sheetEl){ sheetEl.style.transition=''; sheetEl.style.transform=''; }
+      const pulled = Math.max(sheetDy, t.clientY - y0);
+      if(pulled > 44) closeSheet('#recSheet');
+      sheetDy = 0; sheetEl = null; return;
+    }
+    const dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
+    if(dt > 900) return;
+    /* a slightly drifting line still counts; a vertical scroll never does */
+    if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
+    const dir = dx < 0 ? 1 : -1;
+    if(kind === 'sec'){ eat(); if(window.__sideGo) window.__sideGo(dir); return; }
+    if(kind === 'div'){
+      const i = DIV.indexOf(SR.tab); let j = i + dir;
+      if(j < 0) j = 0; if(j > DIV.length-1) j = DIV.length-1;
+      if(j === i) return;
+      eat(); SR.tab = DIV[j]; SR.q = '';
+      const inp = document.getElementById('srInput'); if(inp) inp.value = '';
+      srRender(); return;
+    }
+    if(kind === 'filter'){
+      const i = FIL.indexOf(S.filter); if(i < 0) return;
+      let j = i + dir;
+      if(j < 0) j = 0; if(j > FIL.length-1) j = FIL.length-1;
+      if(j === i) return;
+      eat(); S.filter = FIL[j];
+      try{ localStorage.setItem('hifzi.filter', S.filter); }catch(e){}
+      buildReciterList(); return;
+    }
+  }, {passive:true, capture:true});
+  document.addEventListener('touchcancel', ()=>{ if(sheetEl){ sheetEl.style.transition=''; sheetEl.style.transform=''; } sheetEl=null; sheetDy=0; down=false; }, {passive:true, capture:true});
 })();
 
 /* ---------- up swipe = back exactly one level ----------
