@@ -1213,7 +1213,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.56</div>
+      <div class="foot">v1.57</div>
     </div>
   </div>
 
@@ -1540,7 +1540,8 @@ async function migrateAudioKeys(){
 const $ = s => document.querySelector(s);
 const S = {
   reciter: localStorage.getItem('hifzi.rec') || 'minshawi',
-  surah: null,
+  surah: null,                             /* the surah whose file is in the audio element */
+  sel: null,                               /* the surah the panel is showing */
   rep: 0,                                  /* the repeat is hers to set by hand: it starts at zero */
   cycle: 0,
   saved: new Set(),
@@ -2800,16 +2801,32 @@ function paintMediaPosition(){
 }
 
 async function prepareSurah(n){
-  /* an explicit surah pick ends any running «معًا» cycle */
-  if(TG.playing || TG.list.length){
-    TG.playing=false; TG.cycle=0; TG.idx=0; TG.list=[]; tgClearBuf(); ayHide();
-  }
-  S.surah = n;
+  /* her bookmark, or the row of the surah already in the player: the same file is already in
+     the element, so nothing below may pause it - the panel refreshes and the sound goes on */
+  const loaded = !!S.blobUrl && audio.src === S.blobUrl;     /* a whole surah sits in the element */
+  const playingTG = (typeof TG !== 'undefined') && (TG.playing || TG.list.length);
+  const sameSurah = (n === S.surah);
+  S.sel = n;
   markCurSurah();
   try{ bmSave(n, 1, surahStartPage(n), 'listen'); }catch(e){}
   updateMediaSession();
   $('#pName').textContent = SURAHS[n-1];
   renderReciterChip();
+  if(sameSurah && loaded){
+    updateCycle(); updateDlRow();
+    if(window.paintStop) window.paintStop();
+    return;
+  }
+  /* something is already loaded or being recited: picking another surah is navigation, so the
+     sound is left exactly as it is and only the play button replaces it */
+  if(loaded || playingTG){
+    if(!sameSurah){ setRing(0); $('#tCur').textContent = '٠:٠٠'; if(!loaded) $('#tDur').textContent = '—'; }
+    updateCycle(); updateDlRow();
+    if(window.paintStop) window.paintStop();
+    if(!isSaved(S.reciter,n)) fetchSize(n);
+    return;
+  }
+  S.surah = n;
   audio.pause(); audio.removeAttribute('src'); audio.load();
   if(S.blobUrl){ URL.revokeObjectURL(S.blobUrl); S.blobUrl = null; }
   S.cycle = 0;
@@ -2916,7 +2933,7 @@ function confirmDelete(){
 
 function updateDlRow(){
   const row = $('#dlRow');
-  const n = S.surah;
+  const n = S.sel || S.surah;
   if(!n){ row.innerHTML=''; return; }
   const rid = S.reciter, k = keyOf(rid,n);
   if(S.busy && S.busy.n===n && S.busy.rid===rid){
@@ -2964,9 +2981,19 @@ $('#stopBtn').addEventListener('click', ()=>{
   paintStop();
 });
 $('#playBtn').addEventListener('click', async ()=>{
-  if(!S.surah) return;
-  if(!isSaved(S.reciter,S.surah)){ toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت'); return; }
-  if(!audio.src) await loadSaved(S.surah);
+  const want = S.sel || S.surah;
+  if(!want) return;
+  if(!isSaved(S.reciter,want)){ toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت'); return; }
+  /* pressing play is the one action allowed to replace the audio */
+  if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
+  if(S.surah !== want || audio.src !== S.blobUrl){
+    S.surah = want;
+    audio.pause(); audio.removeAttribute('src'); audio.load();
+    if(S.blobUrl){ URL.revokeObjectURL(S.blobUrl); S.blobUrl = null; }
+    S.cycle = 0;
+    await loadSaved(want);
+    updateMediaSession();
+  }
   if(audio.paused){
     if(audio.ended || audio.currentTime >= (audio.duration||0)-0.3) audio.currentTime = 0;
     if(S.cycle===0) S.cycle = 1;
@@ -2985,6 +3012,7 @@ audio.addEventListener('pause', ()=>{ document.body.classList.remove('playing');
 audio.addEventListener('loadedmetadata', ()=>{ $('#tDur').textContent = fmtTime(audio.duration); });
 audio.addEventListener('timeupdate', ()=>{
   if(!audio.duration) return;
+  if((S.sel || S.surah) !== S.surah) return;   /* the panel is showing another surah */
   setRing(audio.currentTime/audio.duration);
   $('#tCur').textContent = fmtTime(audio.currentTime);
   paintMediaPosition();
@@ -3185,8 +3213,11 @@ function tgRender(){
 }
 function tgOpen(s){
   ayHide(); TG.hlAyah = null;
+  const wasPlaying = TG.playing;
+  if(wasPlaying){ TG.pSurah = TG.pSurah || TG.surah; TG.parked = true; }
   TG.open = true; TG.surah = s || S.surah || 1;
-  TG.from = 1; TG.to = tgAyahCount(TG.surah); TG.idx = 0; TG.cycle = 0;
+  TG.from = 1; TG.to = tgAyahCount(TG.surah);
+  if(!wasPlaying){ TG.idx = 0; TG.cycle = 0; }
   TG.page = surahStartPage(TG.surah);
   $('#tg').classList.add('open');
   tgRender();
@@ -3236,7 +3267,7 @@ function rgStep(which, d){
 /* ---------- surah picker ---------- */
 /* the surah she is on gets a gold number circle - in the picker and in the list */
 function markCurSurah(){
-  const n = (typeof TG!=='undefined' && TG.open) ? TG.surah : (S.surah||0);
+  const n = (typeof TG!=='undefined' && TG.open) ? TG.surah : ((S.sel || S.surah) || 0);
   document.querySelectorAll('#surahList .row, #tgSurahList .row').forEach(r=>{
     r.classList.toggle('cur', +n>0 && +r.dataset.n === +n);
   });
@@ -3246,11 +3277,13 @@ function buildTgSurahs(){
   box.innerHTML = SURAHS.map((n,i)=>'<button class="row tg-srow" data-n="'+(i+1)+'"><span class="num">'+arDigits(i+1)+'</span><span class="name">'+n+'</span><span class="ac">'+arDigits(AY_COUNT[i])+' آية</span></button>').join('');
   box.querySelectorAll('.tg-srow').forEach(b=>{
     b.addEventListener('click', ()=>{
-      TG.surah = +b.dataset.n; TG.from = 1; TG.to = tgAyahCount(TG.surah); TG.idx = 0; TG.cycle = 0;
+      const wasPlaying = TG.playing;
+      if(wasPlaying){ TG.pSurah = TG.pSurah || TG.surah; TG.parked = true; }
+      TG.surah = +b.dataset.n; TG.from = 1; TG.to = tgAyahCount(TG.surah);
+      if(!wasPlaying){ TG.idx = 0; TG.cycle = 0; }
       TG.page = surahStartPage(TG.surah);
       try{ window.__pickPage = TG.page; }catch(e){}
-      /* changing surah ends whatever was being recited: no box may be left behind */
-      if(TG.playing) tgStop();
+      /* the recitation carries on; the box just stops chasing a page she moved away from */
       ayHide(); TG.hlAyah = null;
       markCurSurah();
       $('#tgSurahSheet').classList.remove('open');
@@ -3332,13 +3365,14 @@ async function tgClipUrl(){
 }
 async function tgClipNeeded(a){
   /* التوبة has no basmala, and الفاتحة's first ayah is the basmala itself */
-  if(TG.surah === 9 || TG.surah === 1) return false;
+  const ps = TG.pSurah || TG.surah;
+  if(ps === 9 || ps === 1) return false;
   if(a !== 1 || TG.from !== 1) return false;
   const url = await tgClipUrl(); if(!url) return false;
   return true;                 /* her decision: once before every surah she starts from its beginning */
 }
 async function tgSrcFor(a){
-  const k = ayKey(S.reciter,TG.surah,a);
+  const k = ayKey(S.reciter,(TG.pSurah || TG.surah),a);
   if(TG.buf[k]) return TG.buf[k];
   const rec = await idbGet(k);
   if(!rec || !rec.blob) return null;
@@ -3357,7 +3391,7 @@ function hlTick(){
     /* the box clears the moment an ayah ends and only then appears on the next one:
        no gliding from one position to the next, and never left on the old ayah */
     ayHide();
-    tgFollowAyah(TG.surah, a);
+    if(!TG.parked) tgFollowAyah(TG.pSurah || TG.surah, a);
     setTimeout(function(){ if(TG.list[TG.idx]===a) ayShow(a); }, 70);
     const c = $('#tgCycle');
     if(c) c.textContent = 'الآية ' + arDigits(a) + ' — المرة ' + (TG.cycle+1) + ' من ' + TG.rep;
@@ -3387,7 +3421,7 @@ async function tgPlayIndex(){
      paint it before anything is fetched or played, so the old ayah's box never lingers */
   TG.hlAyah = a;
   ayHide();
-  tgFollowAyah(TG.surah, a);
+  if(!TG.parked) tgFollowAyah(TG.pSurah || TG.surah, a);
   setTimeout(function(){ if(TG.list[TG.idx]===a) ayShow(a); }, 70);
   hlTick();
   $('#tgCycle').textContent = TG.rep > 0
@@ -3429,7 +3463,7 @@ async function tgPlayIndex(){
   tgPreload();
 }
 function tgStop(msg){
-  TG.playing=false;
+  TG.playing=false; TG.parked=false; TG.pSurah=null;
   ayHide();
   $('#tgPlay').classList.remove('on');
   try{ audio.pause(); }catch(e){}
@@ -3498,6 +3532,7 @@ async function tgStart(){
   }
   TG.list = []; for(let a=TG.from;a<=TG.to;a++) TG.list.push(a);
   TG.idx = 0;
+  TG.pSurah = TG.surah; TG.parked = false;
   const missing = await tgMissing();
   if(missing.length){
     tgSay('نحسب الحجم…');
@@ -4105,8 +4140,11 @@ function tgSetPage(p){
   TG.page = p;
   const firstSurah = pageSegs(p).length ? pageSegs(p)[0][0] : TG.surah;
   if(firstSurah !== TG.surah){
-    if(TG.playing) tgStop();
-    TG.surah = firstSurah; TG.from = 1; TG.to = tgAyahCount(TG.surah); TG.idx = 0; TG.cycle = 0;
+    /* she jumped to another surah's page while a cycle was playing: the recitation carries on
+       from where it was and the reader stays where she put it, so nothing she taps goes silent */
+    if(TG.playing){ TG.pSurah = TG.pSurah || TG.surah; TG.parked = true; }
+    else { TG.idx = 0; TG.cycle = 0; }
+    TG.surah = firstSurah; TG.from = 1; TG.to = tgAyahCount(TG.surah);
   }
   tgRender();
   tgLeaf(p > from ? 1 : -1);
@@ -4581,7 +4619,11 @@ function tgOpenPage(page){
   const startS = SURA_START_PAGES.indexOf(page) + 1;
   if(startS) s = (TG.surah && SURA_START_PAGES[TG.surah-1] === page) ? TG.surah : startS;
   if(!TG.open) tgOpen(s>0?s:1);
-  if(s>0 && s!==TG.surah){ TG.surah=s; TG.from=1; TG.to=tgAyahCount(s); TG.idx=0; TG.cycle=0; }
+  if(s>0 && s!==TG.surah){
+    if(TG.playing){ TG.pSurah = TG.pSurah || TG.surah; TG.parked = true; }
+    else { TG.idx=0; TG.cycle=0; }
+    TG.surah=s; TG.from=1; TG.to=tgAyahCount(s);
+  }
   TG.page=page; tgRender();
 }
 
