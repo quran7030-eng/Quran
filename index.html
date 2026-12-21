@@ -533,7 +533,7 @@ body.page-hidden .cov-anim *,body.page-hidden .cov-photo{animation-play-state:pa
 .sheet-wrap.open{opacity:1;pointer-events:auto}
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
 .sheet-wrap.open .sheet{transform:none}
-#recSheet .sheet{overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
+#recSheet .sheet{position:relative;overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
 /* ---------- every bottom sheet pulls down by its own top edge ----------
    The drag is bound to the wrapper, so the sheet's own top pixel and its rounded corners arm
    it, not only an inner strip. touch-action:none on the sheet keeps the browser from claiming
@@ -579,6 +579,41 @@ html[data-layout="plain"] .sty.disc,html[data-layout="breeze"] .sty.disc{
 .theme-row.on .tick,.rec-row.on .tick{opacity:1}
 .rec-list{overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scroll-behavior:auto;will-change:scroll-position;scrollbar-width:none}
 .sheet::-webkit-scrollbar{width:0}
+/* ---------- the two orderings of the reciter list ----------
+   Two small icons at the side of the sheet: the letter sorts the names alphabetically, the
+   heart puts her favourites first. Both sort the SAME full list, and the sheet still opens
+   exactly as it always has, with neither chosen. A long press on a row marks a favourite;
+   the heart on the row only appears once it is one, so a row that is not a favourite keeps
+   the two discs and nothing else. */
+/* the two marks: pale translucent circles in the left margin beside the top of the list,
+   heart above the sort mark. Both stay light - the active one is only its glyph and a
+   slightly deeper outline, so neither circle jumps in weight when the state changes. */
+.rec-tools{position:absolute;left:6px;display:flex;flex-direction:column;gap:9px;padding:0;z-index:6}
+.rec-tools .rec-tool{width:34px;height:34px;border-radius:50%;padding:0;display:grid;place-items:center;
+  border:1px solid color-mix(in srgb,#fff 82%,transparent);
+  background:color-mix(in srgb,var(--bg2) 76%,transparent);
+  color:var(--ink);opacity:1;
+  box-shadow:0 2px 6px rgba(120,95,50,.14), inset 0 1px 0 rgba(255,255,255,.85);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  transition:color .18s,border-color .18s,box-shadow .18s}
+/* the circle never changes: it stays the same pale one whether the mark is on or off, and only
+   the glyph carries the state - a raised gold heart when the favourites are on, the sort mark in
+   a deep brown when the order is on, both of them ink while quiet. */
+.rec-tools .rec-tool{--on:var(--gold)}
+html[data-theme="night"] .rec-tools .rec-tool,html[data-theme="moss"] .rec-tools .rec-tool,
+html[data-theme="navy"] .rec-tools .rec-tool,html[data-theme="plum"] .rec-tools .rec-tool,
+html[data-theme="coal"] .rec-tools .rec-tool,html[data-theme="brown"] .rec-tools .rec-tool{
+  border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+/* when the favourites are on, the circle behind the heart fills a light gold; the red heart
+   measures 3.4:1 against it, where the deeper gold drops it to 2.3:1 and the heart starts to
+   melt. The sort mark keeps the pale circle and only its glyph changes. */
+.rec-tools .rec-tool.on[data-kind="fav"]{background:#e8cf9a}
+.rec-tools .rec-tool.on{color:var(--on)}
+.rec-tools .rec-tool svg{width:19px;height:19px;display:block}
+.rec-fav{width:15px;height:15px;flex:0 0 auto;color:var(--gold);opacity:0;transition:opacity .18s}
+.rec-fav svg{width:15px;height:15px;display:block}
+.rec-row.fav .rec-fav{opacity:.95}
+.rec-row{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .stor-line{text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px;opacity:.9}
 .stor-line.warn{color:var(--gold);opacity:1}
 .bg-row[data-id="a"] .bg-thumb{background:radial-gradient(circle at 50% 85%,#fffdf4,#efe5cf)}
@@ -1086,7 +1121,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.43</div>
+      <div class="foot">v1.45</div>
     </div>
   </div>
 
@@ -1254,6 +1289,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div class="sheet">
     <div class="grip"></div>
     <div class="sheet-title">القارئ</div>
+    <div class="rec-tools" id="recTools"></div>
     <div class="filters" id="recFilters"></div>
     <div id="recList" class="rec-list"></div>
   </div>
@@ -1491,8 +1527,61 @@ function pickStyle(sub){
   const el = [...document.querySelectorAll('#recStyles .sty')].find(e=>e.dataset.sub===sub);
   pickStyleFor(currentReciter().name, sub, el);
 }
+/* the two orderings and her favourites: both survive a restart */
+const REC_IC = {
+  /* the alphabetical mark she picked: three lines and a down arrow, at the heart's weight */
+  sortMark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 6.6h7.4"/><path d="M5.2 12h7.4"/><path d="M5.2 17.4h7.4"/><path d="M17.6 5.6v13.1"/><path d="M14.9 15.9l2.7 2.8 2.7-2.8"/></svg>',
+  heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.6S5.4 15.6 5.4 10.9A3.6 3.6 0 0 1 12 8.6a3.6 3.6 0 0 1 6.6 2.3c0 4.7-6.6 8.7-6.6 8.7z"/></svg>',
+  /* the active heart is the real heart emoji she picked, not a drawing of it: the artwork is
+     embedded at 64px and shown at 14.45px, which puts the heart itself at 13.3px inside the
+     34px circle. Every heart I drew had a fuller body and a blunter bottom than the emoji;
+     this is the emoji itself. The quiet state stays the plain outline heart. */
+  heartEmoji:'<img src="data:image/png;base64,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" alt="" draggable="false" '
+    +'style="width:14.45px;height:14.45px;display:block">'
+};
+function recFavs(){ try{ const a = JSON.parse(localStorage.getItem('hifzi.favs') || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function recFav(id){ return recFavs().indexOf(id) > -1; }
+function toggleFav(id){
+  const a = recFavs(); const i = a.indexOf(id);
+  if(i > -1) a.splice(i, 1); else a.push(id);
+  try{ localStorage.setItem('hifzi.favs', JSON.stringify(a)); }catch(e){}
+}
+function recSort(){ const v = localStorage.getItem('hifzi.recSort'); return (v === 'alpha' || v === 'fav') ? v : ''; }
+function paintRecTools(){
+  const box = document.getElementById('recTools'); if(!box) return;
+  const cur = recSort(); box.innerHTML = '';
+  [['fav', REC_IC.heart, 'المفضلة أولاً', '#c9a45c'], ['alpha', REC_IC.sortMark, 'ترتيب أبجدي', '#3a2c12']].forEach(function(row){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rec-tool' + (cur === row[0] ? ' on' : '');
+    b.dataset.kind = row[0];
+    b.setAttribute('aria-label', row[2]); b.setAttribute('aria-pressed', cur === row[0] ? 'true' : 'false');
+    if(row[3]) b.style.setProperty('--on', row[3]);
+    b.innerHTML = (row[0] === 'fav' && cur === 'fav') ? REC_IC.heartEmoji : row[1];
+    b.addEventListener('click', function(){
+      try{ localStorage.setItem('hifzi.recSort', cur === row[0] ? '' : row[0]); }catch(e){}
+      buildReciterList();
+    });
+    box.appendChild(b);
+  });
+  placeRecTools();
+}
+/* the column rides in the sheet's left margin, level with the top of the list - the rows
+   keep their full width and nothing shifts when the list scrolls */
+function placeRecTools(){
+  const box = document.getElementById('recTools'), list = document.getElementById('recList');
+  if(!box || !list) return;
+  const sheet = box.closest('.sheet'); if(!sheet) return;
+  const sb = sheet.getBoundingClientRect();
+  /* the pair is raised to the sheet's top: the heart sits on the heading's row, the sort mark
+     under it, both in the left margin clear of the chips and clear of the list */
+  const title = sheet.querySelector('.sheet-title');
+  const anchor = title ? title.getBoundingClientRect().top : list.getBoundingClientRect().top;
+  box.style.top = Math.round(anchor - sb.top) + 'px';
+}
+window.addEventListener('resize', function(){ if(document.getElementById('recTools')) placeRecTools(); });
 function buildReciterList(){
   renderFilters();
+  paintRecTools();
   const wrap = $('#recList'); wrap.innerHTML = '';
   const cur = currentReciter();
   /* one row per sheikh: the two discs pick the style, so the old one-row-per-style list
@@ -1501,6 +1590,27 @@ function buildReciterList(){
   const seen = {}; const rows = [];
   usable.forEach(r=>{ if(seen[r.name]) return; seen[r.name] = 1; rows.push(r); });
   if(!seen[cur.name]) rows.unshift(cur);
+  /* the ordering she picked, over the same full list */
+  const sort = recSort();
+  if(sort === 'alpha'){
+    /* by the sheikh's given name, and a stable sort keeps her current order inside a group
+       of names that start the same - which is exactly the order her list already has */
+    rows.sort(function(a,b){
+      return (a.name.split(' ')[0] || '').localeCompare(b.name.split(' ')[0] || '', 'ar');
+    });
+  }else if(sort === 'fav'){
+    /* her own order: the one she marked first stays on top, then her second, and so on.
+       The list she keeps is the sequence itself - a new favourite is appended, and one she
+       unmarks and marks again goes to the end of it. Everyone else stays in her order below. */
+    const f = recFavs();
+    rows.sort(function(a,b){
+      const ia = f.indexOf(a.id), ib = f.indexOf(b.id);
+      if(ia > -1 && ib > -1) return ia - ib;
+      if(ia > -1) return -1;
+      if(ib > -1) return 1;
+      return 0;
+    });
+  }
   rows.forEach(r=>{
     const b = document.createElement('button');
     b.className = 'rec-row' + (r.name===cur.name ? ' on' : '');
@@ -1511,7 +1621,31 @@ function buildReciterList(){
         '<span class="sty disc'+(recHasStyle(r, sub) ? '' : ' off')+((r.name===cur.name && sub===cur.sub) ? ' on' : '')+'" data-sub="'+sub+'" role="button" tabindex="0" aria-label="'+r.name+' — '+sub+'">'+STYLE_MARKS[sub]+'</span>'
       ).join('')+'</span>'+
       '<span class="rec-sp"></span>'+
+      '<span class="rec-fav">'+REC_IC.heart+'</span>'+
       '<span class="tick">'+ICON.check+'</span>';
+    b.classList.toggle('fav', recFav(r.id));
+    /* a long press marks the favourite: no third mark on the row until it is one, and the
+       release is swallowed so the press never also picks the sheikh */
+    let lpT = null, lx = 0, ly = 0;
+    const lpStop = function(){ if(lpT){ clearTimeout(lpT); lpT = null; } };
+    b.addEventListener('pointerdown', function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('.sty')) return;
+      lx = ev.clientX; ly = ev.clientY;
+      lpStop();
+      lpT = setTimeout(function(){
+        lpT = null;
+        toggleFav(r.id);
+        b.classList.toggle('fav', recFav(r.id));
+        const stop = function(e2){ e2.stopPropagation(); e2.preventDefault(); window.removeEventListener('click', stop, true); };
+        window.addEventListener('click', stop, true);
+        setTimeout(function(){ window.removeEventListener('click', stop, true); }, 500);
+        if(recSort() === 'fav') buildReciterList();
+      }, 520);
+    }, {passive:true});
+    b.addEventListener('pointermove', function(ev){ if(lpT && (Math.abs(ev.clientX-lx) > 8 || Math.abs(ev.clientY-ly) > 8)) lpStop(); }, {passive:true});
+    b.addEventListener('pointerup', lpStop, {passive:true});
+    b.addEventListener('pointercancel', lpStop, {passive:true});
+    b.addEventListener('contextmenu', function(ev){ ev.preventDefault(); });
     b.addEventListener('click', ()=>{
       const want = RECITERS.find(x=>x.name===r.name && x.sub===cur.sub) || RECITERS.find(x=>x.name===r.name) || r;
       selectReciter(want.id);
@@ -1830,44 +1964,69 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
     if(tgEl && tgEl.classList.contains('open')){
       return document.body.classList.contains('reading') ? 'read' : 'together';
     }
+    const pl = document.getElementById('player');
+    if(pl && pl.classList.contains('open')) return 'listen';
+    /* on the list she is in استماع, and the lit pill says where she has stepped to, so the
+       swipe walks from the pill she is actually on rather than always from the same place */
+    const on = document.querySelector('.sec-btn.on');
+    const label = on ? (on.textContent || '') : '';
+    if(label.indexOf('قراءة') > -1) return 'read';
+    if(label.indexOf('معًا') > -1) return 'together';
     return 'listen';
   }
   function go(dir){
     window._sideFlipAt = Date.now();
     const cur = current(), i = ORDER.indexOf(cur);
-    /* the three sections are a line, in the order the pills sit on screen
-       (قراءة | استماع | معًا): one step per swipe, never wrapping, so استماع is never jumped
-       over. At either end the step goes to the neighbour that is there - استماع - rather than
-       doing nothing, so no swipe is wasted and استماع can always be reached both ways. */
+    /* the three sections in a ring, in the order the pills sit on screen
+       (قراءة | استماع | معًا): one step per swipe, so every swipe lands on a neighbour and no
+       direction dead-ends. استماع is reached from قراءة going forward and from معًا going back;
+       it is never jumped over because the step is always exactly one. */
     const n = ORDER.length;
-    let j = i + dir;
-    if(j < 0 || j > n - 1) j = ORDER.indexOf('listen');
+    const inReader = typeof TG !== 'undefined' && TG.open;
+    const plEl = document.getElementById('player');
+    const inPlayer = !!(plEl && plEl.classList.contains('open'));
+    let j;
+    if(!inReader && !inPlayer){
+      /* on the list: a ring, so swiping walks all three sections one after another */
+      j = (i + dir + n) % n;
+    }else{
+      /* on a surah screen: a line, so قراءة and معًا never flip straight into each other -
+         from either end the step goes to استماع, which is the list */
+      j = i + dir;
+      if(j < 0 || j > n - 1) j = ORDER.indexOf('listen');
+    }
     if(j === i) return;
     const target = ORDER[j];
-    /* the surah she is on travels with her into the next section, and so does the page:
-       a section flip is a change of how she uses the surah, never a change of surah */
-    const inReader = typeof TG !== 'undefined' && TG.open;
+    const map = {read:'#secRead', listen:'#secListen', together:'#secTogether'};
+
+    if(!inReader && !inPlayer){
+      /* she is standing on the surah list, which IS استماع: here the swipe moves the pill one
+         step and opens nothing at all - no surah, no page, nothing that has to be backed out
+         of. Picking a surah or tapping a pill afterwards still does its own job. */
+      document.querySelectorAll('.sec-btn').forEach(b=>{
+        const on = (b === document.querySelector(map[target]));
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      return;
+    }
+
+    /* from a screen that shows a surah: the surah she is on travels with her into the next
+       section, and so does the page - a section flip changes how she uses the surah, never
+       which surah it is. استماع is the list, so that step closes the surah screens and opens
+       nothing new. */
     const openSurah = inReader ? (TG.surah || S.surah || 1) : (S.surah || 1);
     const openPage = inReader ? TG.page : null;
     if(inReader) S.surah = openSurah;
-    if(target === 'listen' && inReader){
-      /* استماع on the surah she is reading: the player for that surah, not the list */
-      const at = window._sideFlipAt; window._sideFlipAt = 0;
-      try{ openPlayer(openSurah); }catch(e){}
-      window._sideFlipAt = at;
-      return;
-    }
     /* leaving استماع for the page: the player is a screen of its own and would sit on top
        of the reader, so it is put away first - the recitation itself keeps playing */
-    const plEl = document.getElementById('player');
-    if(plEl && plEl.classList.contains('open') && target !== 'listen'){
+    if(inPlayer && target !== 'listen'){
       try{ closePlayer(); }catch(e){ plEl.classList.remove('open'); }
     }
-    const map = {read:'#secRead', listen:'#secListen', together:'#secTogether'};
     const btn = document.querySelector(map[target]);
     if(btn) btn.click();
     /* the pill handlers open the surah at its first page; stay on the page she was on */
-    if(openPage && typeof TG !== 'undefined' && TG.open && TG.page !== openPage) tgOpenPage(openPage);
+    if(openPage && target !== 'listen' && typeof TG !== 'undefined' && TG.open && TG.page !== openPage) tgOpenPage(openPage);
   }
   window.__sideGo = go;
   window.__sideCurrent = current;
@@ -1920,6 +2079,7 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
   /* the player's own top bar flips sections too, so she can come back from استماع to the
      page she was reading without pressing back first */
   bind(document.querySelector('.p-top'), {skip:'a, input'});
+  bind(document.getElementById('player'), {skip:'button, a, input, .dl-row'});
 
   /* ---- the division selector: سورة / جزء / حزب / ربع ----
      Same gesture, one level down: the swipe inside the divisions panel moves the division,
@@ -2043,6 +2203,10 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
        a sideways swipe anywhere on that strip is the section flip, and the click that would
        follow a real swipe is eaten so the chip does not also open its sheet */
     if(el.closest('.p-top')) return el.closest('a, input') ? null : 'sec';
+    /* the rest of the player screen - the art band, the ring around the play button, the
+       times row - is not a control and owns no other gesture, so a sideways swipe there is
+       the section flip too. Only real controls and the download row keep their own job. */
+    if(el.closest('#player')) return el.closest('button, a, input, .dl-row') ? null : 'sec';
     if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty') ? null : 'sec';
     return null;
   }
