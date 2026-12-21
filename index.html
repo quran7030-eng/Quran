@@ -1182,7 +1182,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.48</div>
+      <div class="foot">v1.49</div>
     </div>
   </div>
 
@@ -2080,6 +2080,10 @@ function applyBrand(mode){
     return label.indexOf('معًا') > -1 ? 'together' : 'read';
   }
   function landingPage(){
+    /* a surah she has just picked wins over the bookmark: if she chose الكهف from the list
+       and then opens قراءة or معًا, the cover must open on الكهف, not on the page she was
+       last reading. The bookmark only answers when she has not just picked one. */
+    if(window.__pickPage) return window.__pickPage;
     try{ if(typeof BM !== 'undefined' && BM && BM.p) return BM.p; }catch(e){}
     const n = (typeof S !== 'undefined' && S.surah) || 1;
     try{ return surahStartPage(n); }catch(e){ return 1; }
@@ -2131,6 +2135,7 @@ function applyBrand(mode){
       opening = false;
       app().classList.remove('faceOn');
       const page = landingPage();
+      window.__pickPage = null;
       if(sec === 'read') document.body.classList.add('reading');
       else document.body.classList.remove('reading');
       if(window.tgOpen) window.tgOpen((typeof S !== 'undefined' && S.surah) || 1);
@@ -2969,6 +2974,8 @@ $('#loopBtn').addEventListener('click', ()=>{
 
 function openPlayer(n){
   if(Date.now() - (window._sideFlipAt||0) < 500) return;   /* a side flip just happened, not a row tap */
+  /* the surah she picks now is where قراءة and معًا must open */
+  try{ window.__pickPage = surahStartPage(n); }catch(e){}
   if(window.tgForceClose) window.tgForceClose();
   if(window.setSectionActive) window.setSectionActive('listen');
   $('#player').classList.add('open');
@@ -3166,6 +3173,7 @@ function buildTgSurahs(){
     b.addEventListener('click', ()=>{
       TG.surah = +b.dataset.n; TG.from = 1; TG.to = tgAyahCount(TG.surah); TG.idx = 0; TG.cycle = 0;
       TG.page = surahStartPage(TG.surah);
+      try{ window.__pickPage = TG.page; }catch(e){}
       /* changing surah ends whatever was being recited: no box may be left behind */
       if(TG.playing) tgStop();
       ayHide(); TG.hlAyah = null;
@@ -3891,16 +3899,38 @@ async function tsAll(){
 })();
 /* ---------- the back cover: the end of the mushaf ---------- */
 const ENDC = { on:false };
+let endBeat = null;
 window.backCoverStep = function(p){
+  /* The back cover is the last leaf of the book: past the end of الناس it stays until she
+     turns again, and backing out of الفاتحة shows it for a beat before الناس. */
   if(ENDC.on){
-    /* on the back cover nothing else moves: a step back lands on the last page again */
-    if(p < 604){ ENDC.on = false; document.body.classList.remove('endCover'); }
+    if(p > 604){ endCoverOff(); tgSetPage(1); return true; }   /* turning past the cover: the first page */
+    if(p < 604){                                               /* turning back off it: the last page */
+      const fromStart = (TG.page <= 1);
+      endCoverOff();
+      if(fromStart) tgSetPage(604);
+      return true;
+    }
     return true;
   }
   if(p > 604){ ENDC.on = true; document.body.classList.add('endCover'); return true; }
+  if(p < 1){
+    ENDC.on = true; document.body.classList.add('endCover');
+    if(endBeat){ clearTimeout(endBeat); }
+    endBeat = setTimeout(function(){
+      endBeat = null;
+      if(!ENDC.on) return;
+      endCoverOff();
+      tgSetPage(604);                                          /* then الناس */
+    }, 1000);
+    return true;
+  }
   return false;
 };
-function endCoverOff(){ if(ENDC.on){ ENDC.on = false; document.body.classList.remove('endCover'); } }
+function endCoverOff(){
+  if(endBeat){ clearTimeout(endBeat); endBeat = null; }
+  if(ENDC.on){ ENDC.on = false; document.body.classList.remove('endCover'); }
+}
 /* page turning inside معًا, so the sheet can follow the page */
 function tgSetPage(p){
   /* the end of the mushaf: turning forward past the last page shows the back cover, like
@@ -4027,12 +4057,13 @@ function tgLeaf(dir){
 (function tgPaging(){
   const stage = document.querySelector('.tg-stage');
   if(!stage) return;
-  let sx=0, sy=0, down=false;
-  /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back */
-  const begin = (x,y)=>{ sx=x; sy=y; down=true; };
+  let sx=0, sy=0, down=false, t0=0;
+  /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back.
+     A quick flick turns the page; a slow drag is her reading the page and must never turn it. */
+  const begin = (x,y)=>{ sx=x; sy=y; down=true; t0=Date.now(); };
   const end = (x,y)=>{
     if(!down) return; down=false;
-    const dx=x-sx, dy=y-sy;
+    const dx=x-sx, dy=y-sy, dt=Date.now()-t0;
     /* on the back cover there is no page and no ayah: any tap or a backward swipe takes her
        back to the last page, and a forward swipe stays where it is */
     if(document.body.classList.contains('endCover')){
@@ -4040,8 +4071,11 @@ function tgLeaf(dir){
       if(Math.abs(dx)<12 && Math.abs(dy)<12){ tgSetPage(TG.page-1); return; }
       return;
     }
-    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){ tgSetPage(TG.page + (dx>0?1:-1)); return; }
-    if(Math.abs(dx)<12 && Math.abs(dy)<12){
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)){
+      if(dt > 900) return;                      /* a slow drag is reading, not a page turn */
+      tgSetPage(TG.page + (dx>0?1:-1)); return;
+    }
+    if(Math.abs(dx)<12 && Math.abs(dy)<12 && dt < 600){
       /* a tap on an ayah selects it and opens its tafsir — paging only outside the text */
       if(TG.open){
         const hit = tgHitAyah(x,y);
