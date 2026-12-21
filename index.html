@@ -1086,7 +1086,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.40</div>
+      <div class="foot">v1.43</div>
     </div>
   </div>
 
@@ -1813,24 +1813,35 @@ function leaveApp(){
    The list screens flip to the neighbouring section on a horizontal swipe or a tap on the
    screen edge, like her Azkar app. Vertical scrolling and row taps are untouched: a swipe only
    counts when it is clearly horizontal, and an edge tap only when the finger did not move. */
+/* ---------- one sign for every sideways step ----------
+   She reads right to left, so the finger travelling LEFT is the one that moves forward.
+   Every sideways surface takes its step from this one function - the section flips on the
+   home strip and on the reader and player bars, the divisions in the search panel and on its
+   tab strip, the reciter filter, and the tafsir / gharib pair - so none of them can end up
+   disagreeing with another, and the whole app turns the same way. */
+function sideStep(dx){ return dx < 0 ? -1 : 1; }
 (function sideSwitch(){
   const ORDER = ['read','listen','together'];
   function current(){
-    /* the player is its own screen: while it is open she is in استماع, whatever the page
-       under it was doing (the reading class can still be set from the reader behind it) */
-    const pl = document.getElementById('player');
-    if(pl && pl.classList.contains('open')) return 'listen';
-    if(document.body.classList.contains('reading')) return 'read';
-    if(typeof TG !== 'undefined' && TG.open) return 'together';
+    /* the reader wins while it is open: the player can still be open underneath it (it is
+       only put away when she leaves استماع for the page), and reading the player first made
+       a reader look like استماع - which is what made the ring skip a section */
+    const tgEl = document.getElementById('tg');
+    if(tgEl && tgEl.classList.contains('open')){
+      return document.body.classList.contains('reading') ? 'read' : 'together';
+    }
     return 'listen';
   }
   function go(dir){
     window._sideFlipAt = Date.now();
     const cur = current(), i = ORDER.indexOf(cur);
-    /* three sections in a ring, in the order the pills sit on screen (قراءة | استماع | معًا):
-       a swipe always lands on the next one, and the ring never dead-ends in a direction */
+    /* the three sections are a line, in the order the pills sit on screen
+       (قراءة | استماع | معًا): one step per swipe, never wrapping, so استماع is never jumped
+       over. At either end the step goes to the neighbour that is there - استماع - rather than
+       doing nothing, so no swipe is wasted and استماع can always be reached both ways. */
     const n = ORDER.length;
-    const j = (i + dir + n) % n;
+    let j = i + dir;
+    if(j < 0 || j > n - 1) j = ORDER.indexOf('listen');
     if(j === i) return;
     const target = ORDER[j];
     /* the surah she is on travels with her into the next section, and so does the page:
@@ -1845,6 +1856,12 @@ function leaveApp(){
       try{ openPlayer(openSurah); }catch(e){}
       window._sideFlipAt = at;
       return;
+    }
+    /* leaving استماع for the page: the player is a screen of its own and would sit on top
+       of the reader, so it is put away first - the recitation itself keeps playing */
+    const plEl = document.getElementById('player');
+    if(plEl && plEl.classList.contains('open') && target !== 'listen'){
+      try{ closePlayer(); }catch(e){ plEl.classList.remove('open'); }
     }
     const map = {read:'#secRead', listen:'#secListen', together:'#secTogether'};
     const btn = document.querySelector(map[target]);
@@ -1883,7 +1900,7 @@ function leaveApp(){
         window.addEventListener('click', stop, true);
         setTimeout(()=>window.removeEventListener('click', stop, true), 420);
       };
-      if(Math.abs(dx) > 56){ eatClick(); go(dx < 0 ? 1 : -1); return; }
+      if(Math.abs(dx) > 56){ eatClick(); go(sideStep(dx)); return; }
       if(edge && Math.abs(dx) < 12 && Math.abs(dy) < 12){ eatClick(); go(edge); }
     }, {passive:true});
     el.addEventListener('pointercancel', ()=>{ down = false; }, {passive:true});
@@ -1902,7 +1919,7 @@ function leaveApp(){
   bind(document.querySelector('.r-top'), {skip:'button, a, input'});
   /* the player's own top bar flips sections too, so she can come back from استماع to the
      page she was reading without pressing back first */
-  bind(document.querySelector('.p-top'), {skip:'button, a, input'});
+  bind(document.querySelector('.p-top'), {skip:'a, input'});
 
   /* ---- the division selector: سورة / جزء / حزب / ربع ----
      Same gesture, one level down: the swipe inside the divisions panel moves the division,
@@ -1940,7 +1957,7 @@ function leaveApp(){
       if(!down) return; down=false;
       const dx=e.clientX-x0, dy=e.clientY-y0, dt=Date.now()-t0;
       if(Math.abs(dy) > 46 || dt > 800) return;
-      if(Math.abs(dx) > 56){ eatNextClick(); divGo(dx < 0 ? 1 : -1); }
+      if(Math.abs(dx) > 56){ eatNextClick(); divGo(sideStep(dx)); }
     }, {passive:true});
     el.addEventListener('pointercancel', ()=>{ down=false; }, {passive:true});
   }
@@ -1987,7 +2004,7 @@ function leaveApp(){
     if(!fdown) return; fdown=false;
     const dx=e.clientX-fx0, dy=e.clientY-fy0, dt=Date.now()-ft0;
     if(Math.abs(dy) > 46 || dt > 800) return;
-    if(Math.abs(dx) > 56){ eatNextClick(); filterGo(dx < 0 ? 1 : -1); }
+    if(Math.abs(dx) > 56){ eatNextClick(); filterGo(sideStep(dx)); }
   }, {passive:true, capture:true});
   document.addEventListener('pointercancel', ()=>{ fdown=false; }, {passive:true, capture:true});
   /* a native drag on a row would swallow the pointerup and kill the gesture mid-way */
@@ -2022,7 +2039,10 @@ function leaveApp(){
     if(el.closest('#tsWrap .ts')) return el.closest('button') ? null : 'ts';
     if(el.closest('header.top')) return el.closest('.rec-chip, .sty, .sw, a, input, .swatches') ? null : 'sec';
     if(el.closest('.r-top')) return el.closest('button, a, input') ? null : 'sec';
-    if(el.closest('.p-top')) return el.closest('button, a, input') ? null : 'sec';
+    /* the player's title strip is mostly the reciter chip, which has no drag of its own:
+       a sideways swipe anywhere on that strip is the section flip, and the click that would
+       follow a real swipe is eaten so the chip does not also open its sheet */
+    if(el.closest('.p-top')) return el.closest('a, input') ? null : 'sec';
     if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty') ? null : 'sec';
     return null;
   }
@@ -2058,17 +2078,16 @@ function leaveApp(){
     }
     const dx=t.clientX-x0, dy=t.clientY-y0, dt=Date.now()-t0;
     if(kind === 'ts'){
-      /* تفسير sits on the right, غريب on its left: finger left goes to غريب, finger right comes back */
-      const d2 = dx < 0 ? 1 : -1;
-      const next = (TS.mode === 'tafsir') ? 'gharib' : 'tafsir';
-      const ok = (TS.mode === 'tafsir' && d2 === 1) || (TS.mode === 'gharib' && d2 === -1);
-      if(!ok) return;
-      eat(); if(typeof tsSetMode === 'function') tsSetMode(next);
+      /* two panels only, so a sideways swipe switches to the other one whichever way the
+         finger travels: a pair cannot be "the wrong way round". A tap or a vertical scroll
+         inside the body never switches. */
+      if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
+      eat(); if(typeof tsSetMode === 'function') tsSetMode(TS.mode === 'tafsir' ? 'gharib' : 'tafsir');
       return;
     }
     if(kind === 'body'){
       if(!(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)*1.1)) return;
-      const d2 = dx < 0 ? 1 : -1;
+      const d2 = sideStep(dx);
       const i = DIV.indexOf(SR.tab); let j = i + d2;
       if(j < 0) j = 0; if(j > DIV.length-1) j = DIV.length-1;
       if(j === i) return;
@@ -2084,7 +2103,7 @@ function leaveApp(){
     if(dt > 900) return;
     /* a slightly drifting line still counts; a vertical scroll never does */
     if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
-    const dir = dx < 0 ? 1 : -1;
+    const dir = sideStep(dx);
     if(kind === 'sec'){ eat(); if(window.__sideGo) window.__sideGo(dir); return; }
     if(kind === 'div'){
       const i = DIV.indexOf(SR.tab); let j = i + dir;
@@ -2175,6 +2194,33 @@ function leaveApp(){
   if(tsW) upFlick(tsW, onUp, {ignore:'.ts-body, button', skip:notBand});
   const srHead = document.querySelector('#search .sr-head');
   if(srHead) upFlick(srHead, onUp, {ignore:'button, input', skip:notBand});
+})();
+
+/* ---------- up inside the search panel's list = back one step ----------
+   The head strip above the list already goes back. The body below it is the scrolling
+   surface, so the decision is made once, at touchstart, and never re-decided mid-gesture:
+   a body that is already scrolled down belongs to the list and the gesture scrolls it, even
+   if the finger reaches the top on the way; a body at the top belongs to the back ladder and
+   a clear upward flick closes the panel one step. It is the same rule and the same feel as
+   the home surah list. The click that would follow is swallowed, so a card under the finger
+   is never picked, and sideways movement is left to the division swipe. */
+(function searchUpBack(){
+  const body = document.getElementById('srBody');
+  if(!body) return;
+  let topAtStart = 0;
+  const onUp = ()=>{
+    if(topAtStart > 2) return;                                  /* this one was a scroll */
+    if(typeof SR === 'undefined' || !SR.open) return;
+    const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
+    window.addEventListener('click', stop, true);
+    setTimeout(()=>window.removeEventListener('click', stop, true), 420);
+    if(window.__upBack) window.__upBack();                       /* one step, wherever she came from */
+  };
+  upFlick(body, onUp, {
+    dist:70, ms:320,
+    begin:()=>{ topAtStart = body.scrollTop; },
+    skip:(x,y)=> !!(window.__tsBand && window.__tsBand(x,y))
+  });
 })();
 document.addEventListener('visibilitychange', ()=>{
   document.body.classList.toggle('page-hidden', document.hidden);
