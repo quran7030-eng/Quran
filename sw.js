@@ -3,7 +3,7 @@
    pages: the Madinah mushaf images from jsDelivr, cached as she reads or when she
           asks for the full download. Kept across app updates.
    audio: never here. Each surah she downloads is stored whole in IndexedDB by the app. */
-const V = '73';
+const V = '74';
 const APP = 'hifzi-';            /* every cache this app owns starts with this */
 const SHELL = APP + 'shell-v' + V;
 const PAGES = APP + 'pages-v1';
@@ -58,6 +58,19 @@ self.addEventListener('fetch', e => {
 
   /* audio and other CDNs: straight to the network, the app stores downloads itself */
   if (url.origin !== self.location.origin) return;
+
+  /* the page itself: network first, cache only when offline. A cache-first page is what
+     pinned a phone to the previous build after an upload and needed a second open. */
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) { const copy = res.clone(); caches.open(SHELL).then(c => c.put(req, copy)).catch(() => {}); }
+        return res;
+      }).catch(() => caches.match(req, { ignoreSearch: true })
+        .then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
 
   e.respondWith(
     caches.match(req, { ignoreSearch: true }).then(hit => {

@@ -1188,7 +1188,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.53</div>
+      <div class="foot">v1.54</div>
     </div>
   </div>
 
@@ -2987,13 +2987,27 @@ window.addEventListener('popstate', ()=>{ $('#player').classList.remove('open');
 /* ================= init ================= */
 function registerSW(){
   if(!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  /* a new build must land on the first open, not the second: ask for an update every load,
+     and when the new worker takes control, reload once so its shell is the one on screen */
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('./sw.js').then(function(reg){
+    try{ reg.update(); }catch(e){}
+  }).catch(function(){});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if(!hadController || reloaded) return;   /* first install: nothing to replace */
+    reloaded = true;
+    try{ location.reload(); }catch(e){}
+  });
 }
 registerSW();
 /* the ayah counts are read by the list while it is being built at init, so they are
    declared before init runs, not after it */
 const AY_COUNT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
 (async function init(){
+  /* one microtask later: this file declares tables all the way down to its last lines, and
+     startup must never touch one before it exists (that fault froze v1.52 on the cover) */
+  await Promise.resolve();
   applyBrand(localStorage.getItem('hifzi.brand') || 'quran'); buildList(); buildThemeList(); buildBgList(); buildCoverList(); armCover(); applyTheme(document.documentElement.dataset.theme||'paper'); applyBg(document.documentElement.dataset.bg||''); buildReciterList(); paintLoop(); refreshRows();
   try{ await migrateAudioKeys(); }catch(e){}
   try{
