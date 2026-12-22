@@ -300,9 +300,28 @@ html[data-layout="night"] .aycard .vorn{color:#e2bd68}
   mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
 .aycard .atrack{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;direction:rtl;
   white-space:nowrap;will-change:transform}
-.aycard .acp{flex:0 0 auto;white-space:nowrap;font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:19px;line-height:1.5;color:#141410}
-.aycard .acp .ano{font-size:13px;margin-inline-start:10px;color:#4a3a12}
+.aycard .acp{flex:0 0 auto;white-space:nowrap;font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:19px;line-height:1.5;color:#141410;
+  /* the space that separates one ayah from the next sits inside the ayah's own box, after its
+     number: the number hugs the words it belongs to, and the clear space comes after it */
+  padding-inline-end:22px}
+.aycard .acp .ano{font-size:13px;margin-inline-start:6px;color:#4a3a12}
 .aycard .atrack .agap{flex:0 0 auto;width:56px}
+/* during the basmala the card holds the basmala itself, centred, in the same ink as the ayah */
+.aycard .atrack.bas{right:0;left:0;justify-content:center}
+.aycard .atrack .aybas{padding:0;line-height:1;position:relative;top:-6px}
+@font-face{font-family:'basOrn';src:url(data:font/woff2;base64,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) format('woff2');font-display:block}
+.aycard .atrack .aybas.glyph{font-size:16px;font-family:'basOrn',"Amiri Quran",serif}
+.aycard .atrack .aybas.txt{font-size:24px}
+html[data-layout="night"] .aycard .atrack .aybas{color:transparent;text-shadow:none;
+  background-image:linear-gradient(270deg,#eccb8e 0%,#f8e7bd 24%,#fff8e2 52%,#f6e2b0 76%,#e3c489 100%);
+  background-size:100% 100%;background-position:0 0;
+  -webkit-background-clip:text;background-clip:text;animation:none;filter:none}
+html[data-layout="night"] .aycard .atrack .aybas.txt{font-size:24px}
+/* the ornamental glyph is one ligature whose ink runs past its own box, so it is painted in a
+   solid cream-gold instead of a clipped gradient: the gradient would only cover the box and
+   leave the ends of the ligature invisible on the dark card */
+html[data-layout="night"] .aycard .atrack .aybas.glyph{color:#f4e2b2;background-image:none;
+  -webkit-background-clip:border-box;background-clip:border-box;text-shadow:0 0 7px rgba(255,226,160,.30)}
 html[data-layout="night"] .aycard .acp{font-size:17.5px;color:transparent;
   /* the line starts dark at the right and graduates lighter along the ayah; a soft white
      band travels over it without changing that order */
@@ -1290,7 +1309,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.84</div>
+      <div class="foot">v1.86</div>
     </div>
   </div>
 
@@ -3219,8 +3238,6 @@ audio.addEventListener('ended', ()=>{
 S.loop = false;   /* like the repeat count, the loop starts off and is hers to set by hand */
 function paintLoop(){
   const b = $('#loopBtn'); if(!b) return;
-const ayTg = document.getElementById('ayToggle');
-if(ayTg) ayTg.addEventListener('click', ()=>{ if(window.ayToggleCard) window.ayToggleCard(); });
   b.classList.toggle('on', !!S.loop);
   b.setAttribute('aria-pressed', S.loop ? 'true' : 'false');
 }
@@ -3229,6 +3246,13 @@ $('#loopBtn').addEventListener('click', ()=>{
   paintLoop();
   toast(S.loop ? 'السورة تتكرر' : 'التكرار وقف');
 });
+/* once, here, and not inside paintLoop: painting the repeat button used to add another copy of
+   this listener every time, so after pressing تكرار the ayahs button toggled twice per tap and
+   looked dead */
+(function(){
+  const ayTg = document.getElementById('ayToggle');
+  if(ayTg) ayTg.addEventListener('click', ()=>{ if(window.ayToggleCard) window.ayToggleCard(); });
+})();
 
 function openPlayer(n){
   if(Date.now() - (window._sideFlipAt||0) < 500) return;   /* a side flip just happened, not a row tap */
@@ -5210,6 +5234,21 @@ function ayCardBuild(){
   if(!AY.on || !AY.count){ card.classList.remove('on'); return; }
   card.classList.add('on');
   track.innerHTML = '';
+  if(AY.stage === 'bas'){
+    /* the basmala is playing, so the card shows the basmala, not ayah 1 sitting still */
+    track.classList.add('bas');
+    const b = document.createElement('span'); b.className = 'acp aybas';
+    if((AY.basMode || 'glyph') === 'glyph'){
+      b.classList.add('glyph'); b.textContent = '\uFDFD';
+    }else{
+      b.classList.add('txt'); b.textContent = '\u0628\u0650\u0633\u0652\u0645\u0650\u0020\u0671\u0644\u0644\u0651\u064e\u0647\u0650\u0020\u0671\u0644\u0631\u0651\u064e\u062d\u0652\u0645\u064e\u0670\u0646\u0650\u0020\u0671\u0644\u0631\u0651\u064e\u062d\u0650\u064a\u0645\u0650';
+    }
+    track.appendChild(b);
+    AY.win = 0; AY.aw = 0; AY.shift = 0; AY.margin = 0; AY.off = 0;
+    track.style.transform = 'translateY(-50%)';
+    return;
+  }
+  track.classList.remove('bas');
   const i = AY.idx, nx = (i+1 < AY.count) ? i+1 : 0;
   function span(k){
     const sp = document.createElement('span'); sp.className = 'acp';
