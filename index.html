@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.79</div>
+      <div class="foot">v1.80</div>
     </div>
   </div>
 
@@ -2937,6 +2937,14 @@ async function loadSaved(n){
     toast('التنزيل مش سليم، نزّلي السورة تاني');
     return;
   }
+  /* a surah saved before the synced player: one whole-surah file, no ayah split. For a reciter
+     that has per-ayah audio it is re-fetched once (same bytes as she already has) so the card
+     can follow the voice; small ones are converted straight away, big ones ask first. */
+  if(ayahFor(rid) && navigator.onLine){
+    const oldSize = rec.size || (rec.blob && rec.blob.size) || 0;
+    if(oldSize <= 60*1048576){ try{ await convertToAyah(rid,n); return; }catch(e){} }
+    else { showSyncUpdate(n, oldSize); return; }
+  }
   ayTeardown();
   if(S.blobUrl) URL.revokeObjectURL(S.blobUrl);
   S.blobUrl = URL.createObjectURL(rec.blob);
@@ -3038,6 +3046,21 @@ async function downloadAyahSet(rid, n){
   S.sizes[keyOf(rid,n)] = blob.size;
   S.busy = null; refreshRows();
   if(S.surah===n && S.reciter===rid){ await loadSaved(n); updateDlRow(); toast('تم حفظ السورة'); }
+}
+async function convertToAyah(rid, n){
+  if(S.busy) return;
+  S.busy = {rid, n, pct:0};
+  refreshRows(); updateDlRow();
+  toast('بنجهّز السورة للتزامن مع الصوت');
+  await downloadAyahSet(rid, n);
+}
+function showSyncUpdate(n, size){
+  const row = $('#dlRow');
+  if(!row) return;
+  row.innerHTML = '<div class="confirm"><span>محفوظة بالطريقة القديمة. تحديثها لتتبع الصوت؟ ('+fmtSize(size)+'، نفس الحجم)</span>'+
+    '<button class="yes" id="yesSync">تحديث</button><button id="noSync">لاحقًا</button></div>';
+  $('#yesSync').onclick = ()=>{ convertToAyah(S.reciter, n).catch(()=>{}); };
+  $('#noSync').onclick = ()=>updateDlRow();
 }
 function maybeDownload(n){
   const k = keyOf(S.reciter,n);
