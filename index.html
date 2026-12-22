@@ -254,7 +254,7 @@ ul.surahs{list-style:none;margin:0;padding:0 0 8px}
     linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
   box-shadow:0 16px 30px rgba(96,66,22,.30),0 3px 9px rgba(96,66,22,.16),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.95)}
 .aycard.on{display:flex}
-html[data-layout="night"] .aycard{border-width:3.8px;
+html[data-layout="night"] .aycard{border-width:2.8px;
   background:linear-gradient(158deg,#252318 0%,#15140f 38%,#1d1b14 62%,#100f0b 100%) padding-box,
     linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
   box-shadow:0 16px 30px rgba(0,0,0,.38),0 3px 9px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)}
@@ -266,8 +266,17 @@ html[data-layout="night"] .aycard{border-width:3.8px;
 html:not([data-layout="night"]) .aycard .orn{color:#6f4607;filter:drop-shadow(0 0 1.1px rgba(255,252,235,.9))}
 html[data-layout="night"] .aycard .orn{color:#f7e4b4;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
 .aycard.hid{height:0!important;margin:0!important;border-width:0!important;opacity:0!important;pointer-events:none!important;box-shadow:none!important}
-.ayrow{display:flex;align-items:center;gap:8px;margin-top:14px}
-.ayrow .loop-btn{margin-top:0;flex:1 1 auto;justify-content:center}
+.ayrow{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:16px}
+.ayrow .loop-btn{width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;
+  display:grid;place-items:center;justify-content:center;gap:0;flex:0 0 auto}
+.ayrow .loop-btn span{display:none}
+.ayrow .loop-btn svg{width:17px;height:17px}
+/* same on/off language as the ayah toggle: quiet dim gold when idle, lit gold with a glow while running */
+html:not([data-layout="night"]) .ayrow .loop-btn{color:#a89773}
+html[data-layout="night"] .ayrow .loop-btn{color:#6e5b34}
+html:not([data-layout="night"]) .ayrow .loop-btn.on{color:#6f4607;filter:drop-shadow(0 0 3px rgba(255,205,92,.62))}
+html[data-layout="night"] .ayrow .loop-btn.on{color:#f7e4b4;filter:drop-shadow(0 0 4px rgba(255,228,168,.78))}
+.ayrow .loop-btn.on{border-color:transparent;background:none}
 .aytoggle{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;position:relative;-webkit-tap-highlight-color:transparent}
 .aytoggle .gl{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s}
 .aytoggle .ayicon{position:relative;z-index:1;display:block;line-height:0}
@@ -999,7 +1008,7 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 .sr-field input::-webkit-search-cancel-button,.sr-field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .sr-tabs{flex:0 0 auto;display:flex;gap:6px;padding:2px 16px 8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-y}
 .sr-tabs::-webkit-scrollbar{display:none}
-.sr-tab{flex:0 0 auto;padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
+.sr-tab{flex:1 1 0;text-align:center;padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
   color:color-mix(in srgb,var(--ink) 74%,var(--gold));
   background:
@@ -1282,7 +1291,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.68</div>
+      <div class="foot">v1.72</div>
     </div>
   </div>
 
@@ -1379,7 +1388,8 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     <button class="sr-tab" data-tab="juz">جزء</button>
     <button class="sr-tab" data-tab="hizb">حزب</button>
     <button class="sr-tab" data-tab="rub">ربع</button>
-    <button class="sr-tab" data-tab="marks">غلطت</button>
+    <!-- «غلطت» مخفي مؤقتًا لحد المراجعة. الرجوع: شيل التعليق عن السطر اللي تحت.
+    <button class="sr-tab" data-tab="marks">غلطت</button> -->
   </div>
   <div class="sr-body" id="srBody"></div>
 </div>
