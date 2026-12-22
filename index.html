@@ -246,6 +246,68 @@ ul.surahs{list-style:none;margin:0;padding:0 0 8px}
 }
 #player.open{transform:translateX(0)}
 .p-inner{display:flex;flex-direction:column;height:100%;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+/* ---------- استماع: ayah strip ---------- */
+.aycard{flex:0 0 auto;margin:14px auto 2px;width:100%;max-width:388px;height:66px;box-sizing:border-box;border-radius:999px;
+  direction:rtl;display:none;align-items:center;overflow:hidden;padding:0 20px;position:relative;border:3.2px solid transparent;
+  background:radial-gradient(130% 78% at 26% -14%, rgba(255,252,240,.72), rgba(255,255,255,0) 58%) padding-box,
+    linear-gradient(158deg,#f6e2ac 0%,#e6c683 18%,#cfa247 38%,#e9d193 56%,#c1902f 74%,#dcbe77 88%,#c99a3e 100%) padding-box,
+    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+  box-shadow:0 16px 30px rgba(96,66,22,.30),0 3px 9px rgba(96,66,22,.16),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.95)}
+.aycard.on{display:flex}
+html[data-layout="night"] .aycard{border-width:3.8px;
+  background:linear-gradient(158deg,#252318 0%,#15140f 38%,#1d1b14 62%,#100f0b 100%) padding-box,
+    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+  box-shadow:0 16px 30px rgba(0,0,0,.38),0 3px 9px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)}
+.aycard .orn{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;margin-inline-end:12px;position:relative}
+/* NO ICON (her decision): the slot stays in the DOM so an icon can be restored with one line,
+   but it takes no space and draws nothing. */
+.aycard .orn{display:grid;width:12px;height:12px;margin-inline-end:14px}
+.aycard .orn svg{display:block;width:12px;height:12px}
+html:not([data-layout="night"]) .aycard .orn{color:#6f4607;filter:drop-shadow(0 0 1.1px rgba(255,252,235,.9))}
+html[data-layout="night"] .aycard .orn{color:#f7e4b4;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
+.aycard.hid{height:0!important;margin:0!important;border-width:0!important;opacity:0!important;pointer-events:none!important;box-shadow:none!important}
+.ayrow{display:flex;align-items:center;gap:8px;margin-top:14px}
+.ayrow .loop-btn{margin-top:0;flex:1 1 auto;justify-content:center}
+.aytoggle{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;background:none;border:0;padding:0;position:relative;-webkit-tap-highlight-color:transparent}
+.aytoggle .gl{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .18s}
+.aytoggle .ayicon{position:relative;z-index:1;display:block;line-height:0}
+.aytoggle .ayicon svg{display:block;width:14px;height:14px}
+.aytoggle.lit .gl{opacity:1}
+html:not([data-layout="night"]) .aytoggle.lit .gl{background:radial-gradient(circle,rgba(255,205,92,.60) 0%,rgba(255,205,92,0) 70%)}
+html[data-layout="night"] .aytoggle.lit .gl{background:radial-gradient(circle,rgba(255,232,175,.92) 0%,rgba(255,222,150,.40) 40%,rgba(255,220,150,0) 70%)}
+html:not([data-layout="night"]) .aytoggle.lit .ayicon{color:#6f4607;filter:drop-shadow(0 0 1.1px rgba(255,252,235,.95))}
+html:not([data-layout="night"]) .aytoggle.off .ayicon{color:#a89773}
+html[data-layout="night"] .aytoggle.lit .ayicon{color:#f7e4b4;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
+html[data-layout="night"] .aytoggle.off .ayicon{color:#6e5b34}
+.aycard .orn svg{display:block;overflow:visible;position:relative;z-index:1}
+.aycard .orn .halo{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,232,175,.95) 0%,rgba(255,222,150,.45) 38%,rgba(255,220,150,0) 68%);
+  opacity:0;pointer-events:none;will-change:opacity,transform}
+.aycard .ayicon{display:block;line-height:0}
+.aycard .vorn{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:14px;line-height:1;display:block;color:#7d5612}
+html[data-layout="night"] .aycard .vorn{color:#e2bd68}
+.aycard .astrip{position:relative;flex:1 1 auto;overflow:hidden;height:100%;display:flex;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%)}
+.aycard .atrack{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;direction:rtl;
+  white-space:nowrap;will-change:transform}
+.aycard .acp{flex:0 0 auto;white-space:nowrap;font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:19px;line-height:1.5;color:#141410}
+.aycard .acp .ano{font-size:13px;margin-inline-start:10px;color:#4a3a12}
+.aycard .atrack .agap{flex:0 0 auto;width:56px}
+html[data-layout="night"] .aycard .acp{font-size:17.5px;color:transparent;
+  /* polished gold: a metallic body (light top, gold middle, deeper foot) with a travelling
+     specular band over it - two layers, the band is the one that moves */
+  background-image:
+    linear-gradient(100deg,rgba(255,255,255,0) 45.6%,rgba(255,255,250,.60) 48%,#ffffff 49.8%,rgba(255,255,250,.60) 51.6%,rgba(255,255,255,0) 54%),
+    linear-gradient(180deg,#ffdd9a 0%,#f7cb6c 52%,#e7b451 100%);
+  background-size:260% 100%,100% 100%;background-position:130% 0,0 0;
+  -webkit-background-clip:text;background-clip:text;
+  text-shadow:0 0 3px rgba(255,190,80,.46),0 0.6px 0 rgba(255,236,180,.30);
+  -webkit-text-stroke:0.22px #f2cf85;
+  animation:aySweep 6s linear infinite}
+html[data-layout="night"] .aycard .acp .ano{color:#ffd88a;background-image:none;-webkit-background-clip:border-box;background-clip:border-box;animation:none}
+@keyframes aySweep{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
+
 .p-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .ic{
   width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--ink);
@@ -1029,6 +1091,13 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 .pgwrap{position:relative;overflow:hidden;background:#fff;flex:1 1 auto;min-height:0}
 .pgwrap img{position:absolute;max-width:none;max-height:none;display:block;-webkit-user-drag:none;user-select:none}
 /* «معًا»: the ayah being recited sits inside a pale blue box, the printed rosette inside it */
+#markLayer{position:absolute;inset:0;pointer-events:none;z-index:3}
+#markLayer .mk{position:absolute;border-radius:6px;background:rgba(196,58,52,.20);box-shadow:inset 0 0 0 1px rgba(196,58,52,.42)}
+html[data-layout="night"] #markLayer .mk{background:rgba(232,124,114,.24);box-shadow:inset 0 0 0 1px rgba(232,124,114,.5)}
+#srBody .mk-row{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent);text-align:right;padding:12px 4px;font:inherit;color:inherit}
+#srBody .mk-row .name{flex:0 0 auto;font-size:15px}
+#srBody .mk-row .ac{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;opacity:.42}
+#srBody .sr-empty{padding:26px 10px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.9}
 #ayahHl{position:absolute;display:none;pointer-events:none;border-radius:6px;z-index:2;
   background:rgba(174,206,242,.62);mix-blend-mode:multiply;
   box-shadow:0 0 0 1px rgba(120,164,214,.55) inset;
@@ -1213,7 +1282,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.57</div>
+      <div class="foot">v1.68</div>
     </div>
   </div>
 
@@ -1279,11 +1348,18 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
         </button>
       </div>
       <div class="times"><span id="tCur">٠:٠٠</span><span id="tDur">—</span></div>
+      <div class="aycard" id="ayCard" aria-hidden="true">
+        <div class="orn" id="ayOrn"></div>
+        <div class="astrip"><div class="atrack" id="ayTrack"></div></div>
+      </div>
 
-      <button class="loop-btn" id="loopBtn" aria-pressed="false" aria-label="تكرار السورة">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
-        <span>تكرار السورة</span>
-      </button>
+      <div class="ayrow">
+        <button class="loop-btn" id="loopBtn" aria-pressed="false" aria-label="تكرار السورة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 01-4 4H3"/></svg>
+          <span>تكرار السورة</span>
+        </button>
+        <button class="aytoggle lit" id="ayToggle" aria-pressed="true" aria-label="إظهار أو إخفاء كارت الآية"></button>
+      </div>
 
       <div class="dl-row" id="dlRow"></div>
     </div>
@@ -1303,6 +1379,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     <button class="sr-tab" data-tab="juz">جزء</button>
     <button class="sr-tab" data-tab="hizb">حزب</button>
     <button class="sr-tab" data-tab="rub">ربع</button>
+    <button class="sr-tab" data-tab="marks">غلطت</button>
   </div>
   <div class="sr-body" id="srBody"></div>
 </div>
@@ -1339,7 +1416,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
       </div>
     </div>
     <div class="tg-stage">
-      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div></div>
+      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div><div id="markLayer" aria-hidden="true"></div></div>
       <div class="pgfoot"><span class="pgcart" id="tgCart">١</span></div>
       <div id="backCover" aria-hidden="true">
         <div class="msh">
@@ -3021,6 +3098,9 @@ audio.addEventListener('timeupdate', ()=>{
    Nothing here pauses audio on hide — the cover video is the only thing that stops. */
 audio.addEventListener('loadedmetadata', paintMediaPosition);
 audio.addEventListener('ended', ()=>{
+  /* the basmala clip is not an ayah: its ended event must never advance the chain,
+     or the first ayah is skipped and the recitation starts at ayah 2 */
+  if(typeof TG !== 'undefined' && TG.clip) return;
   if(window.tgIsPlaying && window.tgIsPlaying()){ if(window.tgNext) window.tgNext(); return; }
   if(S.loop){
     audio.currentTime = 0;
@@ -3035,6 +3115,8 @@ audio.addEventListener('ended', ()=>{
 S.loop = false;   /* like the repeat count, the loop starts off and is hers to set by hand */
 function paintLoop(){
   const b = $('#loopBtn'); if(!b) return;
+const ayTg = document.getElementById('ayToggle');
+if(ayTg) ayTg.addEventListener('click', ()=>{ if(window.ayToggleCard) window.ayToggleCard(); });
   b.classList.toggle('on', !!S.loop);
   b.setAttribute('aria-pressed', S.loop ? 'true' : 'false');
 }
@@ -3054,8 +3136,10 @@ function openPlayer(n){
   if(window.paintStop) window.paintStop();
   try{ history.pushState({p:1}, ''); }catch(e){}
   prepareSurah(n);
+  if(window.ayStripOpen) window.ayStripOpen(n);
 }
 function closePlayer(){
+  if(window.ayStripClose) window.ayStripClose();
   $('#player').classList.remove('open');
   if(window.paintStop) window.paintStop();
   /* the reader underneath keeps its own history entry: popping here would close it too */
@@ -3131,7 +3215,7 @@ const PAGES = {1:"الفاتحة",2:"البقرة",3:"البقرة",4:"البق�
 const PAGE_AYAHS={"1":"1:1-7","2":"2:1-5","3":"2:6-16","4":"2:17-24","5":"2:25-29","6":"2:30-37","7":"2:38-48","8":"2:49-57","9":"2:58-61","10":"2:62-69","11":"2:70-76","12":"2:77-83","13":"2:84-88","14":"2:89-93","15":"2:94-101","16":"2:102-105","17":"2:106-112","18":"2:113-119","19":"2:120-126","20":"2:127-134","21":"2:135-141","22":"2:142-145","23":"2:146-153","24":"2:154-163","25":"2:164-169","26":"2:170-176","27":"2:177-181","28":"2:182-186","29":"2:187-190","30":"2:191-196","31":"2:197-202","32":"2:203-210","33":"2:211-215","34":"2:216-219","35":"2:220-224","36":"2:225-230","37":"2:231-233","38":"2:234-237","39":"2:238-245","40":"2:246-248","41":"2:249-252","42":"2:253-256","43":"2:257-259","44":"2:260-264","45":"2:265-269","46":"2:270-274","47":"2:275-281","48":"2:282-282","49":"2:283-286","50":"3:1-9","51":"3:10-15","52":"3:16-22","53":"3:23-29","54":"3:30-37","55":"3:38-45","56":"3:46-52","57":"3:53-61","58":"3:62-70","59":"3:71-77","60":"3:78-83","61":"3:84-91","62":"3:92-100","63":"3:101-108","64":"3:109-115","65":"3:116-121","66":"3:122-132","67":"3:133-140","68":"3:141-148","69":"3:149-153","70":"3:154-157","71":"3:158-165","72":"3:166-173","73":"3:174-180","74":"3:181-186","75":"3:187-194","76":"3:195-200","77":"4:1-6","78":"4:7-11","79":"4:12-14","80":"4:15-19","81":"4:20-23","82":"4:24-26","83":"4:27-33","84":"4:34-37","85":"4:38-44","86":"4:45-51","87":"4:52-59","88":"4:60-65","89":"4:66-74","90":"4:75-79","91":"4:80-86","92":"4:87-91","93":"4:92-94","94":"4:95-101","95":"4:102-105","96":"4:106-113","97":"4:114-121","98":"4:122-127","99":"4:128-134","100":"4:135-140","101":"4:141-147","102":"4:148-154","103":"4:155-162","104":"4:163-170","105":"4:171-175","106":"4:176-176;5:1-2","107":"5:3-5","108":"5:6-9","109":"5:10-13","110":"5:14-17","111":"5:18-23","112":"5:24-31","113":"5:32-36","114":"5:37-41","115":"5:42-45","116":"5:46-50","117":"5:51-57","118":"5:58-64","119":"5:65-70","120":"5:71-76","121":"5:77-82","122":"5:83-89","123":"5:90-95","124":"5:96-103","125":"5:104-108","126":"5:109-113","127":"5:114-120","128":"6:1-8","129":"6:9-18","130":"6:19-27","131":"6:28-35","132":"6:36-44","133":"6:45-52","134":"6:53-59","135":"6:60-68","136":"6:69-73","137":"6:74-81","138":"6:82-90","139":"6:91-94","140":"6:95-101","141":"6:102-110","142":"6:111-118","143":"6:119-124","144":"6:125-131","145":"6:132-137","146":"6:138-142","147":"6:143-146","148":"6:147-151","149":"6:152-157","150":"6:158-165","151":"7:1-11","152":"7:12-22","153":"7:23-30","154":"7:31-37","155":"7:38-43","156":"7:44-51","157":"7:52-57","158":"7:58-67","159":"7:68-73","160":"7:74-81","161":"7:82-87","162":"7:88-95","163":"7:96-104","164":"7:105-120","165":"7:121-130","166":"7:131-137","167":"7:138-143","168":"7:144-149","169":"7:150-155","170":"7:156-159","171":"7:160-163","172":"7:164-170","173":"7:171-178","174":"7:179-187","175":"7:188-195","176":"7:196-206","177":"8:1-8","178":"8:9-16","179":"8:17-25","180":"8:26-33","181":"8:34-40","182":"8:41-45","183":"8:46-52","184":"8:53-61","185":"8:62-69","186":"8:70-75","187":"9:1-6","188":"9:7-13","189":"9:14-20","190":"9:21-26","191":"9:27-31","192":"9:32-36","193":"9:37-40","194":"9:41-47","195":"9:48-54","196":"9:55-61","197":"9:62-68","198":"9:69-72","199":"9:73-79","200":"9:80-86","201":"9:87-93","202":"9:94-99","203":"9:100-106","204":"9:107-111","205":"9:112-117","206":"9:118-122","207":"9:123-129","208":"10:1-6","209":"10:7-14","210":"10:15-20","211":"10:21-25","212":"10:26-33","213":"10:34-42","214":"10:43-53","215":"10:54-61","216":"10:62-70","217":"10:71-78","218":"10:79-88","219":"10:89-97","220":"10:98-106","221":"10:107-109;11:1-5","222":"11:6-12","223":"11:13-19","224":"11:20-28","225":"11:29-37","226":"11:38-45","227":"11:46-53","228":"11:54-62","229":"11:63-71","230":"11:72-81","231":"11:82-88","232":"11:89-97","233":"11:98-108","234":"11:109-117","235":"11:118-123;12:1-4","236":"12:5-14","237":"12:15-22","238":"12:23-30","239":"12:31-37","240":"12:38-43","241":"12:44-52","242":"12:53-63","243":"12:64-69","244":"12:70-78","245":"12:79-86","246":"12:87-95","247":"12:96-103","248":"12:104-111","249":"13:1-5","250":"13:6-13","251":"13:14-18","252":"13:19-28","253":"13:29-34","254":"13:35-42","255":"13:43-43;14:1-5","256":"14:6-10","257":"14:11-18","258":"14:19-24","259":"14:25-33","260":"14:34-42","261":"14:43-52","262":"15:1-15","263":"15:16-31","264":"15:32-51","265":"15:52-70","266":"15:71-90","267":"15:91-99;16:1-6","268":"16:7-14","269":"16:15-26","270":"16:27-34","271":"16:35-42","272":"16:43-54","273":"16:55-64","274":"16:65-72","275":"16:73-79","276":"16:80-87","277":"16:88-93","278":"16:94-102","279":"16:103-110","280":"16:111-118","281":"16:119-128","282":"17:1-7","283":"17:8-17","284":"17:18-27","285":"17:28-38","286":"17:39-49","287":"17:50-58","288":"17:59-66","289":"17:67-75","290":"17:76-86","291":"17:87-96","292":"17:97-104","293":"17:105-111;18:1-4","294":"18:5-15","295":"18:16-20","296":"18:21-27","297":"18:28-34","298":"18:35-45","299":"18:46-53","300":"18:54-61","301":"18:62-74","302":"18:75-83","303":"18:84-97","304":"18:98-110","305":"19:1-11","306":"19:12-25","307":"19:26-38","308":"19:39-51","309":"19:52-64","310":"19:65-76","311":"19:77-95","312":"19:96-98;20:1-12","313":"20:13-37","314":"20:38-51","315":"20:52-64","316":"20:65-76","317":"20:77-87","318":"20:88-98","319":"20:99-113","320":"20:114-125","321":"20:126-135","322":"21:1-10","323":"21:11-24","324":"21:25-35","325":"21:36-44","326":"21:45-57","327":"21:58-72","328":"21:73-81","329":"21:82-90","330":"21:91-101","331":"21:102-112","332":"22:1-5","333":"22:6-15","334":"22:16-23","335":"22:24-30","336":"22:31-38","337":"22:39-46","338":"22:47-55","339":"22:56-64","340":"22:65-72","341":"22:73-78","342":"23:1-17","343":"23:18-27","344":"23:28-42","345":"23:43-59","346":"23:60-74","347":"23:75-89","348":"23:90-104","349":"23:105-118","350":"24:1-10","351":"24:11-20","352":"24:21-27","353":"24:28-31","354":"24:32-36","355":"24:37-43","356":"24:44-53","357":"24:54-58","358":"24:59-61","359":"24:62-64;25:1-2","360":"25:3-11","361":"25:12-20","362":"25:21-32","363":"25:33-43","364":"25:44-55","365":"25:56-67","366":"25:68-77","367":"26:1-19","368":"26:20-39","369":"26:40-60","370":"26:61-83","371":"26:84-111","372":"26:112-136","373":"26:137-159","374":"26:160-183","375":"26:184-206","376":"26:207-227","377":"27:1-13","378":"27:14-22","379":"27:23-35","380":"27:36-44","381":"27:45-55","382":"27:56-63","383":"27:64-76","384":"27:77-88","385":"27:89-93;28:1-5","386":"28:6-13","387":"28:14-21","388":"28:22-28","389":"28:29-35","390":"28:36-43","391":"28:44-50","392":"28:51-59","393":"28:60-70","394":"28:71-77","395":"28:78-84","396":"28:85-88;29:1-6","397":"29:7-14","398":"29:15-23","399":"29:24-30","400":"29:31-38","401":"29:39-45","402":"29:46-52","403":"29:53-63","404":"29:64-69;30:1-5","405":"30:6-15","406":"30:16-24","407":"30:25-32","408":"30:33-41","409":"30:42-50","410":"30:51-60","411":"31:1-11","412":"31:12-19","413":"31:20-28","414":"31:29-34","415":"32:1-11","416":"32:12-20","417":"32:21-30","418":"33:1-6","419":"33:7-15","420":"33:16-22","421":"33:23-30","422":"33:31-35","423":"33:36-43","424":"33:44-50","425":"33:51-54","426":"33:55-62","427":"33:63-73","428":"34:1-7","429":"34:8-14","430":"34:15-22","431":"34:23-31","432":"34:32-39","433":"34:40-48","434":"34:49-54;35:1-3","435":"35:4-11","436":"35:12-18","437":"35:19-30","438":"35:31-38","439":"35:39-44","440":"35:45-45;36:1-12","441":"36:13-27","442":"36:28-40","443":"36:41-54","444":"36:55-70","445":"36:71-83","446":"37:1-24","447":"37:25-51","448":"37:52-76","449":"37:77-102","450":"37:103-126","451":"37:127-153","452":"37:154-182","453":"38:1-16","454":"38:17-26","455":"38:27-42","456":"38:43-61","457":"38:62-83","458":"38:84-88;39:1-5","459":"39:6-10","460":"39:11-21","461":"39:22-31","462":"39:32-40","463":"39:41-47","464":"39:48-56","465":"39:57-67","466":"39:68-74","467":"39:75-75;40:1-7","468":"40:8-16","469":"40:17-25","470":"40:26-33","471":"40:34-40","472":"40:41-49","473":"40:50-58","474":"40:59-66","475":"40:67-77","476":"40:78-85","477":"41:1-11","478":"41:12-20","479":"41:21-29","480":"41:30-38","481":"41:39-46","482":"41:47-54","483":"42:1-10","484":"42:11-15","485":"42:16-22","486":"42:23-31","487":"42:32-44","488":"42:45-51","489":"42:52-53;43:1-10","490":"43:11-22","491":"43:23-33","492":"43:34-47","493":"43:48-60","494":"43:61-73","495":"43:74-89","496":"44:1-18","497":"44:19-39","498":"44:40-59","499":"45:1-13","500":"45:14-22","501":"45:23-32","502":"45:33-37;46:1-5","503":"46:6-14","504":"46:15-20","505":"46:21-28","506":"46:29-35","507":"47:1-11","508":"47:12-19","509":"47:20-29","510":"47:30-38","511":"48:1-9","512":"48:10-15","513":"48:16-23","514":"48:24-28","515":"48:29-29;49:1-4","516":"49:5-11","517":"49:12-18","518":"50:1-15","519":"50:16-35","520":"50:36-45;51:1-6","521":"51:7-30","522":"51:31-51","523":"51:52-60;52:1-14","524":"52:15-31","525":"52:32-49","526":"53:1-26","527":"53:27-44","528":"53:45-62;54:1-6","529":"54:7-27","530":"54:28-49","531":"54:50-55;55:1-16","532":"55:17-40","533":"55:41-67","534":"55:68-78;56:1-16","535":"56:17-50","536":"56:51-76","537":"56:77-96;57:1-3","538":"57:4-11","539":"57:12-18","540":"57:19-24","541":"57:25-29","542":"58:1-6","543":"58:7-11","544":"58:12-21","545":"58:22-22;59:1-3","546":"59:4-9","547":"59:10-16","548":"59:17-24","549":"60:1-5","550":"60:6-11","551":"60:12-13;61:1-5","552":"61:6-14","553":"62:1-8","554":"62:9-11;63:1-4","555":"63:5-11","556":"64:1-9","557":"64:10-18","558":"65:1-5","559":"65:6-12","560":"66:1-7","561":"66:8-12","562":"67:1-12","563":"67:13-26","564":"67:27-30;68:1-15","565":"68:16-42","566":"68:43-52;69:1-8","567":"69:9-34","568":"69:35-52;70:1-10","569":"70:11-39","570":"70:40-44;71:1-10","571":"71:11-28","572":"72:1-13","573":"72:14-28","574":"73:1-19","575":"73:20-20;74:1-17","576":"74:18-47","577":"74:48-56;75:1-19","578":"75:20-40;76:1-5","579":"76:6-25","580":"76:26-31;77:1-19","581":"77:20-50","582":"78:1-30","583":"78:31-40;79:1-15","584":"79:16-46","585":"80:1-42","586":"81:1-29","587":"82:1-19;83:1-6","588":"83:7-34","589":"83:35-36;84:1-25","590":"85:1-22","591":"86:1-17;87:1-10","592":"87:11-19;88:1-22","593":"88:23-26;89:1-22","594":"89:24-30;90:1-18","595":"91:1-15;92:1-14","596":"92:15-21;93:1-11;94:1-8","597":"95:1-8;96:1-19","598":"97:1-5;98:1-7","599":"98:8-8;99:1-8;100:1-9","600":"100:10-11;101:1-11;102:1-8","601":"103:1-3;104:1-9;105:1-5","602":"106:1-4;107:1-7;108:1-3","603":"109:1-6;110:1-3;111:1-5","604":"112:1-4;113:1-5;114:1-6"};
 const PAGES_BASE = 'https://cdn.jsdelivr.net/gh/SakinaDevGroup/mushaf-madani-cdn@7679356bc96f468c334f5a7d74fd548fc8e22682/';
 
-const TG = { open:false, surah:0, from:1, to:0, rep:0, idx:0, cycle:0, playing:false, page:1, buf:{}, list:[] };
+const TG = { open:false, surah:0, from:1, to:0, rep:0, idx:0, cycle:0, playing:false, page:1, buf:{}, list:[], clip:false };
 
 const ayFolder = rid => AY_FOLDER[rid] || null;
 const ayUrl = (rid,s,a) => { const f=ayFolder(rid); return f ? AY_BASE+f+'/'+String(s).padStart(3,'0')+String(a).padStart(3,'0')+'.mp3' : null; };
@@ -3169,6 +3253,7 @@ function surahStartPage(s){
 /* ---------- screen ---------- */
 function tgRender(){
   /* a box from another page or another surah must never survive a redraw */
+  if(window.mkPaint) mkPaint();
   if(TG.hl && (TG.hl.page !== TG.page || TG.hl.s !== TG.surah)) ayHide();
   const r = tgReciter();
   const pageNm = (PAGES[TG.page]||'').split(' · ')[0];
@@ -3417,6 +3502,7 @@ window.tgFollowAyah = tgFollowAyah;
 
 async function tgPlayIndex(){
   const a = TG.list[TG.idx];
+  TG.clip = false;                 /* any new ayah play cancels a clip that was interrupted */
   /* the box must be on screen for the ayah's first word, not after the audio has buffered:
      paint it before anything is fetched or played, so the old ayah's box never lingers */
   TG.hlAyah = a;
@@ -3435,6 +3521,7 @@ async function tgPlayIndex(){
     if(clip){
       ayHide();
       audio.src = clip;
+      TG.clip = true;               /* from here until the clip ends, ended belongs to the basmala */
       try{ await audio.play(); }catch(e){}
       TG.playing = true;
       await new Promise(function(res){
@@ -3442,6 +3529,7 @@ async function tgPlayIndex(){
         audio.addEventListener('ended', done);
         setTimeout(done, 20000);
       });
+      TG.clip = false;
       if(!TG.playing || TG.list[TG.idx] !== a) return;   /* she stopped it or moved on */
     }
   }
@@ -3463,7 +3551,7 @@ async function tgPlayIndex(){
   tgPreload();
 }
 function tgStop(msg){
-  TG.playing=false; TG.parked=false; TG.pSurah=null;
+  TG.playing=false; TG.parked=false; TG.pSurah=null; TG.clip=false;
   ayHide();
   $('#tgPlay').classList.remove('on');
   try{ audio.pause(); }catch(e){}
@@ -3738,6 +3826,86 @@ function ayShow(ayah){
 }
 function ayHide(){ TG.hl = null; const el = document.getElementById('ayahHl'); if(el) el.style.display='none'; }
 
+/* ---------- «غلطت»: a red mark on the one word she got wrong ----------
+   A long press on a word marks it; a long press on the same word takes the mark away. A plain
+   tap on the ayah keeps opening its tafsir exactly as it did. The mark is stored in page-image
+   coordinates, so it stays on the same word at any scale, on any phone, after a rotation. */
+var MK = [];
+try{
+  const raw = JSON.parse(localStorage.getItem('hifzi.marks')||'[]');
+  if(Array.isArray(raw)) MK = raw.filter(m=>m && m.p && m.s && m.a && typeof m.x==='number' && typeof m.y==='number');
+}catch(e){ MK = []; }
+function mkSave(){ try{ localStorage.setItem('hifzi.marks', JSON.stringify(MK)); }catch(e){} }
+function tgPagePoint(cx,cy){
+  const wrap = document.getElementById('pgWrap'); if(!wrap || !TG.k) return null;
+  const r = wrap.getBoundingClientRect();
+  return { x:(cx - r.left - TG.imgLeft)/TG.k, y:(cy - r.top - TG.imgTop)/TG.k };
+}
+function mkPaint(){
+  const L = document.getElementById('markLayer'); if(!L) return;
+  if(typeof TG === 'undefined' || !TG.open || !TG.k){ L.innerHTML=''; return; }
+  const page = TG.page, k = TG.k, il = TG.imgLeft, it = TG.imgTop;
+  let d = '';
+  for(const m of MK){
+    if(m.p !== page) continue;
+    d += '<i class="mk" style="left:'+(il+m.x*k).toFixed(1)+'px;top:'+(it+m.y*k).toFixed(1)+
+         'px;width:'+(m.w*k).toFixed(1)+'px;height:'+(m.h*k).toFixed(1)+'px"></i>';
+  }
+  L.innerHTML = d;
+}
+function mkToggle(cx,cy){
+  const hit = tgHitAyah(cx,cy); if(!hit) return false;
+  const pt = tgPagePoint(cx,cy); if(!pt) return false;
+  const cr = pgCrop(TG.page), lineH = Math.max(24,(cr[1]-cr[0])/15);
+  const w = lineH*1.55, h = lineH*0.86;
+  /* a second press on the same word clears it */
+  const near = MK.findIndex(m => m.p===TG.page && m.s===hit.s && m.a===hit.a &&
+      Math.abs((m.x+m.w/2) - pt.x) < m.w*0.5 && Math.abs((m.y+m.h/2) - pt.y) < m.h*0.9);
+  if(near >= 0){ MK.splice(near,1); mkSave(); mkPaint(); toast('انشالت'); return true; }
+  MK.push({p:TG.page, s:hit.s, a:hit.a, x:pt.x-w/2, y:pt.y-h/2, w:w, h:h, t:Date.now()});
+  mkSave(); mkPaint(); toast('انحفظت');
+  return true;
+}
+window.mkToggle = mkToggle; window.mkPaint = mkPaint;
+
+/* ---------- the list of ayahs that carry a mark, inside the ☰ panel ---------- */
+function suraOffset(s){ let n=0; for(let i=0;i<s-1;i++) n += (AY_COUNT[i]||0); return n; }
+function mkFirstWords(s,a){
+  const d = SR && SR.data; if(!d) return '';
+  const t = d[suraOffset(s) + (a-1)] || '';
+  return t.split(/\s+/).slice(0,6).join(' ');
+}
+function mkJump(s,a){
+  closeSearch();
+  const p = pageOfAyah(s,a);
+  if(window.tgOpen) tgOpen(s);
+  tgOpenPage(p);
+  setTimeout(()=>{ try{ ayShow(a); }catch(e){} }, 80);
+  toast('سورة ' + SURAHS[s-1] + ' · الآية ' + arDigits(a));
+}
+function srMarks(){
+  const body = srBody(); if(!body) return;
+  if(!(SR && SR.data)) srLoadText().then(()=>{ if(SR.tab==='marks') srRender(); });
+  const seen = new Map();
+  for(const m of MK){
+    const k = m.s + ':' + m.a;
+    const cur = seen.get(k);
+    if(!cur) seen.set(k, {s:m.s, a:m.a, t:m.t||0});
+    else if((m.t||0) > cur.t) cur.t = m.t||0;
+  }
+  const rows = [...seen.values()].sort((x,y)=> y.t - x.t);
+  if(!rows.length){
+    body.innerHTML = '<div class="sr-empty">ما فيش كلمات متعلّمة.<br>اضغطي مطوّل على الكلمة الغلط وهيعلّمها بالأحمر، وضغطة مطوّلة تانية تشيلها.</div>';
+    return;
+  }
+  body.innerHTML = rows.map(r=>'<button class="row mk-row" data-s="'+r.s+'" data-a="'+r.a+'">'+
+      '<span class="num">'+arDigits(r.a)+'</span>'+
+      '<span class="name">'+SURAHS[r.s-1]+'</span>'+
+      '<span class="ac">'+mkFirstWords(r.s,r.a)+'</span>'+
+      '</button>').join('');
+  body.querySelectorAll('.mk-row').forEach(b=>b.addEventListener('click',()=>mkJump(+b.dataset.s, +b.dataset.a)));
+}
+
 /* ---------- wiring ---------- */
 $('#tgBack').addEventListener('click', ()=>{ tgClose(); if(window.faceShut) window.faceShut(); });
 { const tp=$('#tgTafsirTop'); if(tp) tp.addEventListener('click', ()=>tsOpen()); }
@@ -3857,7 +4025,10 @@ function tsPaint(){
   pageSegs(TG.page).forEach(function(x,i){ if(x[1] === 1 && i > 0) starts[x[0]] = true; });
   const divDone = {};
   function divFor(s, a){
-    if(!starts[s] || divDone[s] || a !== 1) return '';
+    /* the divider belongs before the FIRST card of the new surah on this page, whatever
+       ayah that card happens to be: in غريب a surah's ayah 1 often has no word to explain,
+       so waiting for a === 1 silently dropped the divider on those pages */
+    if(!starts[s] || divDone[s]) return '';
     divDone[s] = 1;
     return '<div class="ts-div"><span class="ts-div-p">سورة ' + SURAHS[s-1] + '</span></div>';
   }
@@ -4259,11 +4430,24 @@ function tgLeaf(dir){
   const stage = document.querySelector('.tg-stage');
   if(!stage) return;
   let sx=0, sy=0, down=false, t0=0;
+  /* a long press on a word marks it: half a second, and only while the finger stays put.
+     A plain tap still opens the ayah's tafsir, and a swipe still turns the page. */
+  let lpT=null, lpHit=false, lpx=0, lpy=0;
+  const lpDrop = ()=>{ if(lpT){ clearTimeout(lpT); lpT=null; } };
+  const lpStart = (x,y)=>{
+    lpDrop(); lpHit=false; lpx=x; lpy=y;
+    if(typeof TG==='undefined' || !TG.open) return;
+    if(document.querySelector('.sheet-wrap.open')) return;
+    lpT=setTimeout(()=>{ lpT=null; lpHit=true; try{ mkToggle(lpx,lpy); }catch(e){} }, 480);
+  };
   /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back.
      A quick flick turns the page; a slow drag is her reading the page and must never turn it. */
-  const begin = (x,y)=>{ sx=x; sy=y; down=true; t0=Date.now(); };
+  const begin = (x,y)=>{ sx=x; sy=y; down=true; t0=Date.now(); lpStart(x,y); };
   const end = (x,y)=>{
     if(!down) return; down=false;
+    lpDrop();
+    /* the long press already did its work: the lift must not also open the tafsir */
+    if(lpHit){ lpHit=false; return; }
     const dx=x-sx, dy=y-sy, dt=Date.now()-t0;
     /* on the back cover there is no page and no ayah: any tap or a backward swipe takes her
        back to the last page, and a forward swipe stays where it is */
@@ -4289,7 +4473,12 @@ function tgLeaf(dir){
   };
   stage.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY), {passive:true});
   stage.addEventListener('pointerup', e=>end(e.clientX,e.clientY), {passive:true});
-  stage.addEventListener('pointercancel', ()=>{ down=false; }, {passive:true});
+  stage.addEventListener('pointercancel', ()=>{ down=false; lpDrop(); lpHit=false; }, {passive:true});
+  /* a finger that moves is scrolling or turning the page, never marking a word */
+  stage.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(!t) return;
+    if(Math.abs(t.clientX-sx)>12 || Math.abs(t.clientY-sy)>12) lpDrop(); }, {passive:true});
+  stage.addEventListener('pointermove', e=>{
+    if(Math.abs(e.clientX-sx)>12 || Math.abs(e.clientY-sy)>12) lpDrop(); }, {passive:true});
   /* some phones cancel the pointer stream mid-swipe; the touch events still arrive */
   stage.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY); }, {passive:true});
   stage.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
@@ -4464,6 +4653,10 @@ async function srLoadText(){
   if(SR.loading) return null;
   SR.loading=true;
   try{
+    /* the service worker's shell carries this file, so an offline cold start finds it in any
+       cache; the search panel then never downloads a second copy of it */
+    const hit=await caches.match('./quran-search.json');
+    if(hit){ SR.data=await hit.json(); SR.loading=false; return SR.data; }
     const c=await caches.open('hifzi-search-v1');
     let r=await c.match('./quran-search.json');
     if(!r){ const net=await fetch('./quran-search.json'); if(!net.ok) throw 0; await c.put('./quran-search.json', net.clone()); r=net; }
@@ -4479,6 +4672,7 @@ function srRender(){
   srPaintTabs();
   const body=srBody(); if(!body) return;
   if(SR.q){ srWord(); return; }
+  if(SR.tab==='marks'){ srMarks(); return; }
   if(SR.tab==='sura'){ srDeck(); return; }
   const pages = SR.tab==='juz'?JUZ_PAGES : SR.tab==='hizb'?HIZB_PAGES : RUB_PAGES;
   const label = SR.tab==='juz'?'الجزء' : SR.tab==='hizb'?'الحزب' : 'الربع';
@@ -4628,6 +4822,144 @@ function tgOpenPage(page){
 }
 
 
+
+/* ================= استماع: شريط الآية ================= */
+(function(){
+  const CARD='ayCard', TRACK='ayTrack', GAP=56, V=28;
+  const DEEP=[[0,'#3f2506'],[30,'#5e3808'],[44,'#b07a2c'],[56,'#4a2b07'],[72,'#33200a'],[88,'#8a5a1c'],[100,'#3f2506']];
+  const BRONZE=[[0,'#7a4c1c'],[28,'#b8802f'],[41,'#ffe0ae'],[52,'#a06f2a'],[70,'#6e4519'],[88,'#c08a44'],[100,'#7a4c1c']];
+  const SHAPE='M12 2.2 C12.9 7.6 13.4 10.4 21.8 12 C13.4 13.6 12.9 16.4 12 21.8 C11.1 16.4 10.6 13.6 2.2 12 C10.6 10.4 11.1 7.6 12 2.2 Z';
+  let data=null, loading=false, surah=0, idx=0, off=0, shift=0, raf=0, last=0;
+  let aEl=null, gEl=null, bEl=null;
+  function grad(id,stops){
+    let g='<linearGradient id="'+id+'" class="icg" gradientUnits="userSpaceOnUse" x1="0" y1="-14" x2="0" y2="14" spreadMethod="reflect">';
+    for(let i=0;i<stops.length;i++) g+='<stop offset="'+stops[i][0]+'%" stop-color="'+stops[i][1]+'"/>';
+    return g+'</linearGradient>';
+  }
+  /* ---- the ornament: one swappable asset ----
+     ornMarkup() is the whole icon. Swap its body for the 3D piece or the lit drop and nothing
+     else in this file changes; the glow, the halo and the scale all ride #ayIcon. */
+  function ornMarkup(){
+    /* the verse-end marker she picked: a diamond outline with a dot in the centre.
+       One asset used twice - the ornament inside the card and the toggle button outside. */
+    return '<svg viewBox="0 0 14 14" fill="none" width="14" height="14">'
+      + '<path d="M7 1 L13 7 L7 13 L1 7 Z" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>'
+      + '<circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg>';
+  }
+  function ornPaint(){
+    const o=document.getElementById('ayOrn');
+    if(o && !o.dataset.done){ o.innerHTML='<span id="ayIcon" class="ayicon">'+ornMarkup()+'</span>'; o.dataset.done='1'; }
+    const t=document.getElementById('ayToggle');
+    if(t && !t.dataset.done){ t.innerHTML='<span class="gl"></span><span class="ayicon">'+ornMarkup()+'</span>'; t.dataset.done='1'; }
+  }
+  /* the button shows and hides the card: hidden collapses to nothing so the row below moves up,
+     and the strip keeps its widths so nothing has to be rebuilt when it comes back. */
+  let ayHidden=false;
+  window.ayToggleCard=function(){
+    const card=document.getElementById(CARD), btn=document.getElementById('ayToggle');
+    ayHidden=!ayHidden;
+    if(card) card.classList.toggle('hid',ayHidden);
+    if(btn){ btn.classList.toggle('off',ayHidden); btn.classList.toggle('lit',!ayHidden);
+      btn.setAttribute('aria-pressed',ayHidden?'false':'true'); }
+    return ayHidden;
+  };
+  function offFor(n){ let o=0; for(let i=0;i<n-1;i++) o+=AY_COUNT[i]; return o; }
+  /* the data glues the basmala onto ayah 1 of every surah but الفاتحة, so the strip cuts it off
+     for display: the same walk, diacritic-blind, so التين and القدر (a shadda on the ب) match too */
+  const DIA=/[\u064B-\u0652\u0670\u06D6-\u06ED\uFEFF]/g, DIA1=/[\u064B-\u0652\u0670\u06D6-\u06ED\uFEFF]/;
+  function stripBasmala(t){
+    if(!t||!data) return t;
+    const b=(data[0]||'').replace(DIA,'');
+    if(!b) return t;
+    let acc='', i=0;
+    while(i<t.length && acc.length<b.length){ acc=(acc+t[i]).replace(DIA,''); i++; }
+    if(acc!==b) return t;
+    while(i<t.length && DIA1.test(t[i])) i++;
+    return t.slice(i).trim();
+  }
+  function textFor(i){
+    let t=data[offFor(surah)+i]||'';
+    if(i===0 && surah!==1) t=stripBasmala(t);
+    return t;
+  }
+  function mkSpan(i){
+    const sp=document.createElement('span'); sp.className='acp';
+    sp.appendChild(document.createTextNode(textFor(i)));
+    const nn=document.createElement('span'); nn.className='ano'; nn.textContent='\uFD3F'+arDigits(i+1)+'\uFD3E';
+    sp.appendChild(nn);
+    return sp;
+  }
+  function mkGap(){ const g=document.createElement('span'); g.className='agap'; return g; }
+  async function ensure(){
+    if(data) return data;
+    if(loading) return null;
+    loading=true;
+    try{
+      for(let i=0;i<20 && !data;i++){
+        if(typeof srLoadText==='function') data=await srLoadText();
+        if(!data) await new Promise(r=>setTimeout(r,300));
+      }
+    }catch(e){ data=null; }
+    loading=false;
+    return data;
+  }
+  /* two ayahs in the line at a time: the one leaving and the one coming in. When the first has
+     scrolled its own width plus the gap, it is dropped and the next is appended - so the line
+     never jumps and the DOM never holds more than two ayahs, however long the surah is. */
+  function build(carry){
+    const card=document.getElementById(CARD), track=document.getElementById(TRACK);
+    if(!card||!track) return;
+    if(!data||!surah){ card.classList.remove('on'); return; }
+    const cnt=AY_COUNT[surah-1]||0;
+    if(!cnt){ card.classList.remove('on'); return; }
+    if(idx<0||idx>=cnt) idx=0;
+    card.classList.add('on');          /* measurable only once it is laid out */
+    track.innerHTML='';
+    aEl=mkSpan(idx); gEl=mkGap(); bEl=mkSpan((idx+1)%cnt);
+    track.appendChild(aEl); track.appendChild(gEl); track.appendChild(bEl);
+    shift=aEl.getBoundingClientRect().width+GAP;
+    off=(carry||0)%shift;
+    paint(off/shift);
+  }
+  function advance(rem){
+    const track=document.getElementById(TRACK); if(!track||!aEl) return;
+    const cnt=AY_COUNT[surah-1]||1;
+    track.removeChild(aEl); track.removeChild(gEl);
+    idx=(idx+1)%cnt;
+    aEl=bEl; gEl=mkGap(); bEl=mkSpan((idx+1)%cnt);
+    track.appendChild(gEl); track.appendChild(bEl);
+    shift=aEl.getBoundingClientRect().width+GAP;
+    off=(rem||0)%shift;
+    paint(off/shift);
+  }
+  function paint(p){
+    const track=document.getElementById(TRACK); if(!track) return;
+    track.style.transform='translateY(-50%) translateX('+Math.round(off)+'px)';
+    const b=0.5-0.5*Math.cos(2*Math.PI*p);
+
+  }
+  function frame(ts){
+    if(!raf) return;
+    raf=requestAnimationFrame(frame);
+    if(!last) last=ts;
+    const dt=Math.min(0.05,(ts-last)/1000); last=ts;
+    if(!shift||!audio||audio.paused||audio.ended) return;
+    off+=dt*V;
+    if(off>=shift){ advance(off-shift); return; }
+    paint(off/shift);
+  }
+  window.ayStripOpen=async function(n){
+    surah=n||0; idx=0; off=0; shift=0; last=0; aEl=null;
+    ornPaint();
+    const card=document.getElementById(CARD); if(card) card.classList.remove('on');
+    if(!surah) return;
+    const d=await ensure();
+    if(!d||!surah) return;
+    build(0);
+    if(!raf) raf=requestAnimationFrame(frame);
+  };
+  window.ayStripClose=function(){ if(raf) cancelAnimationFrame(raf); raf=0; last=0; };
+})();
 </script>
 </body>
 </html>
