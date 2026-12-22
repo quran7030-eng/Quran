@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.80</div>
+      <div class="foot">v1.81</div>
     </div>
   </div>
 
@@ -5230,11 +5230,27 @@ function ayCardBuild(){
 window.ayCardRebuild = ayCardBuild;
 /* one painter, always derived from the audio that is playing right now - the card keeps no
    state of its own to restore from */
+/* the audio's own clock only updates a few times a second, which makes the line move in
+   steps and read as "faster then slower". Between updates the position is interpolated from
+   the wall clock and re-anchored on every audio update, so the motion is even and still
+   lands exactly when the ayah ends. */
+const ayClock = {t:0, w:0};
+function ayClockSync(){ ayClock.t = audio.currentTime || 0; ayClock.w = performance.now(); }
+function ayNow(){
+  if(audio.paused) return audio.currentTime || 0;
+  const rate = audio.playbackRate || 1;
+  const est = ayClock.t + (performance.now() - ayClock.w) / 1000 * rate;
+  const d = audio.duration || 0;
+  return d > 0 ? Math.min(d, Math.max(0, est)) : Math.max(0, est);
+}
 function ayPaintNow(){
   const track = document.getElementById('ayTrack');
   if(!track || !AY.shift) return;
-  /* during the basmala the ayah has not started yet, so the line stays still */
-  const p = (AY.stage === 'bas' || !(audio.duration > 0)) ? 0 : Math.min(1, audio.currentTime / audio.duration);
+  /* during the basmala the ayah has not started yet, so the line stays still; a very short
+     ayah does not slide at all, it simply hands over, so there is nothing to jump */
+  const d = audio.duration || 0;
+  const hold = (AY.stage === 'bas') || !(d > 0) || d < 0.4;
+  const p = hold ? 0 : Math.min(1, ayNow() / d);
   AY.off = p * AY.shift;
   track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
 }
@@ -5251,7 +5267,11 @@ document.addEventListener('visibilitychange', function(){
   if(audio.ended) ayNext();
   ayCardBuild(); ayPaintNow(); paintAyahProgress();
 });
-audio.addEventListener('play', function(){ if(AY.on){ ayCardBuild(); ayPaintNow(); } });
+audio.addEventListener('play', function(){ ayClockSync(); if(AY.on){ ayCardBuild(); ayPaintNow(); } });
+audio.addEventListener('timeupdate', ayClockSync);
+audio.addEventListener('loadedmetadata', ayClockSync);
+audio.addEventListener('seeking', ayClockSync);
+audio.addEventListener('seeked', ayClockSync);
 /* restored from the back-forward cache after the app was put away: same rule again */
 window.addEventListener('pageshow', function(){ if(AY.on){ ayCardBuild(); ayPaintNow(); paintAyahProgress(); } });
 /* showing the card again: same rule, straight from the audio position */
