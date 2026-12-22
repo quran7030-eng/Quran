@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.83</div>
+      <div class="foot">v1.84</div>
     </div>
   </div>
 
@@ -5221,18 +5221,17 @@ function ayCardBuild(){
     return sp;
   }
   const a = span(i), g = document.createElement('span'), b = span(nx);
-  g.className = 'agap';
+  g.className = 'agap'; g.style.width = '0px';   /* no gap: the next ayah is already following */
   track.appendChild(a); track.appendChild(g); track.appendChild(b);
-  /* how far the line may travel: only until the ayah's LAST word reaches the far edge of the
-     window. Sliding the whole width plus the gap pushed the text a full window ahead of the
-     voice; this keeps the last word arriving exactly as the ayah ends, and an ayah that fits
-     the window does not move at all. */
+  /* the line travels the ayah's own width, at a steady pace for that ayah's whole audio: it
+     never stops before the ayah ends, and the next ayah has been sliding in behind it all
+     along, so the handover has nothing to catch up */
   const strip = track.parentElement;
   const win = strip ? strip.clientWidth : 0;
   const aw = a.getBoundingClientRect().width;
   AY.win = win; AY.aw = aw;
-  AY.shift = Math.max(0, aw - win);
-  AY.margin = Math.min(win * 0.06, AY.shift * 0.5);
+  AY.shift = Math.max(1, aw);
+  AY.margin = 0;
   AY.off = 0;
   track.style.transform = 'translateY(-50%) translateX(0px)';
 }
@@ -5259,10 +5258,15 @@ function ayPaintNow(){
      ayah does not slide at all, it simply hands over, so there is nothing to jump */
   const d = audio.duration || 0;
   const hold = (AY.stage === 'bas') || !(d > 0) || d < 0.4 || !AY.shift;
-  const p = hold ? 0 : Math.min(1, ayNow() / d);
-  /* the word being recited sits just inside the right edge, so nothing it has not said yet
-     leaves the card, and the last words are still on screen when the ayah ends */
-  AY.off = Math.min(AY.shift, Math.max(0, p * (AY.aw || 0) - (AY.margin || 0)));
+  /* One continuous slide for the ayah's whole audio. The line runs a hair behind the voice
+     (never ahead, so a word does not leave before it is finished) and the lag closes to zero
+     exactly as the audio ends, landing on the ayah's own width so the next ayah is already in
+     place and the handover has nothing to jump. The pace only swells, it never reaches zero:
+     no stall at the start, none on a madd, none at the boundary. */
+  const L = (typeof window.__ayL === 'number') ? window.__ayL : Math.min(0.55, d * 0.08);
+  const t = hold ? 0 : Math.min(d, Math.max(0, ayNow()));
+  const pt = hold ? 0 : Math.min(d, Math.max(0, t - L * Math.sin(Math.PI * Math.min(1, t / d))));
+  AY.off = Math.min(AY.shift, Math.max(0, AY.shift * (d > 0 ? pt / d : 0)));
   track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
 }
 function ayFrame(){
