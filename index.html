@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.77</div>
+      <div class="foot">v1.78</div>
     </div>
   </div>
 
@@ -5205,23 +5205,42 @@ function ayCardBuild(){
   track.style.transform = 'translateY(-50%) translateX(0px)';
 }
 window.ayCardRebuild = ayCardBuild;
+/* one painter, always derived from the audio that is playing right now - the card keeps no
+   state of its own to restore from */
+function ayPaintNow(){
+  const track = document.getElementById('ayTrack');
+  if(!track || !AY.shift) return;
+  /* during the basmala the ayah has not started yet, so the line stays still */
+  const p = (AY.stage === 'bas' || !(audio.duration > 0)) ? 0 : Math.min(1, audio.currentTime / audio.duration);
+  AY.off = p * AY.shift;
+  track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
+}
 function ayFrame(){
   AY.raf = requestAnimationFrame(ayFrame);
   if(!AY.on) return;
-  const track = document.getElementById('ayTrack');
-  if(!track || !AY.shift) return;
-  if(audio.duration > 0 && !audio.paused){
-    const p = Math.min(1, audio.currentTime / audio.duration);
-    AY.off = p * AY.shift;
-    track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
-  }
+  if(AY.stage === 'bas' || !audio.paused) ayPaintNow();
 }
 /* leaving the app and coming back: the recitation keeps going, so the card re-reads the live
    audio position instead of sitting where it was when the page was hidden */
 document.addEventListener('visibilitychange', function(){
-  if(!document.hidden && AY.on){ ayCardBuild(); paintAyahProgress(); }
+  if(document.hidden || !AY.on) return;
+  /* coming back: nothing is restored from before, the card is re-derived from the audio */
+  if(audio.ended) ayNext();
+  ayCardBuild(); ayPaintNow(); paintAyahProgress();
 });
-audio.addEventListener('play', function(){ if(AY.on) ayCardBuild(); });
+audio.addEventListener('play', function(){ if(AY.on){ ayCardBuild(); ayPaintNow(); } });
+/* showing the card again: same rule, straight from the audio position */
+(function(){
+  const t = window.ayToggleCard;
+  if(typeof t === 'function'){
+    window.ayToggleCard = function(){
+      const r = t.apply(this, arguments);
+      const card = document.getElementById('ayCard');
+      if(AY.on && card && !card.classList.contains('hid')){ ayCardBuild(); ayPaintNow(); }
+      return r;
+    };
+  }
+})();
 function paintAyahProgress(){
   if(!AY.on || !audio.duration) return;
   const p = Math.min(1, audio.currentTime/audio.duration);
