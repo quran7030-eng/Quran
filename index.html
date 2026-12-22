@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.76</div>
+      <div class="foot">v1.77</div>
     </div>
   </div>
 
@@ -1544,7 +1544,7 @@ const RECITERS = [
   {id:'muaiqly-j', name:'ماهر المعيقلي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/maher-muaiqly/r3/'},
   {id:'ayyub', name:'محمد أيوب', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/'},
   {id:'jibreel', name:'محمد جبريل', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/'},
-  {id:'minshawi-m', name:'محمد صديق المنشاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/'},
+  {id:'minshawi-m', name:'محمد صديق المنشاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/', ayah:'https://everyayah.com/data/Minshawy_Murattal_128kbps/'},
   {id:'minshawi', name:'محمد صديق المنشاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/'},
   {id:'tablawi', name:'محمد الطبلاوي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/'},
   {id:'tablawi-j', name:'محمد الطبلاوي', sub:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/'},
@@ -1555,11 +1555,14 @@ const RECITERS = [
   {id:'afasy', name:'مشاري العفاسي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/'},
   {id:'ismail', name:'مصطفى إسماعيل', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/mustafa-ismail/r1/'},
   {id:'ismail-j', name:'مصطفى إسماعيل', sub:'مجود', base:'https://cdn.mp3quran.net/audio/mustafa-ismail/r2/'},
-  {id:'qatami', name:'ناصر القطامي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/'},
-  {id:'dosari', name:'ياسر الدوسري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/'}
+  {id:'qatami', name:'ناصر القطامي', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/nasser-qatami/r1/', ayah:'https://everyayah.com/data/Nasser_Alqatami_128kbps/'},
+  {id:'dosari', name:'ياسر الدوسري', sub:'مرتل', base:'https://cdn.mp3quran.net/audio/yasser-dosari/r1/', ayah:'https://everyayah.com/data/Yasser_Ad-Dussary_128kbps/'}
 ];
 const pad3 = n => String(n).padStart(3,'0');
 const urlFor = (rid,n) => RECITERS.find(r=>r.id===rid).base + pad3(n) + '.mp3';
+/* reciters that ship ayah-by-ayah audio: one zip per surah, stored uncompressed */
+const zipFor = (rid,n) => { const r=RECITERS.find(x=>x.id===rid); return (r&&r.zip)? (r.zip+'zips/'+pad3(n)+'.zip') : null; };
+const ayahFor = (rid) => { const r=RECITERS.find(x=>x.id===rid); return (r&&r.ayah)? r.ayah : null; };
 const arDigits = s => String(s).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const toLatin = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
 const fmtTime = t => {
@@ -2929,6 +2932,12 @@ async function loadSaved(n){
   try{ rec = await idbGet(keyOf(rid,n)); }catch(e){}
   if(!rec || !rec.blob) return;
   if(S.surah!==n || S.reciter!==rid) return;
+  if(rec.zip || rec.ayah){
+    try{ if(await aySetup(rid,n,rec)) return; }catch(e){}
+    toast('التنزيل مش سليم، نزّلي السورة تاني');
+    return;
+  }
+  ayTeardown();
   if(S.blobUrl) URL.revokeObjectURL(S.blobUrl);
   S.blobUrl = URL.createObjectURL(rec.blob);
   audio.src = S.blobUrl;
@@ -2940,7 +2949,7 @@ async function fetchSize(n){
   const rid = S.reciter, k = keyOf(rid,n);
   if(S.sizes[k]) { updateDlRow(); return; }
   try{
-    const r = await fetch(urlFor(rid,n), {method:'HEAD'});
+    const r = await fetch(zipFor(rid,n) || urlFor(rid,n), {method:'HEAD'});
     const len = +r.headers.get('content-length') || 0;
     if(len) S.sizes[k] = len;
   }catch(e){}
@@ -2960,7 +2969,9 @@ async function download(n){
   S.busy = {rid, n, pct:0};
   refreshRows(); updateDlRow();
   try{
-    const resp = await fetch(urlFor(rid,n));
+    const zu = zipFor(rid,n);
+    if(!zu && ayahFor(rid)){ await downloadAyahSet(rid,n); return; }
+    const resp = await fetch(zu || urlFor(rid,n));
     if(!resp.ok) throw new Error('HTTP '+resp.status);
     const total = +resp.headers.get('content-length') || S.sizes[keyOf(rid,n)] || 0;
     const reader = resp.body.getReader();
@@ -2973,9 +2984,9 @@ async function download(n){
       S.busy.pct = pct;
       if(S.surah===n && S.reciter===rid) paintProgress(pct);
     }
-    const blob = new Blob(chunks, {type:'audio/mpeg'});
+    const blob = new Blob(chunks, {type: zu ? 'application/zip' : 'audio/mpeg'});
     if(!blob.size) throw new Error('empty');
-    await idbPut(keyOf(rid,n), {blob, size:blob.size, at:Date.now()});
+    await idbPut(keyOf(rid,n), {blob, size:blob.size, at:Date.now(), zip: zu ? 1 : 0});
     const back = await idbGet(keyOf(rid,n));
     if(!back || !back.blob || !back.blob.size) throw new Error('not stored');
     S.saved.add(keyOf(rid,n));
@@ -2987,6 +2998,46 @@ async function download(n){
     if(S.surah===n && S.reciter===rid) updateDlRow();
     toast('التنزيل ما كمّلش، جرّبي تاني');
   }
+}
+/* reciters whose folder has no per-surah zip: fetch the ayah files and glue them into one
+   blob with an index, so storage and playback stay exactly one record per surah */
+async function downloadAyahSet(rid, n){
+  const base = ayahFor(rid);
+  const cnt = AY_COUNT[n-1] || 0;
+  if(!base || !cnt) throw new Error('no ayah source');
+  const names = [];
+  if(n !== 1 && n !== 9) names.push(0);
+  for(let i=1;i<=cnt;i++) names.push(i);
+  const parts = {}; let done = 0;
+  const queue = names.slice();
+  async function worker(){
+    for(;;){
+      const k = queue.shift();
+      if(k === undefined) return;
+      const resp = await fetch(base + pad3(n) + pad3(k) + '.mp3');
+      if(!resp.ok) throw new Error('HTTP '+resp.status);
+      parts[k] = await resp.arrayBuffer();
+      done++;
+      S.busy.pct = done/names.length;
+      if(S.surah===n && S.reciter===rid) paintProgress(S.busy.pct);
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  let total = 0; const index = []; const chunks = [];
+  names.forEach(function(k){
+    const b = parts[k];
+    index.push({k, off:total, size:b.byteLength});
+    chunks.push(b); total += b.byteLength;
+  });
+  const blob = new Blob(chunks, {type:'application/octet-stream'});
+  if(!blob.size) throw new Error('empty');
+  await idbPut(keyOf(rid,n), {blob, size:blob.size, at:Date.now(), ayah:1, index});
+  const back = await idbGet(keyOf(rid,n));
+  if(!back || !back.blob || !back.blob.size) throw new Error('not stored');
+  S.saved.add(keyOf(rid,n));
+  S.sizes[keyOf(rid,n)] = blob.size;
+  S.busy = null; refreshRows();
+  if(S.surah===n && S.reciter===rid){ await loadSaved(n); updateDlRow(); toast('تم حفظ السورة'); }
 }
 function maybeDownload(n){
   const k = keyOf(S.reciter,n);
@@ -3060,6 +3111,7 @@ window.paintStop = paintStop;
 });
 $('#stopBtn').addEventListener('click', ()=>{
   try{ audio.pause(); }catch(e){}
+  if(window.AY && AY.on && window.ayStop) window.ayStop();
   try{ audio.currentTime = 0; }catch(e){}
   document.body.classList.remove('playing');
   setRing(0);
@@ -3070,6 +3122,16 @@ $('#playBtn').addEventListener('click', async ()=>{
   const want = S.sel || S.surah;
   if(!want) return;
   if(!isSaved(S.reciter,want)){ toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت'); return; }
+  if(window.AY && AY.on && S.surah===want && AY.rid===S.reciter){
+    if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
+    if(audio.paused){
+      /* the surah ran to its end: play starts it again from the first ayah */
+      if(audio.ended || (audio.duration && audio.currentTime >= audio.duration - 0.3)) ayStop();
+      try{ await audio.play(); }catch(e){ toast('مش قادرة أشغّل الصوت'); }
+    }
+    else audio.pause();
+    return;
+  }
   /* pressing play is the one action allowed to replace the audio */
   if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
   if(S.surah !== want || audio.src !== S.blobUrl){
@@ -3099,6 +3161,15 @@ audio.addEventListener('loadedmetadata', ()=>{ $('#tDur').textContent = fmtTime(
 audio.addEventListener('timeupdate', ()=>{
   if(!audio.duration) return;
   if((S.sel || S.surah) !== S.surah) return;   /* the panel is showing another surah */
+  if(window.AY && AY.on){
+    /* the ring carries the whole surah; the clock is the ayah being recited */
+    const p = Math.min(1, audio.currentTime/audio.duration);
+    setRing((AY.idx + p)/Math.max(1,AY.count));
+    $('#tCur').textContent = fmtTime(audio.currentTime);
+    $('#tDur').textContent = fmtTime(audio.duration);
+    paintMediaPosition();
+    return;
+  }
   setRing(audio.currentTime/audio.duration);
   $('#tCur').textContent = fmtTime(audio.currentTime);
   paintMediaPosition();
@@ -3110,6 +3181,7 @@ audio.addEventListener('ended', ()=>{
   /* the basmala clip is not an ayah: its ended event must never advance the chain,
      or the first ayah is skipped and the recitation starts at ayah 2 */
   if(typeof TG !== 'undefined' && TG.clip) return;
+  if(window.AY && AY.on){ if(window.tgIsPlaying && window.tgIsPlaying()){ if(window.tgNext) window.tgNext(); return; } ayNext(); return; }
   if(window.tgIsPlaying && window.tgIsPlaying()){ if(window.tgNext) window.tgNext(); return; }
   if(S.loop){
     audio.currentTime = 0;
@@ -4886,6 +4958,14 @@ function tgOpenPage(page){
     while(i<t.length && DIA1.test(t[i])) i++;
     return t.slice(i).trim();
   }
+  window.__ayTextFor=function(sn,i){
+    if(!data) return '';
+    let t=data[offFor(sn)+i]||'';
+    if(i===0 && sn!==1) t=stripBasmala(t);
+    return t;
+  };
+  window.__ayTextReady=function(){ return !!data; };
+  window.__ayTextLoad=ensure;
   function textFor(i){
     let t=data[offFor(surah)+i]||'';
     if(i===0 && surah!==1) t=stripBasmala(t);
@@ -4950,6 +5030,7 @@ function tgOpenPage(page){
   function frame(ts){
     if(!raf) return;
     raf=requestAnimationFrame(frame);
+    if(window.AY && AY.on) return;   /* the ayah player drives the card when it is in charge */
     if(!last) last=ts;
     const dt=Math.min(0.05,(ts-last)/1000); last=ts;
     if(!shift||!audio||audio.paused||audio.ended) return;
@@ -4958,6 +5039,7 @@ function tgOpenPage(page){
     paint(off/shift);
   }
   window.ayStripOpen=async function(n){
+    if(window.AY && AY.on && AY.n===n){ if(window.ayCardRebuild) window.ayCardRebuild(); return; }
     surah=n||0; idx=0; off=0; shift=0; last=0; aEl=null;
     ornPaint();
     const card=document.getElementById(CARD); if(card) card.classList.remove('on');
@@ -4969,6 +5051,184 @@ function tgOpenPage(page){
   };
   window.ayStripClose=function(){ if(raf) cancelAnimationFrame(raf); raf=0; last=0; };
 })();
+</script>
+
+<script>
+/* ================= ayah-synced playback (v1.77) =================
+   For reciters that ship ayah-by-ayah audio the surah is downloaded as ONE zip of ayah
+   files (stored, not compressed) and played ayah by ayah. The card is driven by the audio
+   that is actually playing: it slides through the ayah over that ayah's own duration and
+   moves on when the ayah ends, so it can never drift, never loops early, and reopening it
+   (or coming back to the app) just re-reads where the reciter is. */
+const AY = {on:false, rid:null, n:null, blob:null, list:null, count:0, idx:0, stage:'ayah',
+            bas:null, shift:0, off:0, elapsed:0, url:null, raf:0};
+window.AY = AY;
+const ayPad3 = n => String(n).padStart(3,'0');
+function ayTeardown(){
+  AY.on=false; AY.blob=null; AY.list=null; AY.count=0; AY.idx=0; AY.stage='ayah'; AY.bas=null;
+  AY.shift=0; AY.off=0; AY.elapsed=0;
+  if(AY.url){ try{ URL.revokeObjectURL(AY.url); }catch(e){} AY.url=null; }
+}
+window.ayTeardown = ayTeardown;
+/* read the zip's central directory - everyayah stores its entries uncompressed, so each
+   ayah is a byte range of the file and nothing has to be inflated */
+async function ayZipIndex(blob){
+  const tailLen = Math.min(blob.size, 66000);
+  const tail = await blob.slice(blob.size-tailLen).arrayBuffer();
+  const u8 = new Uint8Array(tail), dv = new DataView(tail);
+  let eocd = -1;
+  for(let i=tail.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
+  if(eocd<0) return [];
+  const count = dv.getUint16(eocd+10, true);
+  const cdSize = dv.getUint32(eocd+12, true);
+  const cdOff  = dv.getUint32(eocd+16, true);
+  if(!cdSize || cdOff+cdSize > blob.size) return [];
+  const cd = await blob.slice(cdOff, cdOff+cdSize).arrayBuffer();
+  const cu = new Uint8Array(cd), cv = new DataView(cd);
+  let p = 0; const out = [];
+  for(let i=0;i<count;i++){
+    if(cv.getUint32(p,true)!==0x02014b50) break;
+    const method = cv.getUint16(p+10,true);
+    const csize  = cv.getUint32(p+20,true);
+    const nlen   = cv.getUint16(p+28,true);
+    const elen   = cv.getUint16(p+30,true);
+    const clen   = cv.getUint16(p+32,true);
+    const lho    = cv.getUint32(p+42,true);
+    const name   = new TextDecoder().decode(cu.subarray(p+46, p+46+nlen));
+    out.push({name, method, csize, lho});
+    p += 46 + nlen + elen + clen;
+  }
+  return out;
+}
+async function aySlice(blob, e){
+  if(e.off !== undefined) return blob.slice(e.off, e.off + e.size);
+  const lh = await blob.slice(e.lho, e.lho+30).arrayBuffer();
+  const dv = new DataView(lh);
+  if(dv.getUint32(0,true)!==0x04034b50) throw new Error('bad local header');
+  const nlen = dv.getUint16(26,true), elen = dv.getUint16(28,true);
+  const start = e.lho + 30 + nlen + elen;
+  return blob.slice(start, start + e.csize);
+}
+async function aySetup(rid, n, rec){
+  ayTeardown();
+  const blob = rec.blob;
+  if(window.__ayTextLoad) { try{ await window.__ayTextLoad(); }catch(e){} }
+  const cnt = AY_COUNT[n-1] || 0;
+  if(!cnt) return false;
+  const byNum = {};
+  if(rec.index){
+    rec.index.forEach(function(e){ byNum[e.k] = {off:e.off, size:e.size}; });
+  }else{
+    const ent = await ayZipIndex(blob);
+    if(!ent.length) return false;
+    ent.forEach(function(e){
+      if(e.method !== 0) return;                   /* only stored entries are used as-is */
+      const m = /(\d{6})\.mp3$/i.exec(e.name);
+      if(m) byNum[+m[1].slice(3)] = e;
+    });
+  }
+  const list = [];
+  for(let i=0;i<cnt;i++){ if(!byNum[i+1]) return false; list.push(byNum[i+1]); }
+  AY.on = true; AY.rid = rid; AY.n = n; AY.blob = blob; AY.list = list;
+  AY.count = cnt; AY.idx = 0; AY.elapsed = 0;
+  AY.bas = byNum[0] || null;
+  AY.stage = AY.bas ? 'bas' : 'ayah';
+  S.surah = n;
+  ayCardBuild();
+  await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
+  if(!AY.raf) AY.raf = requestAnimationFrame(ayFrame);
+  return true;
+}
+async function aySetSrc(e){
+  if(!e) return;
+  const part = await aySlice(AY.blob, e);
+  if(AY.url){ try{ URL.revokeObjectURL(AY.url); }catch(e){} }
+  AY.url = URL.createObjectURL(new Blob([part], {type:'audio/mpeg'}));
+  S.blobUrl = AY.url;
+  audio.src = AY.url;
+}
+async function ayNext(){
+  if(!AY.on) return;
+  if(AY.stage === 'bas'){ AY.stage = 'ayah'; await aySetSrc(AY.list[AY.idx]); try{ await audio.play(); }catch(e){} return; }
+  AY.elapsed += (audio.duration || 0);
+  const nx = AY.idx + 1;
+  if(nx < AY.count){
+    AY.idx = nx;
+    ayCardBuild();
+    await aySetSrc(AY.list[AY.idx]);
+    try{ await audio.play(); }catch(e){}
+    return;
+  }
+  if(S.loop){
+    S.cycle = (S.cycle || 1) + 1; updateCycle();
+    AY.idx = 0; AY.elapsed = 0;
+    AY.stage = AY.bas ? 'bas' : 'ayah';
+    ayCardBuild();
+    await aySetSrc(AY.stage === 'bas' ? AY.bas : AY.list[0]);
+    try{ await audio.play(); }catch(e){}
+    return;
+  }
+  audio.pause();
+  setRing(1);
+  document.body.classList.remove('playing');
+}
+window.ayNext = ayNext;
+function ayStop(){
+  if(!AY.on) return;
+  AY.idx = 0; AY.elapsed = 0; AY.stage = AY.bas ? 'bas' : 'ayah';
+  ayCardBuild();
+  try{ audio.currentTime = 0; }catch(e){}
+}
+window.ayStop = ayStop;
+/* the card: two ayahs in the line, the current one sliding out over its own audio time */
+function ayCardBuild(){
+  const card = document.getElementById('ayCard'), track = document.getElementById('ayTrack');
+  if(!card || !track) return;
+  if(!AY.on || !AY.count){ card.classList.remove('on'); return; }
+  card.classList.add('on');
+  track.innerHTML = '';
+  const i = AY.idx, nx = (i+1 < AY.count) ? i+1 : 0;
+  function span(k){
+    const sp = document.createElement('span'); sp.className = 'acp';
+    const t = (window.__ayTextFor ? window.__ayTextFor(AY.n, k) : '') || '';
+    sp.appendChild(document.createTextNode(t));
+    const nn = document.createElement('span'); nn.className = 'ano';
+    nn.textContent = '\uFD3F' + arDigits(k+1) + '\uFD3E';
+    sp.appendChild(nn);
+    return sp;
+  }
+  const a = span(i), g = document.createElement('span'), b = span(nx);
+  g.className = 'agap';
+  track.appendChild(a); track.appendChild(g); track.appendChild(b);
+  AY.shift = a.getBoundingClientRect().width + 56;
+  AY.off = 0;
+  track.style.transform = 'translateY(-50%) translateX(0px)';
+}
+window.ayCardRebuild = ayCardBuild;
+function ayFrame(){
+  AY.raf = requestAnimationFrame(ayFrame);
+  if(!AY.on) return;
+  const track = document.getElementById('ayTrack');
+  if(!track || !AY.shift) return;
+  if(audio.duration > 0 && !audio.paused){
+    const p = Math.min(1, audio.currentTime / audio.duration);
+    AY.off = p * AY.shift;
+    track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
+  }
+}
+/* leaving the app and coming back: the recitation keeps going, so the card re-reads the live
+   audio position instead of sitting where it was when the page was hidden */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && AY.on){ ayCardBuild(); paintAyahProgress(); }
+});
+audio.addEventListener('play', function(){ if(AY.on) ayCardBuild(); });
+function paintAyahProgress(){
+  if(!AY.on || !audio.duration) return;
+  const p = Math.min(1, audio.currentTime/audio.duration);
+  setRing((AY.idx + p)/Math.max(1,AY.count));
+  const tc = document.getElementById('tCur');
+  if(tc) tc.textContent = fmtTime(AY.elapsed + audio.currentTime);
+}
 </script>
 </body>
 </html>
