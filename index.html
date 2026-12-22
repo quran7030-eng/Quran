@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.78</div>
+      <div class="foot">v1.79</div>
     </div>
   </div>
 
@@ -5229,6 +5229,8 @@ document.addEventListener('visibilitychange', function(){
   ayCardBuild(); ayPaintNow(); paintAyahProgress();
 });
 audio.addEventListener('play', function(){ if(AY.on){ ayCardBuild(); ayPaintNow(); } });
+/* restored from the back-forward cache after the app was put away: same rule again */
+window.addEventListener('pageshow', function(){ if(AY.on){ ayCardBuild(); ayPaintNow(); paintAyahProgress(); } });
 /* showing the card again: same rule, straight from the audio position */
 (function(){
   const t = window.ayToggleCard;
