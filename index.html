@@ -1290,7 +1290,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.81</div>
+      <div class="foot">v1.83</div>
     </div>
   </div>
 
@@ -5223,7 +5223,16 @@ function ayCardBuild(){
   const a = span(i), g = document.createElement('span'), b = span(nx);
   g.className = 'agap';
   track.appendChild(a); track.appendChild(g); track.appendChild(b);
-  AY.shift = a.getBoundingClientRect().width + 56;
+  /* how far the line may travel: only until the ayah's LAST word reaches the far edge of the
+     window. Sliding the whole width plus the gap pushed the text a full window ahead of the
+     voice; this keeps the last word arriving exactly as the ayah ends, and an ayah that fits
+     the window does not move at all. */
+  const strip = track.parentElement;
+  const win = strip ? strip.clientWidth : 0;
+  const aw = a.getBoundingClientRect().width;
+  AY.win = win; AY.aw = aw;
+  AY.shift = Math.max(0, aw - win);
+  AY.margin = Math.min(win * 0.06, AY.shift * 0.5);
   AY.off = 0;
   track.style.transform = 'translateY(-50%) translateX(0px)';
 }
@@ -5249,9 +5258,11 @@ function ayPaintNow(){
   /* during the basmala the ayah has not started yet, so the line stays still; a very short
      ayah does not slide at all, it simply hands over, so there is nothing to jump */
   const d = audio.duration || 0;
-  const hold = (AY.stage === 'bas') || !(d > 0) || d < 0.4;
+  const hold = (AY.stage === 'bas') || !(d > 0) || d < 0.4 || !AY.shift;
   const p = hold ? 0 : Math.min(1, ayNow() / d);
-  AY.off = p * AY.shift;
+  /* the word being recited sits just inside the right edge, so nothing it has not said yet
+     leaves the card, and the last words are still on screen when the ayah ends */
+  AY.off = Math.min(AY.shift, Math.max(0, p * (AY.aw || 0) - (AY.margin || 0)));
   track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
 }
 function ayFrame(){
