@@ -255,8 +255,8 @@ ul.surahs{list-style:none;margin:0;padding:0 0 8px}
   box-shadow:0 16px 30px rgba(96,66,22,.30),0 3px 9px rgba(96,66,22,.16),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.95)}
 .aycard.on{display:flex}
 html[data-layout="night"] .aycard{border-width:2.8px;
-  background:linear-gradient(158deg,#252318 0%,#15140f 38%,#1d1b14 62%,#100f0b 100%) padding-box,
-    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+  background:radial-gradient(125% 160% at 50% 40%, #201d14 0%, #191711 46%, #14130e 100%) padding-box,
+    linear-gradient(150deg,#8a6a20 0%,#c2a669 14%,#b39a63 34%,#8a6a20 50%,#c0a260 68%,#96793a 84%,#7d5f18 100%) border-box;
   box-shadow:0 16px 30px rgba(0,0,0,.38),0 3px 9px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)}
 .aycard .orn{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;margin-inline-end:12px;position:relative}
 /* NO ICON (her decision): the slot stays in the DOM so an icon can be restored with one line,
@@ -264,7 +264,7 @@ html[data-layout="night"] .aycard{border-width:2.8px;
 .aycard .orn{display:grid;width:12px;height:12px;margin-inline-end:14px}
 .aycard .orn svg{display:block;width:12px;height:12px}
 html:not([data-layout="night"]) .aycard .orn{color:#6f4607;filter:drop-shadow(0 0 1.1px rgba(255,252,235,.9))}
-html[data-layout="night"] .aycard .orn{color:#f7e4b4;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
+html[data-layout="night"] .aycard .orn{color:#f2d48d;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
 .aycard.hid{height:0!important;margin:0!important;border-width:0!important;opacity:0!important;pointer-events:none!important;box-shadow:none!important}
 .ayrow{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:16px}
 .ayrow .loop-btn{width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;
@@ -308,13 +308,13 @@ html[data-layout="night"] .aycard .acp{font-size:17.5px;color:transparent;
      specular band over it - two layers, the band is the one that moves */
   background-image:
     linear-gradient(100deg,rgba(255,255,255,0) 45.6%,rgba(255,255,250,.60) 48%,#ffffff 49.8%,rgba(255,255,250,.60) 51.6%,rgba(255,255,255,0) 54%),
-    linear-gradient(180deg,#ffdd9a 0%,#f7cb6c 52%,#e7b451 100%);
+    linear-gradient(180deg,#fbdfa4 0%,#f2d48d 50%,#ddba79 100%);
   background-size:260% 100%,100% 100%;background-position:130% 0,0 0;
   -webkit-background-clip:text;background-clip:text;
   text-shadow:0 0 3px rgba(255,190,80,.46),0 0.6px 0 rgba(255,236,180,.30);
-  -webkit-text-stroke:0.22px #f2cf85;
+  -webkit-text-stroke:0.22px #e9c685;
   animation:aySweep 6s linear infinite}
-html[data-layout="night"] .aycard .acp .ano{color:#ffd88a;background-image:none;-webkit-background-clip:border-box;background-clip:border-box;animation:none}
+html[data-layout="night"] .aycard .acp .ano{color:#f2d48d;background-image:none;-webkit-background-clip:border-box;background-clip:border-box;animation:none}
 @keyframes aySweep{from{background-position:130% 0,0 0}to{background-position:-30% 0,0 0}}
 
 .p-top{display:flex;align-items:center;gap:8px;flex:0 0 auto}
@@ -1291,7 +1291,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.72</div>
+      <div class="foot">v1.73</div>
     </div>
   </div>
 
