@@ -372,6 +372,12 @@ html[data-layout="plain"] .ic.glass svg{filter:none}
 .ring circle{fill:none;stroke-width:2.2}
 .ring-bg{stroke:var(--line)}
 .ring-fg{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:703.7;stroke-dashoffset:703.7;transition:stroke-dashoffset .25s linear}
+/* the big ring is also the dial: a finger on it turns it through the ayahs. Nothing is
+   added around it - the ring she already sees is the control. */
+.ring-wrap{touch-action:none}
+.ring-wrap.turn .ring{filter:drop-shadow(0 0 11px color-mix(in srgb,var(--gold) 60%,transparent))}
+.ring-wrap.turn .ring-fg{stroke-width:3.2}
+.ring-wrap.turn .ring-bg{stroke:color-mix(in srgb,var(--gold) 65%,transparent);stroke-width:3}
 .play{
   width:112px;height:112px;border-radius:50%;display:grid;place-items:center;
   background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);
@@ -679,6 +685,20 @@ body.page-hidden .cov-anim *,body.page-hidden .cov-photo{animation-play-state:pa
 .rec-chip:active{transform:scale(.98)}
 .p-rec{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;padding:2px 4px}
 .p-rec svg{width:13px;height:13px;opacity:.8}
+.ic.book svg{width:19px;height:19px;fill:url(#gGold);stroke:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+html[data-layout="plain"] .ic.book svg,html[data-layout="breeze"] .ic.book svg{filter:none}
+html[data-layout="night"] .ic.book svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.4)) brightness(1.3) saturate(1.06)}
+/* the surah list is a short sheet, not a full screen: just the names and their numbers */
+#tgSurahSheet .sheet{width:max-content;min-width:186px;max-width:74vw;padding:10px 16px 12px;max-height:58vh;max-height:58dvh}
+#tgSurahSheet{position:fixed;inset:0;z-index:70}
+#tgSurahSheet.anch{display:block;padding:0}
+#tgSurahSheet.anch .sheet{position:absolute;margin:0;border-radius:22px;padding-bottom:12px}
+#tgSurahSheet.anch-b .sheet{right:10px;left:auto;bottom:var(--anch-off,64px);top:auto}
+#tgSurahSheet.anch-t .sheet{left:10px;right:auto;top:var(--anch-off,64px);bottom:auto}
+#tgSurahSheet .sheet-title{padding:4px 0 6px}
+#tgSurahList .row{padding:9px 4px;gap:20px}
+#tgSurahList .row .ac{display:none}
+#tgSurahList .row .name{font-size:16.5px}
 .sheet-wrap{position:fixed;inset:0;background:rgba(10,14,16,.35);opacity:0;pointer-events:none;transition:opacity .22s;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet-wrap.open{opacity:1;pointer-events:auto}
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
@@ -1111,8 +1131,10 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 #pgSheet .small{width:100%;margin-top:12px;padding:12px;border-radius:12px;border:1px solid var(--line);color:var(--muted);font-size:12px;background:none}
 .r-top{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;height:46px;padding:0 16px;touch-action:pan-y}
 .r-top .g{display:flex;align-items:center;gap:9px;min-width:0}
-.r-top .nm{font-family:"UH9",serif;font-size:20px;color:var(--ink);line-height:1;padding-top:3px;white-space:nowrap}
-.r-top .jz{font-family:"UH9",serif;font-size:14.5px;color:var(--muted);line-height:1;padding-top:3px;word-spacing:2px;white-space:nowrap}
+.r-top .nm,.r-top .jz{min-width:0}
+.r-top .nm{font-family:"UH9",serif;font-size:19px;color:var(--ink);line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.r-top .jz{font-family:"UH9",serif;font-size:14.5px;color:var(--muted);line-height:1;word-spacing:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.r-top .g{gap:8px}
 .r-top .ic{width:34px;height:34px}
 .tg-stage{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;margin:0;padding:0;touch-action:none}
 .pgwrap{position:relative;overflow:hidden;background:#fff;flex:1 1 auto;min-height:0}
@@ -1131,6 +1153,9 @@ html[data-layout="night"] #markLayer .mk{background:rgba(232,124,114,.24);box-sh
   transition:top .16s ease,height .16s ease}
 html[data-layout="night"] #ayahHl{background:rgba(120,160,205,.34);mix-blend-mode:screen;box-shadow:0 0 0 1px rgba(150,190,230,.45) inset}
 .pgfoot{flex:0 0 auto;height:auto;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:6px 0 8px;background:#fff}
+.pgfoot{position:relative}
+.pgfoot .ic.book.foot{position:absolute;top:50%;right:10px;left:auto;transform:translateY(-50%);width:36px;height:36px}
+.pgfoot .ic.book.foot svg{width:19px;height:19px}
 /* night layouts: the strip under the page takes the page's own dark, and the page
    number badge is true gold whatever the palette's accent is */
 /* night: the control discs read as polished gold - a lit top edge, a soft sheen down the
@@ -1309,7 +1334,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.86</div>
+      <div class="foot">v1.88</div>
     </div>
   </div>
 
@@ -1358,7 +1383,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
           <button id="pRec" class="p-rec"><span>—</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>
           </button></div>
-        <div class="ic ghost"></div>
+        <button class="ic book" id="pSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button>
       </div>
       <div class="art-band art-player" aria-hidden="true">
         <svg class="bg-a"><use href="#art-a"/></svg>
@@ -1445,7 +1470,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     </div>
     <div class="tg-stage">
       <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div><div id="markLayer" aria-hidden="true"></div></div>
-      <div class="pgfoot"><span class="pgcart" id="tgCart">١</span></div>
+      <div class="pgfoot"><span class="pgcart" id="tgCart">١</span><button class="ic book foot" id="tgSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button></div>
       <div id="backCover" aria-hidden="true">
         <div class="msh">
           <div class="msh-bframe"></div>
@@ -1647,6 +1672,7 @@ async function migrateAudioKeys(){
 /* ================= state ================= */
 const $ = s => document.querySelector(s);
 const S = {
+  sec: 'listen',                           /* which of the three sections she is standing in */
   reciter: localStorage.getItem('hifzi.rec') || 'minshawi',
   surah: null,                             /* the surah whose file is in the audio element */
   sel: null,                               /* the surah the panel is showing */
@@ -2168,6 +2194,47 @@ function applyBrand(mode){
   if(mf) mf.href = b.manifest;
   try{ localStorage.setItem('hifzi.brand', mode); }catch(e){}
 }
+/* ---------- each section keeps its own place ----------
+   قراءة, استماع and معًا used to share one reference: picking a surah in one carried it into
+   the others. Now each holds its own surah and page. Leaving a section stores where it was,
+   arriving restores it, and the first time a section is opened it simply starts wherever she
+   already was, so nothing looks different until she moves one of them. */
+(function refStore(){
+  const KEY = 'hifzi.refs';
+  let R = {};
+  try{ R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ R = {}; }
+  window.__refs = R;
+  window.__hasRef = sec => !!(R[sec] && R[sec].s);
+  window.__saveRef = function(sec){
+    if(!sec) return;
+    if(sec === 'listen'){
+      const s = S.surah || S.sel || 0;
+      if(s) R.listen = { s: s };
+    }else if(typeof TG !== 'undefined' && TG.surah){
+      R[sec] = { s: TG.surah, p: TG.page || 1 };
+    }
+    try{ localStorage.setItem(KEY, JSON.stringify(R)); }catch(e){}
+  };
+  window.__restoreRef = function(sec){
+    const r = R[sec];
+    if(!r || !r.s) return false;
+    if(sec === 'listen'){
+      /* استماع's place is the surah in the player, and the list's lit row follows it */
+      S.surah = r.s;
+      try{ if(window.markCurSurah) markCurSurah(); }catch(e){}
+      return true;
+    }
+    /* قراءة and معًا share the reader, so they are restored by the page they were left on;
+       the player's surah is left alone, or coming back to استماع would land on the wrong one */
+    try{ window.__pickPage = r.p || surahStartPage(r.s); }catch(e){}
+    return true;
+  };
+  window.__setRef = function(sec, s, p){
+    if(!sec || !s) return;
+    R[sec] = { s: s, p: p || 0 };
+    try{ localStorage.setItem(KEY, JSON.stringify(R)); }catch(e){}
+  };
+})();
 (function sections(){
   const a=document.getElementById('secListen'), b=document.getElementById('secRead'), t=document.getElementById('secTogether');
   if(!a||!b) return;
@@ -2184,9 +2251,9 @@ function applyBrand(mode){
   window.setSectionActive = which => setActive(which==='together' ? t : a);
   paintSecIcons();
   setActive(a);
-  a.addEventListener('click', ()=>{ if(window.tgForceClose) window.tgForceClose(); document.body.classList.remove('reading'); setActive(a); if(window.faceHide) window.faceHide(); });
-  if(t) t.addEventListener('click', ()=>{ document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open')); document.body.classList.remove('reading'); setActive(t); if(window.faceArrive) window.faceArrive('together'); else if(window.tgOpen) window.tgOpen(S.surah || 1); });
-  b.addEventListener('click', ()=>{ setActive(b); if(window.faceArrive) window.faceArrive('read'); else { document.body.classList.add('reading'); if(window.tgOpen) window.tgOpen(S.surah || 1); } });
+  a.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'listen'; if(window.__restoreRef) window.__restoreRef('listen'); if(window.tgForceClose) window.tgForceClose(); document.body.classList.remove('reading'); setActive(a); if(window.faceHide) window.faceHide(); });
+  if(t) t.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'together'; if(window.__restoreRef) window.__restoreRef('together'); document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open')); document.body.classList.remove('reading'); setActive(t); if(window.faceArrive) window.faceArrive('together'); else if(window.tgOpen) window.tgOpen(S.surah || 1); });
+  b.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'read'; if(window.__restoreRef) window.__restoreRef('read'); setActive(b); if(window.faceArrive) window.faceArrive('read'); else { document.body.classList.add('reading'); if(window.tgOpen) window.tgOpen(S.surah || 1); } });
 })();
 /* ---------- the mushaf cover: the face of قراءة and معًا ----------
    Arriving at either section shows the cover shut. A short dwell and the leaf swings open
@@ -2383,7 +2450,8 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
     const btn = document.querySelector(map[target]);
     if(btn) btn.click();
     /* the pill handlers open the surah at its first page; stay on the page she was on */
-    if(openPage && target !== 'listen' && typeof TG !== 'undefined' && TG.open && TG.page !== openPage) tgOpenPage(openPage);
+    const ownPlace = !!(window.__hasRef && window.__hasRef(target));
+    if(openPage && target !== 'listen' && !ownPlace && typeof TG !== 'undefined' && TG.open && TG.page !== openPage) tgOpenPage(openPage);
   }
   window.__sideGo = go;
   window.__sideCurrent = current;
@@ -2565,7 +2633,9 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
     /* the rest of the player screen - the art band, the ring around the play button, the
        times row - is not a control and owns no other gesture, so a sideways swipe there is
        the section flip too. Only real controls and the download row keep their own job. */
-    if(el.closest('#player')) return el.closest('button, a, input, .dl-row') ? null : 'sec';
+    /* the big ring is the dial: its own turn owns the touch, so a turn is never read as a
+       sideways swipe and can never flip the surah under her finger */
+    if(el.closest('#player')) return el.closest('button, a, input, .dl-row, .ring-wrap') ? null : 'sec';
     if(el.closest('#listScroll')) return el.closest('#search, #tg, #player, .sheet-wrap, .ts-wrap, .rec-chip, .sty') ? null : 'sec';
     /* the mushaf cover that faces قراءة and معًا: a sideways swipe here is the section flip,
        exactly as on the list, so flipping past the cover still works */
@@ -2630,7 +2700,16 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
     /* a slightly drifting line still counts; a vertical scroll never does */
     if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
     const dir = sideStep(dx);
-    if(kind === 'sec'){ eat(); if(window.__sideGo) window.__sideGo(dir); return; }
+    if(kind === 'sec'){
+      eat();
+      /* inside the player she is listening to one surah: the same sideways step moves her to
+         the surah before or after, and the section flip stays on the list, the cover and the
+         home strip where it has always been */
+      const pl = document.getElementById('player');
+      if(pl && pl.classList.contains('open') && window.__playerStep){ window.__playerStep(dir); return; }
+      if(window.__sideGo) window.__sideGo(dir);
+      return;
+    }
     if(kind === 'div'){
       const i = DIV.indexOf(SR.tab); let j = i + dir;
       if(j < 0) j = 0; if(j > DIV.length-1) j = DIV.length-1;
@@ -3205,7 +3284,7 @@ audio.addEventListener('timeupdate', ()=>{
   if((S.sel || S.surah) !== S.surah) return;   /* the panel is showing another surah */
   if(window.AY && AY.on){
     /* the ring carries the whole surah; the clock is the ayah being recited */
-    const p = Math.min(1, audio.currentTime/audio.duration);
+    const p = (window.ayLocalP ? window.ayLocalP() : Math.min(1, audio.currentTime/audio.duration));
     setRing((AY.idx + p)/Math.max(1,AY.count));
     $('#tCur').textContent = fmtTime(audio.currentTime);
     $('#tDur').textContent = fmtTime(audio.duration);
@@ -3259,13 +3338,59 @@ function openPlayer(n){
   /* the surah she picks now is where قراءة and معًا must open */
   try{ window.__pickPage = surahStartPage(n); }catch(e){}
   if(window.tgForceClose) window.tgForceClose();
+  S.sec = 'listen';
   if(window.setSectionActive) window.setSectionActive('listen');
   $('#player').classList.add('open');
   if(window.paintStop) window.paintStop();
   try{ history.pushState({p:1}, ''); }catch(e){}
   prepareSurah(n);
+  try{ if(window.__setRef) window.__setRef('listen', n, 0); }catch(e){}
   if(window.ayStripOpen) window.ayStripOpen(n);
 }
+/* one surah forward or back from the player, keeping what she was doing: the same reciter,
+   the same theme, the same card, and the sound exactly as it was (playing stays playing,
+   paused stays paused). The ends of the mushaf are walls, not a ring: at 1 a back step and at
+   114 a forward step do nothing, which is the same rule the ayahs follow at the end of a surah.
+   Direction follows the app's own sideways step: a finger moving left is one step forward,
+   so it lands on the next surah, and a finger moving right goes back one. */
+window.__playerStep = async function(dir){
+  const pl = document.getElementById('player');
+  if(!pl || !pl.classList.contains('open')) return false;
+  const cur = S.surah || S.sel || 1;
+  const nx = cur - dir;                       /* sideStep: finger left = -1 = the next surah */
+  if(nx < 1 || nx > 114) return true;
+  const wasPlaying = !audio.paused;
+  window._sideFlipAt = Date.now();
+  if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
+  S.sel = nx; S.surah = nx; S.cycle = 0;
+  audio.pause(); audio.removeAttribute('src'); audio.load();
+  if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} S.blobUrl = null; }
+  try{ bmSave(nx, 1, surahStartPage(nx), 'listen'); }catch(e){}
+  try{ if(window.__setRef) window.__setRef('listen', nx, 0); }catch(e){}
+  try{ if(window.markCurSurah) markCurSurah(); }catch(e){}
+  updateMediaSession();
+  const nm = document.getElementById('pName'); if(nm) nm.textContent = SURAHS[nx-1];
+  try{ renderReciterChip(); }catch(e){}
+  setRing(0); $('#tCur').textContent = '٠:٠٠'; $('#tDur').textContent = '—';
+  updateCycle(); updateDlRow();
+  if(isSaved(S.reciter, nx)){ try{ await loadSaved(nx); }catch(e){} } else { try{ fetchSize(nx); }catch(e){} }
+  if(window.ayStripOpen){ try{ await window.ayStripOpen(nx); }catch(e){} }
+  if(wasPlaying){
+    if(!isSaved(S.reciter, nx)){
+      toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت');
+    }else{
+      /* the sound goes on by itself: she was listening, so the next surah starts at its first
+         ayah instead of waiting for a second tap */
+      try{ if(!(window.AY && AY.on && AY.n === nx)) await loadSaved(nx); }catch(e){}
+      for(let k=0;k<3 && audio.paused;k++){
+        try{ await audio.play(); }catch(e){}
+        if(audio.paused) await new Promise(r=>setTimeout(r,220));
+      }
+    }
+  }
+  try{ toast(SURAHS[nx-1]); }catch(e){}
+  return true;
+};
 function closePlayer(){
   if(window.ayStripClose) window.ayStripClose();
   $('#player').classList.remove('open');
@@ -3387,7 +3512,7 @@ function tgRender(){
   const pageNm = (PAGES[TG.page]||'').split(' · ')[0];
   const isStart = SURA_START_PAGES.indexOf(TG.page) >= 0;
   const nmEl=$('#tgName'), jzEl=$('#tgJuz');
-  if(nmEl) nmEl.textContent = isStart ? '' : ('سورة ' + pageNm);
+  if(nmEl) nmEl.textContent = 'سورة ' + (SURAHS[TG.surah-1] || pageNm);   /* always named, including a surah's first page */
   if(jzEl) jzEl.textContent = 'الجزء ' + (JUZ_WORDS[pageJuz(TG.page)-1]||'');
   const cartEl=$('#tgCart'); if(cartEl) cartEl.textContent = arDigits(TG.page);
   const whole = (TG.from<=1 && TG.to>=tgAyahCount(TG.surah));
@@ -3485,17 +3610,50 @@ function markCurSurah(){
     r.classList.toggle('cur', +n>0 && +r.dataset.n === +n);
   });
 }
-function buildTgSurahs(){
+/* one list, opened from whichever section she is standing in, and the pick lands in that
+   section only: from استماع it opens the player, from قراءة and معًا it opens the mushaf page */
+function openSurahPicker(sec){
+  window.__pickerSec = sec || S.sec || 'listen';
+  buildTgSurahs(window.__pickerSec);
+  const sh = $('#tgSurahSheet'); if(!sh) return;
+  /* the list belongs to the icon that opened it: the player's book sits top-left and the
+     panel drops from it, the reader's book sits bottom-right and the panel rises from it */
+  const fromPlayer = window.__pickerSec === 'listen';
+  const btn = $(fromPlayer ? '#pSurahBtn' : '#tgSurahBtn');
+  sh.classList.remove('anch','anch-b','anch-t');
+  if(btn){
+    const r = btn.getBoundingClientRect();
+    if(fromPlayer){
+      sh.classList.add('anch','anch-t');
+      sh.style.setProperty('--anch-off', Math.round(r.bottom + 8) + 'px');
+    } else {
+      sh.classList.add('anch','anch-b');
+      sh.style.setProperty('--anch-off', Math.round(window.innerHeight - r.top + 8) + 'px');
+    }
+  }
+  sh.classList.add('open');
+}
+function buildTgSurahs(sec){
   const box = $('#tgSurahList'); if(!box) return;
+  const forListen = (sec || window.__pickerSec || S.sec) === 'listen';
   box.innerHTML = SURAHS.map((n,i)=>'<button class="row tg-srow" data-n="'+(i+1)+'"><span class="num">'+arDigits(i+1)+'</span><span class="name">'+n+'</span><span class="ac">'+arDigits(AY_COUNT[i])+' آية</span></button>').join('');
   box.querySelectorAll('.tg-srow').forEach(b=>{
     b.addEventListener('click', ()=>{
+      if(forListen){
+        $('#tgSurahSheet').classList.remove('open');
+        try{ if(window.__setRef) window.__setRef('listen', +b.dataset.n, 0); }catch(e){}
+        if(typeof openPlayer === 'function') openPlayer(+b.dataset.n);
+        try{ if(window.bmPaint) window.bmPaint(); }catch(e){}
+        return;
+      }
       const wasPlaying = TG.playing;
       if(wasPlaying){ TG.pSurah = TG.pSurah || TG.surah; TG.parked = true; }
       TG.surah = +b.dataset.n; TG.from = 1; TG.to = tgAyahCount(TG.surah);
       if(!wasPlaying){ TG.idx = 0; TG.cycle = 0; }
       TG.page = surahStartPage(TG.surah);
       try{ window.__pickPage = TG.page; }catch(e){}
+      try{ if(window.__setRef) window.__setRef(window.__pickerSec || 'read', TG.surah, TG.page); }catch(e){}
+      try{ if(window.bmPaint) window.bmPaint(); }catch(e){}
       /* the recitation carries on; the box just stops chasing a page she moved away from */
       ayHide(); TG.hlAyah = null;
       markCurSurah();
@@ -4047,7 +4205,9 @@ document.querySelectorAll('#rangeSheet .step').forEach(b=>{
   b.addEventListener('click', ()=> rgStep(b.dataset.w, +b.dataset.d));
 });
 $('#rgGo').addEventListener('click', ()=>{ TG.rangeByHand = true; $('#rangeSheet').classList.remove('open'); tgRender(); });
-$('#tgName').addEventListener('click', ()=>{ buildTgSurahs(); $('#tgSurahSheet').classList.add('open'); });
+$('#tgName').addEventListener('click', ()=>{ openSurahPicker(S.sec === 'together' ? 'together' : 'read'); });
+$('#tgSurahBtn').addEventListener('click', ()=>{ openSurahPicker(S.sec === 'together' ? 'together' : 'read'); });
+$('#pSurahBtn').addEventListener('click', ()=>{ openSurahPicker('listen'); });
 $('#tgSurahSheet').addEventListener('click', e=>{ if(e.target===$('#tgSurahSheet')) $('#tgSurahSheet').classList.remove('open'); });
 
 /* share on the cover only */
@@ -4566,7 +4726,20 @@ function tgLeaf(dir){
     lpDrop(); lpHit=false; lpx=x; lpy=y;
     if(typeof TG==='undefined' || !TG.open) return;
     if(document.querySelector('.sheet-wrap.open')) return;
-    lpT=setTimeout(()=>{ lpT=null; lpHit=true; try{ mkToggle(lpx,lpy); }catch(e){} }, 480);
+    lpT=setTimeout(()=>{
+      lpT=null; lpHit=true;
+      /* while «معًا» is reciting, a long press on an ayah is navigation: it takes the
+         recitation to that ayah and carries on from there. Stopped, it still marks the word
+         under the finger for its tafsir, exactly as before. */
+      if(typeof TG !== 'undefined' && TG.open && TG.playing){
+        const hit = tgHitAyah(lpx, lpy);
+        /* only inside the surah being recited: an ayah of a neighbouring surah on the same
+           page keeps the old long press, so a press can never land her on audio she does not
+           have */
+        if(hit && hit.s === TG.surah){ try{ tgJumpAyah(hit.s, hit.a); return; }catch(e){} }
+      }
+      try{ mkToggle(lpx,lpy); }catch(e){}
+    }, 480);
   };
   /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back.
      A quick flick turns the page; a slow drag is her reading the page and must never turn it. */
@@ -4625,6 +4798,29 @@ upFlick(document.getElementById('ts'), ()=>{ if(window.__tsPulling) return; if(t
     {dist:70, ms:280, begin:()=>{ topAtStart = ls.scrollTop; }});
 })();
 
+/* a long press in «معًا» takes the recitation to that ayah and carries on from it: the ayah
+   is put back into the range if she had narrowed it, the box moves there at once, and the
+   voice restarts from that ayah's own first word */
+function tgJumpAyah(s,a){
+  if(typeof TG === 'undefined' || !TG.open) return;
+  TG.surah = s;
+  if(a < TG.from){ TG.from = a; }
+  if(a > TG.to){ TG.to = a; }
+  TG.list = []; for(let x=TG.from; x<=TG.to; x++) TG.list.push(x);
+  const i = TG.list.indexOf(a);
+  if(i < 0) return;
+  TG.idx = i;
+  TG.hlAyah = a;
+  TG.pSurah = s; TG.parked = false;
+  ayHide();
+  setTimeout(function(){ if(TG.list[TG.idx] === a) ayShow(a); }, 70);
+  const c = $('#tgCycle');
+  if(c) c.textContent = TG.rep > 0
+    ? ('الآية ' + arDigits(a) + ' — المرة ' + (TG.cycle+1) + ' من ' + TG.rep)
+    : ('الآية ' + arDigits(a) + ' — مرة واحدة');
+  tgPlayIndex();
+}
+window.tgJumpAyah = tgJumpAyah;
 function tgTapAyah(s,a){
   TG.surah = s;
   TG.from = a; TG.to = a;
@@ -4652,15 +4848,26 @@ try{ BM = JSON.parse(localStorage.getItem('hifzi.bm')||'null'); }catch(e){ BM = 
   }catch(e){}
 })();
 function bmSection(){
+  /* the app's own section state, not a guess from the DOM: قراءة and معًا share the reader */
+  if(typeof S !== 'undefined' && S.sec) return S.sec;
   if(document.body.classList.contains('reading')) return 'read';
   if(typeof TG !== 'undefined' && TG.open) return 'together';
   return 'listen';
 }
+/* the reference is per section: it is the last surah she ticked in that section's own list,
+   collected by itself - there is nothing to press and nothing on screen about it. The icon is
+   lit only where that section has a place of its own. */
+function bmCur(){
+  const sec = bmSection();
+  const R = (window.__refs || {});
+  const r = R[sec];
+  return (r && r.s) ? {sec:sec, s:r.s, p:r.p || 0} : null;
+}
 function bmPaint(){
   const b = $('#bmBtn'); if(!b) return;
-  const has = !!(BM && BM.p);
-  b.classList.toggle('none', !has);
-  b.setAttribute('aria-label', has ? 'مرجعيتي' : 'مرجعيتي — لسه ما فيش موضع محفوظ');
+  const c = bmCur();
+  b.classList.toggle('none', !c);
+  b.setAttribute('aria-label', c ? 'مرجعيتي' : 'مرجعيتي — لسه ما فيش موضع محفوظ في القسم ده');
 }
 function bmSave(s, a, p, sec){
   if(!s) return;
@@ -4671,18 +4878,40 @@ function bmSave(s, a, p, sec){
   bmPaint();
 }
 function bmJump(){
-  if(!(BM && BM.p)) return;
-  const want = { p:BM.p, a:BM.a || 1, s:BM.s, sec:BM.sec || 'together' };
+  const c = bmCur();
+  if(!c) return;
+  /* already standing on it: the next tap goes to the top of that surah */
+  const onIt = (c.sec === 'listen')
+    ? (S.surah === c.s)
+    : (typeof TG !== 'undefined' && TG.open && TG.surah === c.s && TG.page === (c.p || surahStartPage(c.s)));
+  if(onIt){
+    if(c.sec === 'listen'){
+      if(typeof ayStop === 'function' && window.AY && AY.on) ayStop();
+      try{ if(audio && !audio.paused) audio.pause(); }catch(e){}
+      return;
+    }
+    tgOpenPage(surahStartPage(c.s));
+    return;
+  }
+  const want = { p:c.p || surahStartPage(c.s), a:1, s:c.s, sec:c.sec };
   document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open'));
   if(want.sec === 'listen'){
     if(typeof openPlayer === 'function') openPlayer(want.s || S.surah || 1);
     return;
   }
-  /* move the pills the same way a tap would, so the lit pill and the page agree */
+  /* move the pills the same way a tap would, so the lit pill and the page agree - then put the
+     section's own place back, because that pill click saves where she stands right now */
   const pill = document.querySelector(want.sec === 'read' ? '#secRead' : '#secTogether');
-  if(pill) pill.click();
-  else { if(window.setSectionActive) window.setSectionActive('together'); if(want.sec === 'read') document.body.classList.add('reading'); }
-  tgOpenPage(want.p);
+  if(typeof S === 'undefined' || S.sec !== want.sec){
+    try{ if(pill) pill.click(); }catch(e){}
+    if(!pill){ if(window.setSectionActive) window.setSectionActive('together'); if(want.sec === 'read') document.body.classList.add('reading'); }
+  }
+  /* the pill click saves where she stands right now, so the section's own place is put back
+     after it - and the page is opened on the next tick, once that click has finished */
+  try{ if(window.__setRef) window.__setRef(want.sec, want.s, want.p); }catch(e){}
+  try{ window.__pickPage = want.p; }catch(e){}
+  try{ if(window.bmPaint) window.bmPaint(); }catch(e){}
+  setTimeout(function(){ try{ tgOpenPage(want.p); }catch(e){} }, 60);
   let n = 0;
   (function paint(){
     if(TG.page !== want.p) return;
@@ -4691,6 +4920,8 @@ function bmJump(){
   })();
 }
 { const bmB = $('#bmBtn'); if(bmB) bmB.addEventListener('click', bmJump); }
+window.bmPaint = bmPaint;
+window.bmJump = bmJump;
 bmPaint();
 
 window.tgOpen = tgOpen;
@@ -5108,12 +5339,14 @@ function tgOpenPage(page){
    moves on when the ayah ends, so it can never drift, never loops early, and reopening it
    (or coming back to the app) just re-reads where the reciter is. */
 const AY = {on:false, rid:null, n:null, blob:null, list:null, count:0, idx:0, stage:'ayah',
-            bas:null, shift:0, off:0, elapsed:0, url:null, raf:0};
+            bas:null, shift:0, off:0, elapsed:0, url:null, raf:0,
+            cont:false, segs:null, t0:null, dur:null, total:0, segIx:null};
 window.AY = AY;
 const ayPad3 = n => String(n).padStart(3,'0');
 function ayTeardown(){
   AY.on=false; AY.blob=null; AY.list=null; AY.count=0; AY.idx=0; AY.stage='ayah'; AY.bas=null;
   AY.shift=0; AY.off=0; AY.elapsed=0;
+  AY.cont=false; AY.segs=null; AY.t0=null; AY.dur=null; AY.total=0; AY.segIx=null;
   if(AY.url){ try{ URL.revokeObjectURL(AY.url); }catch(e){} AY.url=null; }
 }
 window.ayTeardown = ayTeardown;
@@ -5156,6 +5389,38 @@ async function aySlice(blob, e){
   const start = e.lho + 30 + nlen + elen;
   return blob.slice(start, start + e.csize);
 }
+/* One continuous stream instead of one file per ayah. The stored set is the ayah files
+   glued in order, so it can be handed to the audio element whole: nothing is swapped at a
+   boundary, so no boundary can cut the sound. Each ayah's length is read straight out of
+   its own mp3 frames (a frame is a fixed number of samples), which gives the card the same
+   per-ayah clock it had before without decoding anything. */
+const AY_BR1 = [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
+const AY_BR2 = [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0];
+const AY_SR = {3:[44100,48000,32000], 2:[22050,24000,16000], 0:[11025,12000,8000]};
+function aySegDur(buf){
+  const u8 = new Uint8Array(buf);
+  const end = u8.length;
+  let p = 0, d = 0;
+  while(p + 4 <= end){
+    if(u8[p]===0x49 && u8[p+1]===0x44 && u8[p+2]===0x33){          /* an ID3 tag: not audio */
+      const sz = ((u8[p+6]&0x7f)<<21)|((u8[p+7]&0x7f)<<14)|((u8[p+8]&0x7f)<<7)|(u8[p+9]&0x7f);
+      p += 10 + sz; continue;
+    }
+    if(u8[p]===0xFF && (u8[p+1]&0xE0)===0xE0){
+      const ver=(u8[p+1]>>3)&3, layer=(u8[p+1]>>1)&3;
+      if(ver !== 1 && layer === 1){                                 /* layer III */
+        const bri=(u8[p+2]>>4)&15, sri=(u8[p+2]>>2)&3, pad=(u8[p+2]>>1)&1;
+        if(bri && bri !== 15 && sri !== 3){
+          const br=(ver===3?AY_BR1:AY_BR2)[bri]*1000, rs=AY_SR[ver][sri];
+          const flen=Math.floor((ver===3?144:72)*br/rs)+pad, spf=(ver===3?1152:576);
+          if(flen > 0 && p + flen <= end + 4096){ d += spf/rs; p += flen; continue; }
+        }
+      }
+    }
+    p++;
+  }
+  return d;
+}
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -5181,8 +5446,28 @@ async function aySetup(rid, n, rec){
   AY.bas = byNum[0] || null;
   AY.stage = AY.bas ? 'bas' : 'ayah';
   S.surah = n;
+  /* A glued set is one mp3 stream already in ayah order, so the whole surah goes to the
+     element in one piece: no source is swapped at a boundary, so nothing cuts the sound. */
+  AY.cont = !!rec.index;
+  if(AY.cont){
+    const segs = (AY.bas ? [AY.bas] : []).concat(list);
+    const t0 = [], dur = [];
+    let t = 0;
+    for(let i=0;i<segs.length;i++){
+      let d = 0;
+      try{ d = aySegDur(await blob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+      t0.push(t); dur.push(d); t += d;
+    }
+    if(t > 0){
+      AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
+      if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
+      AY.url = URL.createObjectURL(blob);
+      S.blobUrl = AY.url;
+      audio.src = AY.url;
+    }else{ AY.cont = false; }
+  }
   ayCardBuild();
-  await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
+  if(!AY.cont) await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
   if(!AY.raf) AY.raf = requestAnimationFrame(ayFrame);
   return true;
 }
@@ -5196,6 +5481,19 @@ async function aySetSrc(e){
 }
 async function ayNext(){
   if(!AY.on) return;
+  if(AY.cont){
+    /* one stream: the end of the surah is the only boundary left */
+    if(S.loop){
+      S.cycle = (S.cycle || 1) + 1; updateCycle();
+      AY.segIx = null; AY.idx = 0; AY.stage = AY.bas ? 'bas' : 'ayah';
+      try{ audio.currentTime = 0; }catch(e){}
+      ayCardBuild(); ayPaintNow();
+      try{ await audio.play(); }catch(e){}
+      return;
+    }
+    audio.pause(); setRing(1); document.body.classList.remove('playing');
+    return;
+  }
   if(AY.stage === 'bas'){ AY.stage = 'ayah'; await aySetSrc(AY.list[AY.idx]); try{ await audio.play(); }catch(e){} return; }
   AY.elapsed += (audio.duration || 0);
   const nx = AY.idx + 1;
@@ -5222,7 +5520,7 @@ async function ayNext(){
 window.ayNext = ayNext;
 function ayStop(){
   if(!AY.on) return;
-  AY.idx = 0; AY.elapsed = 0; AY.stage = AY.bas ? 'bas' : 'ayah';
+  AY.idx = 0; AY.elapsed = 0; AY.stage = AY.bas ? 'bas' : 'ayah'; AY.segIx = null;
   ayCardBuild();
   try{ audio.currentTime = 0; }catch(e){}
 }
@@ -5295,7 +5593,8 @@ function ayPaintNow(){
   if(!track || !AY.shift) return;
   /* during the basmala the ayah has not started yet, so the line stays still; a very short
      ayah does not slide at all, it simply hands over, so there is nothing to jump */
-  const d = audio.duration || 0;
+  const ci = (AY.cont && AY.segIx !== null) ? AY.segIx : -1;
+  const d = AY.cont ? (ci >= 0 ? (AY.dur[ci] || 0) : 0) : (audio.duration || 0);
   const hold = (AY.stage === 'bas') || !(d > 0) || d < 0.4 || !AY.shift;
   /* One continuous slide for the ayah's whole audio. The line runs a hair behind the voice
      (never ahead, so a word does not leave before it is finished) and the lag closes to zero
@@ -5303,14 +5602,37 @@ function ayPaintNow(){
      place and the handover has nothing to jump. The pace only swells, it never reaches zero:
      no stall at the start, none on a madd, none at the boundary. */
   const L = (typeof window.__ayL === 'number') ? window.__ayL : Math.min(0.55, d * 0.08);
-  const t = hold ? 0 : Math.min(d, Math.max(0, ayNow()));
+  const raw = hold ? 0 : Math.max(0, ayNow() - (AY.cont && ci >= 0 ? AY.t0[ci] : 0));
+  const t = hold ? 0 : Math.min(d, raw);
   const pt = hold ? 0 : Math.min(d, Math.max(0, t - L * Math.sin(Math.PI * Math.min(1, t / d))));
   AY.off = Math.min(AY.shift, Math.max(0, AY.shift * (d > 0 ? pt / d : 0)));
   track.style.transform = 'translateY(-50%) translateX(' + Math.round(AY.off) + 'px)';
 }
+/* which ayah the continuous stream is inside right now - read from the audio itself, so a
+   seek, a resume or coming back to the app all land on the truth with nothing to restore */
+function ayTrackCont(){
+  if(!AY.cont || !AY.t0 || !AY.t0.length) return;
+  const t = audio.currentTime || 0;
+  const T = AY.t0;
+  let i = 0;
+  for(let k=0;k<T.length;k++){ if(t >= T[k] - 0.002) i = k; else break; }
+  const bas = AY.bas ? 1 : 0;
+  const stage = (bas && i === 0) ? 'bas' : 'ayah';
+  if(i === AY.segIx && stage === AY.stage) return;
+  AY.segIx = i;
+  AY.stage = stage;
+  AY.idx = Math.min(AY.count - 1, Math.max(0, i - bas));
+  ayCardBuild(); ayPaintNow();
+  if(window.paintAyahProgress) window.paintAyahProgress();
+}
 function ayFrame(){
   AY.raf = requestAnimationFrame(ayFrame);
   if(!AY.on) return;
+  if(AY.cont){
+    if(!(window.tgIsPlaying && window.tgIsPlaying())) ayTrackCont();
+    if(!audio.paused) ayPaintNow();
+    return;
+  }
   if(AY.stage === 'bas' || !audio.paused) ayPaintNow();
 }
 /* leaving the app and coming back: the recitation keeps going, so the card re-reads the live
@@ -5340,13 +5662,111 @@ window.addEventListener('pageshow', function(){ if(AY.on){ ayCardBuild(); ayPain
     };
   }
 })();
+/* how far into the ayah being recited the voice is: with one continuous stream the audio
+   clock runs over the whole surah, so the fraction has to be taken inside the ayah itself or
+   the ring would lie after a jump */
+function ayLocalP(){
+  if(window.AY && AY.on && AY.cont && AY.segIx != null && AY.dur && AY.dur[AY.segIx] > 0){
+    return Math.min(1, Math.max(0, ((audio.currentTime||0) - AY.t0[AY.segIx]) / AY.dur[AY.segIx]));
+  }
+  return audio.duration ? Math.min(1, (audio.currentTime||0)/audio.duration) : 0;
+}
+window.ayLocalP = ayLocalP;
 function paintAyahProgress(){
   if(!AY.on || !audio.duration) return;
-  const p = Math.min(1, audio.currentTime/audio.duration);
+  const p = ayLocalP();
   setRing((AY.idx + p)/Math.max(1,AY.count));
   const tc = document.getElementById('tCur');
   if(tc) tc.textContent = fmtTime(AY.elapsed + audio.currentTime);
 }
+/* ---------- the dial: the big ring in «استماع» turns like a knob ----------
+   A finger on the ring turns it: clockwise walks forward through the ayahs, anticlockwise
+   back, one ayah for every 36° - ten to a full turn. The surah plays as one continuous
+   stream, so a step is a seek to that ayah's own start, not a restart: the sound carries on
+   from exactly there, and the ring's fill and the card re-read the new position. While her
+   finger is down the recitation holds still, so nothing fights her; lifting it plays from
+   the ayah she landed on. A plain tap is still play/pause - nothing happens under ~8° of
+   turning. At the first and last ayah the dial simply stops: it never wraps. */
+(function(){
+  const wrap = document.querySelector('.ring-wrap');
+  const btn  = document.getElementById('playBtn');
+  if(!wrap || !btn) return;
+  const STEP = Math.PI * 2 / 10;     /* 36° per ayah */
+  const ARM  = 0.14;                 /* ~8° before a touch counts as a turn */
+  let on=false, cx=0, cy=0, rot=0, last=0, steps=0, moved=false, a0=0, wasPlaying=false;
+
+  function ang(x,y){ return Math.atan2(y-cy, x-cx); }
+  function apply(){
+    if(!(window.AY && AY.on && AY.cont && AY.segs && AY.t0)) return;
+    const seg = Math.max(0, Math.min(AY.segs.length-1, a0 + steps));
+    try{ audio.currentTime = AY.t0[seg] + 0.001; }catch(e){ return; }
+    ayTrackCont(); ayPaintNow(); paintAyahProgress();
+  }
+  wrap.addEventListener('touchstart', function(e){
+    if(!(window.AY && AY.on && AY.cont && AY.t0)) return;
+    const t = e.touches[0]; if(!t) return;
+    const r = wrap.getBoundingClientRect();
+    cx = r.left + r.width/2; cy = r.top + r.height/2;
+    last = ang(t.clientX, t.clientY);
+    rot = 0; steps = 0; moved = false;
+    a0 = (AY.segIx == null) ? 0 : AY.segIx;
+    wasPlaying = !audio.paused;
+    on = true;
+  }, {passive:true});
+  wrap.addEventListener('touchmove', function(e){
+    if(!on) return;
+    const t = e.touches[0]; if(!t) return;
+    const a = ang(t.clientX, t.clientY);
+    let d = a - last;
+    if(d >  Math.PI) d -= Math.PI*2;
+    if(d < -Math.PI) d += Math.PI*2;
+    last = a; rot += d;
+    if(!moved && Math.abs(rot) >= ARM){
+      moved = true;
+      wrap.classList.add('turn');
+      if(!audio.paused){ wasPlaying = true; audio.pause(); }
+    }
+    if(!moved) return;
+    const want = (rot >= 0 ? 1 : -1) * Math.floor(Math.abs(rot) / STEP + 1e-6);   /* a full 36° before it moves, either way */
+    if(want !== steps){ steps = want; apply(); }
+  }, {passive:true});
+  function end(e){
+    if(!on) return;
+    on = false;
+    if(!moved) return;                        /* a tap: the button plays or pauses as before */
+    wrap.classList.remove('turn');
+    window.__ayDialMoved = true;
+    setTimeout(function(){ window.__ayDialMoved = false; }, 400);
+    if(!(window.AY && AY.on && AY.cont && AY.t0)) return;
+    const seg = Math.max(0, Math.min(AY.segs.length-1, a0 + steps));
+    const target = AY.t0[seg] + 0.001;
+    /* the element can drop a seek that was made while it was paused, so the position is put
+       back once playback is really running - the ayah she landed on is where it plays from */
+    const fix = function(){
+      try{
+        if(Math.abs((audio.currentTime||0) - target) > 0.25){ audio.currentTime = target; }
+        ayTrackCont(); ayPaintNow(); paintAyahProgress();
+      }catch(e){}
+    };
+    try{ audio.currentTime = target; }catch(e){}
+    if(steps !== 0 || wasPlaying){
+      const pr = audio.play();
+      /* one check only, and only if the element really moved off the ayah: nothing keeps
+         poking it, so playback is never left hunting for a position */
+      if(pr && pr.then) pr.then(function(){ setTimeout(function(){
+        try{
+          if(Math.abs((audio.currentTime||0) - target) > 0.6){ audio.currentTime = target; ayTrackCont(); ayPaintNow(); }
+        }catch(e){}
+      }, 60); }).catch(function(){});
+    }
+  }
+  wrap.addEventListener('touchend', end);
+  wrap.addEventListener('touchcancel', end);
+  /* the tap that ends a turn must not also toggle play */
+  btn.addEventListener('click', function(e){
+    if(window.__ayDialMoved){ e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+})();
 </script>
 </body>
 </html>
