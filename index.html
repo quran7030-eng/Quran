@@ -390,7 +390,7 @@ html[data-layout="plain"] .ic.glass svg{filter:none}
      shadow, so it always stays within the ring's bounds */
   background:radial-gradient(circle, var(--gold) 0 44%, color-mix(in srgb,var(--gold) 55%,transparent) 64%, transparent 100%);
   left:50%;top:50%;display:none;pointer-events:none}
-.ring-wrap.turn .ring-dot{display:block}
+.ring-wrap.turn .ring-dot{display:block;will-change:transform}
 .ring-wrap.turn .ring-fg{transition:none}   /* the fill follows the hand, never a delayed catch-up */
 .ring-wrap.rpulse .ring-dot{filter:brightness(1.35) saturate(1.15)}   /* a pulse with no size change */
 .times{position:relative}   /* the ayah badge is centred in this gap, over the artwork */
@@ -1351,7 +1351,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.92</div>
+      <div class="foot">v1.93</div>
     </div>
   </div>
 
@@ -4886,10 +4886,24 @@ function bmSection(){
    collected by itself - there is nothing to press and nothing on screen about it. The icon is
    lit only where that section has a place of its own. */
 function bmCur(){
-  const sec = bmSection();
   const R = (window.__refs || {});
-  const r = R[sec];
-  return (r && r.s) ? {sec:sec, s:r.s, p:r.p || 0} : null;
+  const sec = bmSection();
+  const own = (R[sec] && R[sec].s) ? sec : null;
+  if(own){
+    try{ localStorage.setItem('hifzi.lastRefSec', own); }catch(e){}
+    return {sec:own, s:R[own].s, p:R[own].p || 0};
+  }
+  /* the icon on the main screen is the way back to the place she last kept, whichever list she
+     kept it in. Without this the icon went dark - and did nothing - whenever the section in
+     front of her was not the one she had saved in. */
+  let last = null;
+  try{ last = localStorage.getItem('hifzi.lastRefSec'); }catch(e){}
+  const order = [last, 'read', 'together', 'listen'].filter(Boolean);
+  for(let i=0;i<order.length;i++){
+    const k = order[i];
+    if(R[k] && R[k].s) return {sec:k, s:R[k].s, p:R[k].p || 0};
+  }
+  return null;
 }
 function bmPaint(){
   const b = $('#bmBtn'); if(!b) return;
@@ -5724,7 +5738,7 @@ function paintAyahProgress(){
   const STEP = Math.PI / 6;          /* 30° per ayah - a small twist moves one */
   const ARM  = 0.03;                 /* ~1.7° - the dot picks up almost at once, a tap still
                                         stays a tap because it does not turn at all */
-  let on=false, cx=0, cy=0, rot=0, last=0, steps=0, moved=false, a0=0, wasPlaying=false, numT=0;
+  let on=false, cx=0, cy=0, rot=0, last=0, steps=0, moved=false, a0=0, wasPlaying=false, numT=0, flushRaf=0;
 
   function ang(x,y){ return Math.atan2(y-cy, x-cx); }
   /* the handle rides the rim at her finger's angle, and the number tells her which ayah the
@@ -5816,10 +5830,10 @@ function paintAyahProgress(){
     const want = (rot >= 0 ? 1 : -1) * Math.floor(Math.abs(rot) / STEP + 1e-6);   /* a full step before it moves, either way */
     if(want !== steps){
       steps = want;
-      /* nothing expensive while her hand is down: no seek, no card work. The number and the
-         tick are all that change, so the fill and the dot never wait behind audio work and
-         the card and page hold perfectly still. The seek happens once, on release. */
-      showNum(); preview(); tick();
+      /* the fill and the dot were already written above, in this same event. The number, the
+         card and the tick wait for the next frame, and only the newest one runs - so a fast
+         hand never builds a queue and the rim never trails behind the finger */
+      if(!flushRaf) flushRaf = requestAnimationFrame(function(){ flushRaf = 0; showNum(); preview(); tick(); });
     }
     if(!turnFill()) placeDot(null, a);
   }, {passive:true});
@@ -5827,6 +5841,8 @@ function paintAyahProgress(){
     if(!on) return;
     on = false;
     if(!moved) return;                        /* a tap: the button plays or pauses as before */
+    /* whatever the last frame had not drawn yet is drawn now, before the seek */
+    if(flushRaf){ cancelAnimationFrame(flushRaf); flushRaf = 0; showNum(); preview(); }
     wrap.classList.remove('turn');
     window.__dialTurn = false;
     /* the button's glyph goes back to normal the moment she lifts - the turning state never
