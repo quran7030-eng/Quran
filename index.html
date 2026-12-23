@@ -1351,7 +1351,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.93</div>
+      <div class="foot">v1.94</div>
     </div>
   </div>
 
@@ -5387,7 +5387,7 @@ const ayPad3 = n => String(n).padStart(3,'0');
 function ayTeardown(){
   AY.on=false; AY.blob=null; AY.list=null; AY.count=0; AY.idx=0; AY.stage='ayah'; AY.bas=null;
   AY.shift=0; AY.off=0; AY.elapsed=0;
-  AY.cont=false; AY.segs=null; AY.t0=null; AY.dur=null; AY.total=0; AY.segIx=null;
+  AY.cont=false; AY.segs=null; AY.t0=null; AY.dur=null; AY.total=0; AY.segIx=null; AY_SCALED=false;
   if(AY.url){ try{ URL.revokeObjectURL(AY.url); }catch(e){} AY.url=null; }
 }
 window.ayTeardown = ayTeardown;
@@ -5561,6 +5561,7 @@ async function ayNext(){
 window.ayNext = ayNext;
 function ayStop(){
   if(!AY.on) return;
+  AY.lagSkip = performance.now() + 800;
   AY.idx = 0; AY.elapsed = 0; AY.stage = AY.bas ? 'bas' : 'ayah'; AY.segIx = null;
   ayCardBuild();
   try{ audio.currentTime = 0; }catch(e){}
@@ -5643,7 +5644,7 @@ function ayPaintNow(){
      place and the handover has nothing to jump. The pace only swells, it never reaches zero:
      no stall at the start, none on a madd, none at the boundary. */
   const L = (typeof window.__ayL === 'number') ? window.__ayL : Math.min(0.55, d * 0.08);
-  const raw = hold ? 0 : Math.max(0, ayNow() - (AY.cont && ci >= 0 ? AY.t0[ci] : 0));
+  const raw = hold ? 0 : Math.max(0, ayNow() - AY_LAG - (AY.cont && ci >= 0 ? AY.t0[ci] : 0));
   const t = hold ? 0 : Math.min(d, raw);
   const pt = hold ? 0 : Math.min(d, Math.max(0, t - L * Math.sin(Math.PI * Math.min(1, t / d))));
   AY.off = Math.min(AY.shift, Math.max(0, AY.shift * (d > 0 ? pt / d : 0)));
@@ -5651,12 +5652,33 @@ function ayPaintNow(){
 }
 /* which ayah the continuous stream is inside right now - read from the audio itself, so a
    seek, a resume or coming back to the app all land on the truth with nothing to restore */
+const AY_LAG = 0.15;   /* the card trails the voice by a hair - it must never lead it */
+/* the ayah clock is built from the mp3 frames of each file, which runs a little short of the
+   real glued audio: over a long surah that adds up and the card ends up ahead of the voice.
+   The element's own duration is the truth, so the whole timeline is scaled to it once. */
+let AY_SCALED = false;
+function ayRescale(){
+  if(AY_SCALED || !AY.cont || !AY.total) return;
+  const d = audio.duration || 0;
+  if(!(d > 0)) return;
+  const k = d / AY.total;
+  if(!(k > 0.95 && k < 1.06)) return;          /* a sane ratio only, never a wild jump */
+  AY_SCALED = true;
+  if(Math.abs(k - 1) < 0.0008) return;
+  for(let i=0;i<AY.t0.length;i++){ AY.t0[i] *= k; AY.dur[i] *= k; }
+  AY.total *= k;
+}
+window.ayRescale = ayRescale;
 function ayTrackCont(){
   if(!AY.cont || !AY.t0 || !AY.t0.length) return;
   /* while her hand is on the dial the card follows the dial, not the audio: the frame loop
      must not pull it back to the paused position */
   if(window.__dialTurn) return;
-  const t = audio.currentTime || 0;
+  ayRescale();
+  /* a deliberate jump (the dial, a stop, a resume) puts her exactly on an ayah: there the card
+     reads the true position, and only natural playback carries the small trail */
+  const lag = (AY.lagSkip && performance.now() < AY.lagSkip) ? 0 : AY_LAG;
+  const t = (audio.currentTime || 0) - lag;
   const T = AY.t0;
   let i = 0;
   for(let k=0;k<T.length;k++){ if(t >= T[k] - 0.002) i = k; else break; }
@@ -5689,7 +5711,8 @@ document.addEventListener('visibilitychange', function(){
 });
 audio.addEventListener('play', function(){ ayClockSync(); if(AY.on){ ayCardBuild(); ayPaintNow(); } });
 audio.addEventListener('timeupdate', ayClockSync);
-audio.addEventListener('loadedmetadata', ayClockSync);
+audio.addEventListener('loadedmetadata', function(){ ayClockSync(); ayRescale(); });
+audio.addEventListener('durationchange', function(){ ayRescale(); });
 audio.addEventListener('seeking', ayClockSync);
 audio.addEventListener('seeked', ayClockSync);
 /* restored from the back-forward cache after the app was put away: same rule again */
@@ -5796,6 +5819,7 @@ function paintAyahProgress(){
     if(!(window.AY && AY.on && AY.cont && AY.segs && AY.t0)) return;
     const seg = Math.max(0, Math.min(AY.segs.length-1, a0 + steps));
     try{ audio.currentTime = AY.t0[seg] + 0.001; }catch(e){ return; }
+    AY.lagSkip = performance.now() + 500;
     ayTrackCont(); ayPaintNow(); paintAyahProgress();
   }
   wrap.addEventListener('touchstart', function(e){
@@ -5865,6 +5889,7 @@ function paintAyahProgress(){
         ayTrackCont(); ayPaintNow(); paintAyahProgress();
       }catch(e){}
     };
+    AY.lagSkip = performance.now() + 800;
     try{ audio.currentTime = target; }catch(e){}
     if(steps !== 0 || wasPlaying){
       const pr = audio.play();
