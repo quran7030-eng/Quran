@@ -1056,6 +1056,7 @@ html[data-layout="night"] .mut-card em{color:#ffeecb;
   color:var(--gold);font-size:10px;display:grid;place-items:center}
 .ts-x{font-size:13px;line-height:1.9;color:var(--ink);text-align:right}
 .ts-msg{font-size:12.5px;color:var(--muted);text-align:center;padding:22px 0}
+.mut-retry{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .ts-foot{flex:0 0 auto;padding:9px 18px 12px;border-top:1px solid var(--line)}
 .ts-dl{width:100%;padding:11px;border-radius:13px;border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);
   color:var(--gold);font-size:12.5px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
@@ -1399,7 +1400,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.99</div>
+      <div class="foot">v2.00</div>
     </div>
   </div>
 
@@ -4554,28 +4555,45 @@ function tsOpen(){
 /* ---------- «متشابهات»: نفس الآية والآيات اللي بتتشابه معاها ----------
    البيانات من مجموعة Quran_Mutashabihat_Data (CC0)، ملف في هيكل التطبيق زي gharib.json،
    والفرق بيتحسب من نص المصحف اللي في التطبيق نفسه، فمفيش نص تاني للقرآن بيتحمّل. */
-const MUT = {data:null, loading:false, idx:null, group:null, shown:2, s:0, a:0};
+const MUT = {data:null, loading:false, idx:null, idxOf:null, p:null, group:null, shown:2, s:0, a:0};
+/* One attempt at a time, and everyone who asks while it runs waits for that same attempt -
+   returning null to a second caller is what drew the empty state on a slow phone. The
+   network is asked first, so a file uploaded after the app was installed is picked up at
+   once; the cache is only a fallback, and only a good copy counts. */
 async function mutLoad(){
   if(MUT.data) return MUT.data;
-  if(MUT.loading) return null;
+  if(MUT.p) return MUT.p;
   MUT.loading = true;
-  try{
+  MUT.p = (async function(){
     let r = null;
-    try{ r = await caches.match('./mutashabihat.json'); }catch(e){}
-    if(!r) r = await fetch('./mutashabihat.json');
-    if(!r || !r.ok) throw 0;
-    MUT.data = await r.json();
-  }catch(e){ MUT.data = null; }
-  MUT.loading = false;
-  return MUT.data;
+    try{ r = await fetch('./mutashabihat.json', {cache:'no-store'}); }catch(e){ r = null; }
+    if(!r || !r.ok){
+      try{
+        const keys = await caches.keys();
+        for(const k of keys){
+          const c = await caches.open(k);
+          const hit = await c.match('./mutashabihat.json');
+          if(hit && hit.ok){ r = hit; break; }
+          if(hit && !hit.ok) c.delete('./mutashabihat.json').catch(function(){});
+        }
+      }catch(e){}
+    }
+    let d = null;
+    try{ if(r && r.ok) d = await r.json(); }catch(e){ d = null; }
+    MUT.data = (d && d.g && d.g.length) ? d : null;
+    MUT.idx = null; MUT.idxOf = null;
+    MUT.loading = false; MUT.p = null;
+    return MUT.data;
+  })();
+  return MUT.p;
 }
 function mutIndex(){
-  if(MUT.idx) return MUT.idx;
+  if(MUT.idx && MUT.idxOf === MUT.data) return MUT.idx;
   const ix = {};
   (MUT.data && MUT.data.g || []).forEach(function(g,gi){
     g.forEach(function(p){ p.forEach(function(ref){ (ix[ref] = ix[ref] || []).indexOf(gi) < 0 && ix[ref].push(gi); }); });
   });
-  MUT.idx = ix; return ix;
+  MUT.idxOf = MUT.data; MUT.idx = ix; return ix;
 }
 function mutText(ref){
   const d = SR && SR.data; if(!d) return '';
@@ -4622,6 +4640,7 @@ function mutRefLabel(ref){
   return (SURAHS[s-1] || '') + ' ' + arDigits(a);
 }
 function mutCards(){
+  if(!MUT.data) return '<div class="ts-msg mut-retry" id="mutRetry">مش قادرين نحمّل ملف المتشابهات — دوس هنا تاني</div>';
   const g = MUT.group || [];
   if(!g.length) return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
   const shown = Math.max(2, Math.min(MUT.shown, g.length));
@@ -4686,6 +4705,11 @@ function mutCards(){
 /* the reveal line answers a tap and a lift, wherever the cards are drawn */
 function mutWire(scope){
   const root = scope || document;
+  const rt = root.querySelector('#mutRetry');
+  if(rt) rt.addEventListener('click', function(){
+    MUT.data = null; MUT.idx = null; MUT.idxOf = null;
+    mutModeLoad().then(function(){ tsPaint(); });
+  });
   const more = root.querySelector('#mutMore');
   if(!more) return;
   let y0 = null;
