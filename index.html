@@ -911,6 +911,53 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 
 
 /* ---------- tafsir sheet: rises from the bottom over the page; the page never resizes ---------- */
+/* ---------- «متشابهات»: الآية والآيات اللي بتتشابه معاها ---------- */
+#mutSheet{z-index:78}
+.mut-sheet{max-height:86vh;display:flex;flex-direction:column;padding-bottom:16px}
+#tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
+  border-radius:999px;font-size:12px;line-height:1;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  color:color-mix(in srgb,var(--ink) 74%,var(--gold));
+  background:radial-gradient(130% 62% at 50% -12%, rgba(255,255,255,.96), rgba(255,255,255,0) 62%),
+    linear-gradient(168deg, rgba(255,255,255,.78), rgba(255,255,255,.26) 46%, color-mix(in srgb,var(--gold) 14%,transparent));
+  box-shadow:0 6px 15px rgba(150,112,38,.14), inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent)}
+/* lit while the متشابهات view is open, exactly like the active تفسير / غريب pill */
+#tsMut.ts-chipx.on{color:#33230a;border-color:rgba(255,246,212,.6);
+  background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);
+  box-shadow:0 7px 18px rgba(160,120,40,.24), inset 0 1px 0 rgba(255,255,255,.92)}
+html[data-layout="night"] #tsMut.ts-chipx.on{color:#2b2109;border-color:rgba(255,246,212,.45);
+  background:radial-gradient(circle at 84% 42%, #f0dfae 0%, #d6b871 34%, #b98f37 70%, #a37c28 100%);
+  box-shadow:0 7px 18px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.5)}
+.mut-head{font-family:"Amiri Quran",serif;font-size:19px;text-align:center;margin:0 0 2px}
+.mut-sub{font-family:'UH9',serif;font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px}
+.mut-body{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px}
+.mut-ref{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-family:'UH9',serif;font-size:11.5px;color:var(--muted)}
+.mut-ref i{flex:1 1 auto;height:1px;background:var(--line)}
+.mut-card{border-radius:30px;padding:11px 18px;margin:6px 0;border:3px solid transparent;
+  font-family:"Amiri Quran",serif;font-size:19px;line-height:2;color:#2c2410;text-align:center;
+  background:radial-gradient(130% 78% at 26% -14%, rgba(255,252,240,.72), rgba(255,255,255,0) 58%) padding-box,
+    linear-gradient(158deg,#f6e2ac 0%,#e6c683 18%,#cfa247 38%,#e9d193 56%,#c1902f 74%,#dcbe77 88%,#c99a3e 100%) padding-box,
+    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+  box-shadow:0 14px 26px rgba(96,66,22,.26),inset 0 0 0 1px rgba(255,255,255,.55)}
+html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
+  background:radial-gradient(125% 160% at 50% 40%, #201d14 0%, #191711 46%, #14130e 100%) padding-box,
+    linear-gradient(150deg,#8a6a20 0%,#c2a669 14%,#b39a63 34%,#8a6a20 50%,#c0a260 68%,#96793a 84%,#7d5f18 100%) border-box;
+  box-shadow:0 14px 26px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.07)}
+.mut-card em{font-style:normal;border-radius:8px;padding:0 5px;color:#fff7e6;
+  background:linear-gradient(180deg,#a9761c,#87590f);
+  box-shadow:0 0 0 1px #6b470c, inset 0 1px 0 rgba(255,255,255,.22)}
+html[data-layout="night"] .mut-card em{color:#ffeecb;
+  background:linear-gradient(180deg,#7d5511,#5a3c08);
+  box-shadow:0 0 0 1px rgba(214,178,112,.55), inset 0 1px 0 rgba(255,255,255,.10)}
+.mut-pairsep{height:1px;margin:15px 12px;background:linear-gradient(to left,rgba(0,0,0,0),var(--line),rgba(0,0,0,0))}
+.mut-div{display:flex;align-items:center;gap:10px;margin:12px 6px 4px;color:var(--gold)}
+.mut-div i{flex:1 1 auto;height:1px;background:color-mix(in srgb,var(--gold) 55%,transparent)}
+.mut-div b{font-family:'UH9',serif;font-size:12.5px;font-weight:400}
+.mut-more{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 2px;
+  padding:8px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);
+  background:none;color:var(--gold);font-family:'UH9',serif;font-size:13px}
+.ts-mut{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
 .ts-wrap{position:fixed;inset:0;z-index:72;pointer-events:none}
 .ts-wrap.open{pointer-events:auto}
 .ts-back{position:absolute;inset:0;background:transparent}
@@ -928,7 +975,8 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
 .ts-idx{touch-action:pan-x}
 .ts-grip{width:38px;height:4px;border-radius:4px;background:color-mix(in srgb,var(--gold) 34%,transparent);margin:9px auto 0;flex:0 0 auto}
 .ts-grip,.ts-seg{touch-action:none}
-.ts-seg{display:flex;gap:6px;justify-content:center;padding:10px 14px 8px;flex:0 0 auto;position:relative}
+.ts-seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 14px 8px;flex:0 0 auto;position:relative}
+.seg-break{flex-basis:100%;height:0}
 .ts-close{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;padding:0;line-height:0;
   border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent;
@@ -957,7 +1005,7 @@ body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
     inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #tsGo{margin-bottom:8px}
-#tsSeg button[data-m]{padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
+#tsSeg button[data-m],#tsSeg #tsMut{padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
   color:color-mix(in srgb,var(--ink) 74%,var(--gold));
   background:
@@ -1351,7 +1399,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v1.94</div>
+      <div class="foot">v1.99</div>
     </div>
   </div>
 
@@ -1525,9 +1573,19 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     <div class="ts-body" id="tsBody"></div>
     <div class="ts-foot" id="tsFoot">
       <div class="ts-attr" id="tsAttr"></div>
+      <button class="ts-chipx" id="tsMut" data-m="mut">متشابهات</button>
       <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
     </div>
+  </div>
+</div>
+<div class="sheet-wrap" id="mutSheet">
+  <div class="sheet mut-sheet">
+    <div class="grip"></div>
+    <div class="mut-head">متشابهات</div>
+    <div class="mut-sub" id="mutSub"></div>
+    <div class="mut-body" id="mutBody"></div>
+    <button class="mut-more" id="mutMore" style="display:none"></button>
   </div>
 </div>
 <div class="sheet-wrap" id="rangeSheet">
@@ -3051,6 +3109,33 @@ async function prepareSurah(n){
   else fetchSize(n);
 }
 
+/* a saved copy that cannot give a real timeline (or whose audio is only a few seconds) is
+   named plainly and dropped, so one tap on the download button puts a good one in its place */
+function badList(){ try{ const a = JSON.parse(localStorage.getItem('hifzi.bad')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function badAdd(k){ const b = badList(); if(b.indexOf(k)<0){ b.push(k); try{ localStorage.setItem('hifzi.bad', JSON.stringify(b)); }catch(e){} } }
+function badDel(k){ try{ localStorage.setItem('hifzi.bad', JSON.stringify(badList().filter(x=>x!==k))); }catch(e){} }
+/* her download is never thrown away: a copy that will not play is hidden from the player and
+   offered for re-download, and its bytes stay on the device until a verified new download
+   replaces them. Nothing here deletes audio. */
+async function dropBroken(rid, n){
+  const k = keyOf(rid, n);
+  try{ const rec = await idbGet(k); if(rec && rec.blob){ rec.bad = 1; await idbPut(k, rec); } }catch(e){}
+  badAdd(k);
+  try{ S.saved.delete(k); }catch(e){}
+  ayTeardown();
+  if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} S.blobUrl = null; }
+  try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(e){}
+  toast('الملف ناقص، نزّلي السورة تاني');
+  try{ updateDlRow(); }catch(e){}
+  try{ refreshRows(); }catch(e){}
+}
+window.dropBroken = dropBroken;
+function audioTooShort(n){
+  const cnt = AY_COUNT[n-1] || 0;
+  const d = audio.duration;
+  return isFinite(d) && d > 0 && d < Math.max(6, cnt * 1.2);
+}
+window.audioTooShort = audioTooShort;
 async function loadSaved(n){
   const rid = S.reciter;
   let rec = null;
@@ -3058,8 +3143,15 @@ async function loadSaved(n){
   if(!rec || !rec.blob) return;
   if(S.surah!==n || S.reciter!==rid) return;
   if(rec.zip || rec.ayah){
-    try{ if(await aySetup(rid,n,rec)) return; }catch(e){}
-    toast('التنزيل مش سليم، نزّلي السورة تاني');
+    try{
+      if(await aySetup(rid,n,rec)){
+        /* a reciter with per-ayah audio must end up with one glued timeline; without it the
+           player can only reach the basmala file and the sound dies there */
+        if(ayahFor(rid) && !AY.cont){ await dropBroken(rid,n); return; }
+        return;
+      }
+    }catch(e){}
+    await dropBroken(rid,n);
     return;
   }
   /* a surah saved before the synced player: one whole-surah file, no ayah split. For a reciter
@@ -3096,7 +3188,7 @@ function paintProgress(pct){
   if(fill) fill.style.width = (pct*100)+'%';
   if(lbl) lbl.textContent = arDigits(Math.round(pct*100)) + '٪';
 }
-async function download(n){
+async function download(n, retry){
   if(S.busy) return;
   const rid = S.reciter;
   S.busy = {rid, n, pct:0};
@@ -3117,18 +3209,23 @@ async function download(n){
       S.busy.pct = pct;
       if(S.surah===n && S.reciter===rid) paintProgress(pct);
     }
+    /* the bytes that arrived must be the bytes the server promised: a dropped connection must
+       never be stored as a finished surah */
+    if(total && got < total - 2048) throw new Error('short read');
     const blob = new Blob(chunks, {type: zu ? 'application/zip' : 'audio/mpeg'});
     if(!blob.size) throw new Error('empty');
     await idbPut(keyOf(rid,n), {blob, size:blob.size, at:Date.now(), zip: zu ? 1 : 0});
     const back = await idbGet(keyOf(rid,n));
     if(!back || !back.blob || !back.blob.size) throw new Error('not stored');
     S.saved.add(keyOf(rid,n));
+    badDel(keyOf(rid,n));                    /* a verified new copy clears the old complaint */
     S.sizes[keyOf(rid,n)] = blob.size;
     S.busy = null; refreshRows();
     if(S.surah===n && S.reciter===rid){ await loadSaved(n); updateDlRow(); toast('تم حفظ السورة'); }
   }catch(e){
     S.busy = null; refreshRows();
     if(S.surah===n && S.reciter===rid) updateDlRow();
+    if(!retry && String(e && e.message) === 'short read'){ return download(n, true); }
     toast('التنزيل ما كمّلش، جرّبي تاني');
   }
 }
@@ -3147,9 +3244,17 @@ async function downloadAyahSet(rid, n){
     for(;;){
       const k = queue.shift();
       if(k === undefined) return;
-      const resp = await fetch(base + pad3(n) + pad3(k) + '.mp3');
+      const url = base + pad3(n) + pad3(k) + '.mp3';
+      const resp = await fetch(url);
       if(!resp.ok) throw new Error('HTTP '+resp.status);
-      parts[k] = await resp.arrayBuffer();
+      const cl = +resp.headers.get('content-length') || 0;
+      let buf = await resp.arrayBuffer();
+      if(cl && buf.byteLength < cl - 1024){                 /* one retry on a short file */
+        const again = await fetch(url);
+        if(again.ok) buf = await again.arrayBuffer();
+        if(cl && buf.byteLength < cl - 1024) throw new Error('short file');
+      }
+      parts[k] = buf;
       done++;
       S.busy.pct = done/names.length;
       if(S.surah===n && S.reciter===rid) paintProgress(S.busy.pct);
@@ -3168,6 +3273,7 @@ async function downloadAyahSet(rid, n){
   const back = await idbGet(keyOf(rid,n));
   if(!back || !back.blob || !back.blob.size) throw new Error('not stored');
   S.saved.add(keyOf(rid,n));
+  badDel(keyOf(rid,n));
   S.sizes[keyOf(rid,n)] = blob.size;
   S.busy = null; refreshRows();
   if(S.surah===n && S.reciter===rid){ await loadSaved(n); updateDlRow(); toast('تم حفظ السورة'); }
@@ -3323,7 +3429,11 @@ $('#playBtn').addEventListener('click', async ()=>{
     if(audio.paused){
       /* the surah ran to its end: play starts it again from the first ayah */
       if(audio.ended || (audio.duration && audio.currentTime >= audio.duration - 0.3)) ayStop();
-      try{ await audio.play(); }catch(e){ toast('مش قادرة أشغّل الصوت'); }
+      try{ await audio.play(); }
+      catch(e){
+        if(audioTooShort(want)) await dropBroken(S.reciter, want);
+        else toast('مش قادرة أشغّل الصوت');
+      }
     }
     else audio.pause();
     return;
@@ -3509,6 +3619,8 @@ const AY_COUNT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,
   try{
     const keys = await idbKeys();
     (keys||[]).forEach(k=>S.saved.add(String(k)));
+    /* a copy that failed to play stays on disk but is not offered as a saved surah */
+    badList().forEach(k=>S.saved.delete(k));
   }catch(e){}
   refreshRows();
   registerSW();
@@ -4265,7 +4377,7 @@ const TS_BASE = 'https://cdn.jsdelivr.net/gh/meibassam/Quran-Data-JSON@main/tafs
 const tsUrl = n => TS_BASE + String(n).padStart(3,'0') + '.json';
 const GH_URL = './gharib.json';   /* one file for the whole book, fetched and cached on first open */
 const tsEsc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-try{ const m = localStorage.getItem('hifzi.tsmode'); TS.mode = (m==='gharib') ? 'gharib' : 'tafsir'; }catch(e){}
+try{ const m = localStorage.getItem('hifzi.tsmode'); TS.mode = (m==='gharib') ? 'gharib' : (m==='mut' ? 'mut' : 'tafsir'); }catch(e){}
 async function tsCache(){ if(!TS.cache) TS.cache = await caches.open('hifzi-tafsir-v1'); return TS.cache; }
 async function ghCache(){ if(!TS.gcache) TS.gcache = await caches.open('hifzi-gharib-v1'); return TS.gcache; }
 async function cachedJson(cache, url){
@@ -4313,7 +4425,7 @@ function tsCoverFor(s, data){
   }
   return map;
 }
-function tsPaintSeg(){ document.querySelectorAll('#tsSeg button').forEach(b=>b.classList.toggle('on', b.dataset.m===TS.mode)); }
+function tsPaintSeg(){ document.querySelectorAll('#tsSeg button, #tsMut').forEach(b=>b.classList.toggle('on', b.dataset.m===TS.mode)); }
 function tsPaintChip(){
   const chip = $('#tgTafsirChip'); if(!chip) return;
   chip.classList.toggle('on', true);   /* icon only: never replace the glyph with text */
@@ -4335,7 +4447,8 @@ function tsPaint(){
   dl.style.display = (TS.mode==='tafsir' && !TS.jump) ? '' : 'none';
   const goBtn = $('#tsGo'); if(goBtn) goBtn.style.display = TS.jump ? '' : 'none';
   attr.textContent = TS.mode==='tafsir' ? 'تفسير السعدي'
-    : (TS.mode==='gharib' ? 'الميسر في غريب القرآن — مركز الدراسات القرآنية بمجمع الملك فهد' : '');
+    : (TS.mode==='gharib' ? 'الميسر في غريب القرآن — مركز الدراسات القرآنية بمجمع الملك فهد'
+    : (TS.mode==='mut' ? '' : ''));
   if(TS.loading){ body.innerHTML = '<div class="ts-msg">نجيب…</div>'; return; }
   const ayahs = tsAyahs();
   const out = [];
@@ -4360,6 +4473,8 @@ function tsPaint(){
         out.push(divFor(s, hit.from) + tsCard(a, rng, '<div class="ts-x">'+tsEsc(hit.t)+'</div>'));
       }
     });
+  } else if(TS.mode==='mut'){
+    out.push(mutCards());
   } else {
     ayahs.forEach(([s,a])=>{
       const su = TS.gdata && TS.gdata.surahs && TS.gdata.surahs[String(s)];
@@ -4371,13 +4486,14 @@ function tsPaint(){
   }
   body.innerHTML = out.join('');
   body.scrollTop = 0;
+  if(TS.mode === 'mut') mutWire(body);
   const focus = TS.jump ? TS.jump.ayah : TS.focusAyah;
   const idx = $('#tsIdx');
   if(idx){
     const seen = {};
     idx.innerHTML = ayahs.filter(([s2,a2])=>{ const k=s2+':'+a2; if(seen[k]) return false; seen[k]=1; return true; })
       .map(([s2,a2])=>'<button data-a="'+a2+'"'+(a2===focus?' class="on"':'')+'>'+arDigits(a2)+'</button>').join('');
-    idx.style.display = idx.children.length > 1 ? '' : 'none';
+    idx.style.display = (TS.mode==='mut' || idx.children.length <= 1) ? 'none' : '';
     idx.querySelectorAll('button').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const card = body.querySelector('.ts-card[data-a="'+btn.dataset.a+'"]');
@@ -4402,12 +4518,23 @@ function tsPaint(){
     upd();
   });
 }
+async function mutModeLoad(){
+  if(!(SR && SR.data)){ try{ await srLoadText(); }catch(e){} }
+  await mutLoad();
+  const s = (typeof TG !== 'undefined' && TG.surah) ? TG.surah : (S.surah || 1);
+  const a = TS.focusAyah || (typeof TG !== 'undefined' && TG.hlAyah) || 1;
+  MUT.s = s; MUT.a = a; MUT.shown = 2;
+  const ids = (MUT.data && mutIndex()[s + ':' + a]) || [];
+  MUT.group = ids.length ? MUT.data.g[ids[0]] : null;
+}
 async function tsLoad(){
   const ayahs = tsAyahs();
   const surahs = [...new Set(ayahs.map(x=>x[0]))];
   TS.loading = true; tsPaint();
   if(TS.mode==='tafsir'){
     for(const s of surahs){ if(!TS.tcache[s]) TS.tcache[s] = await tsGet(s); }
+  } else if(TS.mode==='mut'){
+    await mutModeLoad();
   } else {
     await ghAll();
   }
@@ -4424,6 +4551,178 @@ function tsOpen(){
   TS.focusAyah = TG.hlAyah || null;
   $('#tsWrap').classList.add('open'); tsPaintSeg(); tsLoad();
 }
+/* ---------- «متشابهات»: نفس الآية والآيات اللي بتتشابه معاها ----------
+   البيانات من مجموعة Quran_Mutashabihat_Data (CC0)، ملف في هيكل التطبيق زي gharib.json،
+   والفرق بيتحسب من نص المصحف اللي في التطبيق نفسه، فمفيش نص تاني للقرآن بيتحمّل. */
+const MUT = {data:null, loading:false, idx:null, group:null, shown:2, s:0, a:0};
+async function mutLoad(){
+  if(MUT.data) return MUT.data;
+  if(MUT.loading) return null;
+  MUT.loading = true;
+  try{
+    let r = null;
+    try{ r = await caches.match('./mutashabihat.json'); }catch(e){}
+    if(!r) r = await fetch('./mutashabihat.json');
+    if(!r || !r.ok) throw 0;
+    MUT.data = await r.json();
+  }catch(e){ MUT.data = null; }
+  MUT.loading = false;
+  return MUT.data;
+}
+function mutIndex(){
+  if(MUT.idx) return MUT.idx;
+  const ix = {};
+  (MUT.data && MUT.data.g || []).forEach(function(g,gi){
+    g.forEach(function(p){ p.forEach(function(ref){ (ix[ref] = ix[ref] || []).indexOf(gi) < 0 && ix[ref].push(gi); }); });
+  });
+  MUT.idx = ix; return ix;
+}
+function mutText(ref){
+  const d = SR && SR.data; if(!d) return '';
+  const parts = String(ref).split(':'); const s = +parts[0], a = +parts[1];
+  let off = 0; for(let i=0;i<s-1;i++) off += (AY_COUNT[i]||0);
+  return d[off + a - 1] || '';
+}
+/* The comparison reads the letters, never the vowels: a shadda, a madda or a hamza seat is
+   not a difference worth a mark. The words themselves are always drawn exactly as the
+   mushaf has them - only the matching is normalised. */
+function mutNorm(w){
+  return String(w)
+    .replace(/[\u0640\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/g, '')
+    .replace(/[\u0622\u0623\u0625\u0671-\u0673]/g, '\u0627')
+    .replace(/\u0649/g, '\u064a')
+    .replace(/\u0624/g, '\u0648')
+    .replace(/\u0626/g, '\u064a');
+}
+function mutDiff(a, b){
+  const A = (a||'').split(/\s+/).filter(Boolean), B = (b||'').split(/\s+/).filter(Boolean);
+  const An = A.map(mutNorm), Bn = B.map(mutNorm);
+  /* a lone waqf mark is its own token in this text; it carries no letters, so it is never
+     compared and never marked */
+  const ai = [], bi = [];
+  An.forEach(function(t,i){ if(t) ai.push(i); });
+  Bn.forEach(function(t,i){ if(t) bi.push(i); });
+  const n = ai.length, m = bi.length;
+  const dp = []; for(let i=0;i<=n;i++) dp.push(new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--)
+    dp[i][j] = (An[ai[i]] === Bn[bi[j]]) ? dp[i+1][j+1] + 1 : Math.max(dp[i+1][j], dp[i][j+1]);
+  const oa = A.map(w=>({w:w, mark:false})), ob = B.map(w=>({w:w, mark:false}));
+  let i = 0, j = 0, marked = 0, shared = 0;
+  while(i<n && j<m){
+    if(An[ai[i]] === Bn[bi[j]]){ i++; j++; shared++; }
+    else if(dp[i+1][j] >= dp[i][j+1]){ oa[ai[i]].mark = true; i++; }
+    else { ob[bi[j]].mark = true; j++; marked++; }
+  }
+  while(i<n){ oa[ai[i]].mark = true; i++; }
+  while(j<m){ ob[bi[j]].mark = true; j++; marked++; }
+  return { A: oa, B: ob, marked: marked, words: m, shared: shared };
+}
+function mutRefLabel(ref){
+  const parts = String(ref).split(':'); const s = +parts[0], a = +parts[1];
+  return (SURAHS[s-1] || '') + ' ' + arDigits(a);
+}
+function mutCards(){
+  const g = MUT.group || [];
+  if(!g.length) return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+  const shown = Math.max(2, Math.min(MUT.shown, g.length));
+  /* a card is unreadable when it is nearly all pill: those two are shown plain */
+  const tooMuch = function(marked, words){ return words >= 8 && (marked / words) > 0.5; };
+  const toks = function(t){ return t.split(/\s+/).filter(Boolean).map(w=>({w:w, mark:false})); };
+  const card = function(list){
+    return list.map(function(tk){ return tk.mark ? ('<em>' + tk.w + '</em>') : tk.w; }).join(' ');
+  };
+  const refBlock = function(ref, inner){
+    return '<div class="mut-ref"><span>' + mutRefLabel(ref) + '</span><i></i></div>' +
+           '<div class="mut-card">' + inner + '</div>';
+  };
+  const div = '<div class="mut-div"><i></i><b>ومتشابهتها</b><i></i></div>';
+  /* marks on the reference side: a word is marked there when it differs from the passage it is
+     being shown against, so «قال» against «قال ربّ» carries a mark in each card */
+  const refSide = function(ref, cmpTexts){
+    const t = toks(mutText(ref));
+    let hit = false;
+    cmpTexts.forEach(function(cmp){
+      const d = mutDiff(mutText(ref), cmp);
+      if(d.shared === 0) return;
+      d.A.forEach(function(tk, j){ if(tk.mark && t[j]){ t[j].mark = true; hit = true; } });
+    });
+    const count = t.filter(x=>x.mark).length;
+    return (hit && !tooMuch(count, t.length)) ? card(t) : mutText(ref);
+  };
+  const simSide = function(cmpText, t){
+    const d = mutDiff(cmpText, t);
+    return (d.shared === 0 || tooMuch(d.marked, d.words)) ? t : card(d.B);
+  };
+  let html = '<div class="mut-sub">' + g.map(function(p){ return mutRefLabel(p[0]); }).join(' · ') + '</div>';
+  /* passages of the same length pair up ayah by ayah: each ayah sits directly above the one
+     that resembles it, and the pair reads as one unit */
+  const paired = (g.length > 1 && g[0].length > 1 && g.every(function(p){ return p.length === g[0].length; }));
+  if(paired){
+    for(let i=0;i<g[0].length;i++){
+      if(i > 0) html += '<div class="mut-pairsep"></div>';
+      const vis = [];
+      for(let k=1;k<shown;k++) vis.push(mutText(g[k][i]));
+      html += refBlock(g[0][i], refSide(g[0][i], vis));
+      for(let k=1;k<shown;k++){
+        html += div + refBlock(g[k][i], simSide(mutText(g[0][i]), mutText(g[k][i])));
+      }
+    }
+  } else {
+    const vis = [];
+    for(let k=1;k<shown;k++) vis.push(g[k].map(mutText).join(' '));
+    g[0].forEach(function(ref){ html += refBlock(ref, refSide(ref, vis)); });
+    for(let k=1;k<shown;k++){
+      if(k === 1 && g[0].length > 1) html += div;
+      g[k].forEach(function(ref, i){
+        const cmp = (g[0].length === g[k].length && g[0][i]) ? mutText(g[0][i]) : g[0].map(mutText).join(' ');
+        html += refBlock(ref, simSide(cmp, mutText(ref)));
+      });
+    }
+  }
+  const left = g.length - shown;
+  if(left > 0) html += '<button class="mut-more" id="mutMore">+' + arDigits(left) + ' متشابهة</button>';
+  return html;
+}
+/* the reveal line answers a tap and a lift, wherever the cards are drawn */
+function mutWire(scope){
+  const root = scope || document;
+  const more = root.querySelector('#mutMore');
+  if(!more) return;
+  let y0 = null;
+  more.addEventListener('click', mutReveal);
+  more.addEventListener('touchstart', function(e){ const t = e.touches[0]; y0 = t ? t.clientY : null; }, {passive:true});
+  more.addEventListener('touchend', function(e){
+    const t = e.changedTouches[0];
+    if(y0 != null && t && (y0 - t.clientY) > 16) mutReveal();
+    y0 = null;
+  }, {passive:true});
+}
+function mutPaint(){
+  const body = document.getElementById('mutBody'); if(!body) return;
+  body.innerHTML = mutCards();
+  body.scrollTop = 0;
+  mutWire(body);
+}
+async function mutOpen(s, a){
+  if(!s || !a) return;
+  if(!(SR && SR.data)){ try{ await srLoadText(); }catch(e){} }
+  const d = await mutLoad();
+  if(!d){ toast('ملف المتشابهات مش موجود'); return; }
+  const ids = mutIndex()[s + ':' + a] || [];
+  MUT.s = s; MUT.a = a; MUT.shown = 2;
+  MUT.group = ids.length ? d.g[ids[0]] : null;
+  if(!MUT.group){ toast('ما فيش متشابهات محفوظة للآية دي'); return; }
+  mutPaint();
+  const w = document.getElementById('mutSheet'); if(w) w.classList.add('open');
+  const b = document.getElementById('mutBody'); if(b) b.scrollTop = 0;
+}
+function mutReveal(){
+  if(!MUT.group) return;
+  if(MUT.shown >= MUT.group.length) return;
+  MUT.shown = MUT.group.length;
+  if(TS.mode === 'mut' && TS.open) tsPaint(); else mutPaint();
+}
+window.mutOpen = mutOpen; window.mutReveal = mutReveal;
 function tsClose(){ TS.open = false; TS.jump = null; TS.focusAyah = null; $('#tsWrap').classList.remove('open'); $('#ts').style.transform=''; $('#ts').style.transition=''; }
 async function tsAll(){
   const btn = $('#tsDl');
@@ -4967,6 +5266,56 @@ window.bmJump = bmJump;
 bmPaint();
 
 window.tgOpen = tgOpen;
+
+/* ---------- «متشابهات» wiring ---------- */
+(function(){
+  const row = document.getElementById('tsMut');
+  if(row) row.addEventListener('click', function(){ tsSetMode('mut'); });
+  const wrap = document.getElementById('mutSheet');
+  if(wrap) wrap.addEventListener('click', function(e){ if(e.target === wrap) wrap.classList.remove('open'); });
+  /* the control lights while the view is open and goes dark when it closes - watched on the
+     sheet's own class so every way of closing it is covered */
+  /* a lift from the header above the cards reveals the rest too - only upward counts, so the
+     sheet's own pull-down-to-close is untouched, and the line stays tappable */
+  function bindLift(el){
+    if(!el) return;
+    let y0 = null;
+    el.addEventListener('touchstart', function(e){ const t = e.touches[0]; y0 = t ? t.clientY : null; }, {passive:true});
+    el.addEventListener('touchend', function(e){
+      const t = e.changedTouches[0];
+      if(y0 != null && t && (y0 - t.clientY) > 18) mutReveal();
+      y0 = null;
+    }, {passive:true});
+  }
+  /* inside the tafsir sheet the top strip is the handle she lifts from; the sheet's own
+     pull-down only engages on a downward move, so this never fights closing */
+  function bindSheetLift(el){
+    if(!el) return;
+    let y0 = null;
+    el.addEventListener('touchstart', function(e){ const t = e.touches[0]; y0 = t ? t.clientY : null; }, {passive:true});
+    el.addEventListener('touchend', function(e){
+      const t = e.changedTouches[0];
+      if(y0 != null && t && (y0 - t.clientY) > 18 && typeof TS !== 'undefined' && TS.mode === 'mut') mutReveal();
+      y0 = null;
+    }, {passive:true});
+  }
+  bindSheetLift(document.getElementById('tsGrip'));
+  bindSheetLift(document.getElementById('tsSeg'));
+  bindLift(document.querySelector('.mut-head'));
+  bindLift(document.getElementById('mutSub'));
+  bindLift(document.querySelector('.mut-sheet .grip'));
+  const more = document.getElementById('mutMore');
+  if(more){
+    let y0 = null;
+    more.addEventListener('click', mutReveal);
+    more.addEventListener('touchstart', function(e){ const t = e.touches[0]; y0 = t ? t.clientY : null; }, {passive:true});
+    more.addEventListener('touchend', function(e){
+      const t = e.changedTouches[0];
+      if(y0 != null && t && (y0 - t.clientY) > 16){ mutReveal(); }
+      y0 = null;
+    }, {passive:true});
+  }
+})();
 window.tgOpenPage = tgOpenPage;
 window.openSearch = openSearch;
 window.closeSearch = closeSearch;
