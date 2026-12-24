@@ -1057,6 +1057,7 @@ html[data-layout="night"] .mut-card em{color:#ffeecb;
 .ts-x{font-size:13px;line-height:1.9;color:var(--ink);text-align:right}
 .ts-msg{font-size:12.5px;color:var(--muted);text-align:center;padding:22px 0}
 .mut-retry{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#tsBody.mut-empty{display:flex;align-items:center;justify-content:center}
 .ts-foot{flex:0 0 auto;padding:9px 18px 12px;border-top:1px solid var(--line)}
 .ts-dl{width:100%;padding:11px;border-radius:13px;border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);
   color:var(--gold);font-size:12.5px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
@@ -1400,7 +1401,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.00</div>
+      <div class="foot">v2.01</div>
     </div>
   </div>
 
@@ -4475,7 +4476,7 @@ function tsPaint(){
       }
     });
   } else if(TS.mode==='mut'){
-    out.push(mutCards());
+    out.push(mutListHtml());
   } else {
     ayahs.forEach(([s,a])=>{
       const su = TS.gdata && TS.gdata.surahs && TS.gdata.surahs[String(s)];
@@ -4486,8 +4487,26 @@ function tsPaint(){
     });
   }
   body.innerHTML = out.join('');
+  /* an empty متشابهات view must read as an answer, not as a blank sheet: the message keeps the
+     sheet at a readable height instead of it collapsing to a strip with only the pill */
+  if(TS.mode === 'mut'){
+    body.style.minHeight = '38vh';
+    if(!body.querySelector('.mut-card') && !body.querySelector('.ts-msg'))
+      body.innerHTML = '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+    /* with no cards the answer sits in the middle of the space, not as a caption at the top */
+    body.classList.toggle('mut-empty', !body.querySelector('.mut-card'));
+  } else {
+    body.style.minHeight = '';
+    body.classList.remove('mut-empty');
+  }
   body.scrollTop = 0;
-  if(TS.mode === 'mut') mutWire(body);
+  if(TS.mode === 'mut'){
+    mutWire(body); mutListWire(body); mutListLazy(body);
+    if(MUT.listMode !== 'all' && TS.focusAyah){
+      const bl = body.querySelector('.mut-block[data-a="' + TS.focusAyah + '"]');
+      if(bl) body.scrollTop = Math.max(0, tsTopOf(bl) - 8);
+    }
+  }
   const focus = TS.jump ? TS.jump.ayah : TS.focusAyah;
   const idx = $('#tsIdx');
   if(idx){
@@ -4532,13 +4551,15 @@ async function tsLoad(){
   const ayahs = tsAyahs();
   const surahs = [...new Set(ayahs.map(x=>x[0]))];
   TS.loading = true; tsPaint();
-  if(TS.mode==='tafsir'){
-    for(const s of surahs){ if(!TS.tcache[s]) TS.tcache[s] = await tsGet(s); }
-  } else if(TS.mode==='mut'){
-    await mutModeLoad();
-  } else {
-    await ghAll();
-  }
+  try{
+    if(TS.mode==='tafsir'){
+      for(const s of surahs){ if(!TS.tcache[s]) TS.tcache[s] = await tsGet(s); }
+    } else if(TS.mode==='mut'){
+      await mutModeLoad();
+    } else {
+      await ghAll();
+    }
+  } catch(e){}
   TS.loading = false; tsPaint();
 }
 function tsSetMode(m){
@@ -4555,7 +4576,8 @@ function tsOpen(){
 /* ---------- «متشابهات»: نفس الآية والآيات اللي بتتشابه معاها ----------
    البيانات من مجموعة Quran_Mutashabihat_Data (CC0)، ملف في هيكل التطبيق زي gharib.json،
    والفرق بيتحسب من نص المصحف اللي في التطبيق نفسه، فمفيش نص تاني للقرآن بيتحمّل. */
-const MUT = {data:null, loading:false, idx:null, idxOf:null, p:null, group:null, shown:2, s:0, a:0};
+const MUT = {data:null, loading:false, idx:null, idxOf:null, p:null, group:null, shown:2, s:0, a:0,
+  listMode:'surah', map:null, mapOf:null, listQueue:[]};
 /* One attempt at a time, and everyone who asks while it runs waits for that same attempt -
    returning null to a second caller is what drew the empty state on a slow phone. The
    network is asked first, so a file uploaded after the app was installed is picked up at
@@ -4595,11 +4617,20 @@ function mutIndex(){
   });
   MUT.idxOf = MUT.data; MUT.idx = ix; return ix;
 }
+/* The text file glues the basmala to the front of a surah's first ayah. The mushaf draws it
+   on its own line, so it is never part of the ayah in a card and never counts in the
+   comparison. الفاتحة آية ١ is the basmala itself, and التوبة has none. */
+function mutStripBasmala(t, s, a){
+  if(a !== 1 || s === 1 || s === 9) return t;
+  const w = String(t).split(/\s+/);
+  if(w.length > 4 && mutNorm(w[0]) === '\u0628\u0633\u0645') return w.slice(4).join(' ');
+  return t;
+}
 function mutText(ref){
   const d = SR && SR.data; if(!d) return '';
   const parts = String(ref).split(':'); const s = +parts[0], a = +parts[1];
   let off = 0; for(let i=0;i<s-1;i++) off += (AY_COUNT[i]||0);
-  return d[off + a - 1] || '';
+  return mutStripBasmala((d[off + a - 1] || '').replace(/^\uFEFF/, ''), s, a);
 }
 /* The comparison reads the letters, never the vowels: a shadda, a madda or a hamza seat is
    not a difference worth a mark. The words themselves are always drawn exactly as the
@@ -4633,16 +4664,192 @@ function mutDiff(a, b){
   }
   while(i<n){ oa[ai[i]].mark = true; i++; }
   while(j<m){ ob[bi[j]].mark = true; j++; marked++; }
+  /* the alignment is greedy, so a tie can mark a word the other passage carries just as often.
+     Such a word is not a difference: it is cleared on both sides before anything is drawn. */
+  const countIn = function(list, w){ let k = 0; for(let q=0;q<list.length;q++) if(list[q] === w) k++; return k; };
+  oa.forEach(function(tk){
+    if(!tk.mark) return;
+    const w = mutNorm(tk.w);
+    if(countIn(Bn, w) >= countIn(An, w)) tk.mark = false;
+  });
+  ob.forEach(function(tk){
+    if(!tk.mark) return;
+    const w = mutNorm(tk.w);
+    if(countIn(An, w) >= countIn(Bn, w)) tk.mark = false;
+  });
+  marked = ob.filter(function(tk){ return tk.mark; }).length;
   return { A: oa, B: ob, marked: marked, words: m, shared: shared };
 }
 function mutRefLabel(ref){
   const parts = String(ref).split(':'); const s = +parts[0], a = +parts[1];
   return (SURAHS[s-1] || '') + ' ' + arDigits(a);
 }
+/* ---------- the surah-ordered list: متشابهات السورة كلها، سورة ورا سورة ---------- */
+const MUT_MUQ = {'ا':1,'ل':1,'م':1,'ن':1,'ص':1,'ق':1,'ط':1,'ه':1,'ي':1,'س':1,'ح':1,'ع':1,'ك':1,'ر':1,
+  'الم':1,'المص':1,'المر':1,'الر':1,'كهيعص':1,'طه':1,'طسم':1,'طس':1,'يس':1,'حم':1,'عسق':1,'حمعسق':1};
+function mutToks(t){ return String(t).split(/\s+/).map(mutNorm).filter(Boolean); }
+/* a passage is one entry of a group: one ayah, or a run of ayahs kept together */
+function mutPassageText(refs){ return (refs || []).map(mutText).join(' '); }
+/* a member is listed under an ayah only when it shares real wording with it: at least one word
+   of two letters or more that is not a muqatta'a letter, and a card whose marks stay readable */
+function mutKeep(a, b){
+  const A = mutToks(a), B = mutToks(b);
+  if(!A.length || !B.length) return false;
+  const seen = {}; B.forEach(function(w){ seen[w] = 1; });
+  let real = 0;
+  A.forEach(function(w){ if(seen[w] && w.length >= 2 && !MUT_MUQ[w]) real++; });
+  if(!real) return false;
+  const d = mutDiff(a, b);
+  if(!d.shared) return false;
+  if(d.words >= 8 && (d.marked / d.words) > 0.5) return false;
+  return true;
+}
+/* byS: every block that touches the surah, anchored on its ayah (the light tap)
+   onceS: every block once, under its earliest surah (the long press) */
+function mutMap(){
+  if(MUT.map && MUT.mapOf === MUT.data) return MUT.map;
+  const byS = {}, onceS = {}, done = {};
+  const srcs = (MUT.data && MUT.data.s) || [];
+  /* a group taken from a book is shown as it stands; the wording-only groups are the ones the
+     shared-wording filter is allowed to thin out. Cited groups go first so that a repeated
+     group keeps its cited copy rather than its wording-only twin. */
+  const groups = (MUT.data && MUT.data.g || []).map(function(g, gi){
+    const src = srcs[gi] || [];
+    return {g:g, cited:src.some(function(t){ return t !== 'w'; })};
+  });
+  groups.sort(function(a, b){ return (b.cited ? 1 : 0) - (a.cited ? 1 : 0); });
+  groups.forEach(function(item){
+    const g = item.g, cited = item.cited;
+    const key = g.map(function(p){ return p.join('+'); }).sort().join('|');
+    if(done[key]) return;
+    done[key] = 1;
+    const texts = g.map(mutPassageText);
+    const surahs = g.map(function(p){ return p.map(function(r){ return +String(r).split(':')[0]; }); });
+    const first = Math.min.apply(null, [].concat.apply([], surahs));
+    g.forEach(function(p, i){
+      const kept = g.filter(function(x, j){
+        if(j === i) return false;
+        return cited ? true : mutKeep(texts[i], texts[j]);
+      });
+      if(!kept.length) return;
+      const e = {refs:p, kept:kept, a:Math.min.apply(null, p.map(function(r){ return +String(r).split(':')[1]; }))};
+      const mine = {};
+      surahs[i].forEach(function(su){
+        if(mine[su]) return;
+        mine[su] = 1;
+        (byS[su] = byS[su] || []).push(e);
+        if(su === first) (onceS[su] = onceS[su] || []).push(e);
+      });
+    });
+  });
+  [byS, onceS].forEach(function(d){
+    Object.keys(d).forEach(function(k){ d[k].sort(function(x, y){ return x.a - y.a; }); });
+  });
+  MUT.map = {byS:byS, onceS:onceS}; MUT.mapOf = MUT.data;
+  return MUT.map;
+}
+function mutBlockHtml(e, shown){
+  const tooMuch = function(m, w){ return w >= 8 && (m / w) > 0.5; };
+  const toks = function(t){ return t.split(/\s+/).filter(Boolean).map(function(w){ return {w:w, mark:false}; }); };
+  const card = function(list){ return list.map(function(tk){ return tk.mark ? '<em>' + tk.w + '</em>' : tk.w; }).join(' '); };
+  const refBlock = function(ref, inner){
+    return '<div class="mut-ref"><span>' + mutRefLabel(ref) + '</span><i></i></div><div class="mut-card">' + inner + '</div>';
+  };
+  const vis = e.kept.slice(0, Math.max(1, shown - 1));
+  /* a word is marked on the reference side only when it differs from every passage listed under
+     it: if one of them carries the same word, it is not a difference and stays plain */
+  const refSide = function(ref){
+    const t = toks(mutText(ref)); let hit = false;
+    const count = t.map(function(){ return 0; });
+    let compared = 0;
+    vis.forEach(function(mp){
+      const d = mutDiff(mutText(ref), mutPassageText(mp));
+      if(d.shared === 0) return;
+      compared++;
+      d.A.forEach(function(tk, j){ if(tk.mark && count[j] !== undefined) count[j]++; });
+    });
+    if(!compared) return mutText(ref);
+    t.forEach(function(tk, j){ if(count[j] === compared){ tk.mark = true; hit = true; } });
+    const c = t.filter(function(x){ return x.mark; }).length;
+    return (hit && !tooMuch(c, t.length)) ? card(t) : mutText(ref);
+  };
+  /* the member card is compared against the ayah it is listed under, so a word that differs
+     carries its mark on whichever side it falls */
+  const anchorText = mutPassageText(e.refs);
+  const simSide = function(ref){
+    const d = mutDiff(anchorText, mutText(ref));
+    return (d.shared === 0 || tooMuch(d.marked, d.words)) ? mutText(ref) : card(d.B);
+  };
+  let html = '';
+  e.refs.forEach(function(r){ html += refBlock(r, refSide(r)); });
+  vis.forEach(function(mp){
+    html += '<div class="mut-div"><i></i><b>ومتشابهتها</b><i></i></div>';
+    mp.forEach(function(r){ html += refBlock(r, simSide(r)); });
+  });
+  const left = e.kept.length - vis.length;
+  if(left > 0) html += '<button class="mut-more2" data-anchor="' + e.refs[0] + '">+' + arDigits(left) + ' متشابهة</button>';
+  return html;
+}
+function mutListSection(su, entries){
+  let h = '<div class="ts-div mut-suradv"><span class="ts-div-p">سورة ' + (SURAHS[su-1] || '') + '</span></div>';
+  entries.forEach(function(e){ h += '<div class="mut-block" data-a="' + e.a + '">' + mutBlockHtml(e, MUT.shown) + '</div>'; });
+  return h;
+}
+function mutListSrc(){
+  const map = mutMap();
+  return (MUT.listMode === 'all') ? map.onceS : map.byS;
+}
+function mutListHtml(){
+  const src = mutListSrc();
+  const cur = (typeof TG !== 'undefined' && TG.surah) ? TG.surah : 1;
+  const all = (MUT.listMode === 'all');
+  let queue = Object.keys(src).map(Number).sort(function(a, b){ return a - b; });
+  if(!all) queue = queue.filter(function(su){ return su === cur; });
+  MUT.listQueue = queue.slice();
+  let html = '';
+  for(let n = 0; n < 3 && MUT.listQueue.length; n++){
+    const su = MUT.listQueue.shift();
+    html += mutListSection(su, src[su]);
+  }
+  if(!html) html = all ? '<div class="ts-msg">الآية دي ملهاش متشابهات في كتب المتشابهات</div>'
+                       : '<div class="ts-msg">الآية دي ملهاش متشابهات في كتب المتشابهات</div>';
+  return html;
+}
+function mutListWire(root){
+  if(!root) return;
+  root.querySelectorAll('.mut-more2').forEach(function(b){
+    if(b.dataset.wired) return;
+    b.dataset.wired = '1';
+    b.addEventListener('click', function(){
+      const anchor = b.getAttribute('data-anchor');
+      const src = mutListSrc();
+      let found = null;
+      Object.keys(src).forEach(function(k){ src[k].forEach(function(x){ if(x.refs[0] === anchor) found = x; }); });
+      const block = b.parentNode;
+      if(found && block){ block.innerHTML = mutBlockHtml(found, 99); mutListWire(block); }
+    });
+  });
+}
+function mutListLazy(body){
+  if(!body || body.dataset.lazy) return;
+  body.dataset.lazy = '1';
+  body.addEventListener('scroll', function(){
+    if(!MUT.listQueue.length) return;
+    if(body.scrollTop + body.clientHeight < body.scrollHeight - 400) return;
+    const src = mutListSrc();
+    const su = MUT.listQueue.shift();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = mutListSection(su, src[su]);
+    while(wrap.firstChild) body.appendChild(wrap.firstChild);
+    mutListWire(body);
+  }, {passive:true});
+}
 function mutCards(){
   if(!MUT.data) return '<div class="ts-msg mut-retry" id="mutRetry">مش قادرين نحمّل ملف المتشابهات — دوس هنا تاني</div>';
   const g = MUT.group || [];
   if(!g.length) return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+  if(!g.some(function(p){ return p.some(function(r){ return mutText(r); }); }))
+    return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
   const shown = Math.max(2, Math.min(MUT.shown, g.length));
   /* a card is unreadable when it is nearly all pill: those two are shown plain */
   const tooMuch = function(marked, words){ return words >= 8 && (marked / words) > 0.5; };
@@ -5294,7 +5501,26 @@ window.tgOpen = tgOpen;
 /* ---------- «متشابهات» wiring ---------- */
 (function(){
   const row = document.getElementById('tsMut');
-  if(row) row.addEventListener('click', function(){ tsSetMode('mut'); });
+  if(row){
+    let lp = null, held = false;
+    row.addEventListener('touchstart', function(){
+      held = false;
+      if(lp) clearTimeout(lp);
+      lp = setTimeout(function(){
+        lp = null; held = true; MUT.listMode = 'all'; tsSetMode('mut');
+        /* the click that may follow the release belongs to this long press, not to a new tap */
+        setTimeout(function(){ held = false; }, 700);
+      }, 480);
+    }, {passive:true});
+    ['touchend','touchcancel','touchmove'].forEach(function(ev){
+      row.addEventListener(ev, function(){ if(lp){ clearTimeout(lp); lp = null; } }, {passive:true});
+    });
+    row.addEventListener('click', function(){
+      if(held){ held = false; return; }
+      MUT.listMode = 'surah';
+      tsSetMode('mut');
+    });
+  }
   const wrap = document.getElementById('mutSheet');
   if(wrap) wrap.addEventListener('click', function(e){ if(e.target === wrap) wrap.classList.remove('open'); });
   /* the control lights while the view is open and goes dark when it closes - watched on the
