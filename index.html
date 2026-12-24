@@ -1420,7 +1420,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.05</div>
+      <div class="foot">v2.07</div>
     </div>
   </div>
 
@@ -4852,14 +4852,16 @@ function mutBlockHtml(e, shown, open){
       const q = String(r).split(':'); return (+q[0]) * 1000 + (+q[1] || 0);
     }));
   };
-  const vis = e.kept.slice().sort(function(a, b){ return ord(a) - ord(b); }).slice(0, open ? e.kept.length : 1);
+  const vis = e.kept.slice().sort(function(a, b){ return ord(a) - ord(b); }).slice(0, open ? e.kept.length : 0);
   /* a word is marked on the reference side only when it differs from every passage listed under
      it: if one of them carries the same word, it is not a difference and stays plain */
   const refSide = function(ref){
     const t = toks(mutText(ref)); let hit = false;
     const count = t.map(function(){ return 0; });
     let compared = 0;
-    vis.forEach(function(mp){
+    /* the ayah is marked against every passage it is compared with, not only the ones on screen,
+       so a block keeps its marks whether it is open or closed */
+    e.kept.forEach(function(mp){
       const d = mutDiff(mutText(ref), mutPassageText(mp));
       if(d.shared === 0) return;
       compared++;
@@ -4881,9 +4883,9 @@ function mutBlockHtml(e, shown, open){
   e.refs.forEach(function(r){ html += refBlock(r, refSide(r)); });
   /* the toggle sits directly under the ayah, and the similars sit under the toggle */
   const total = e.kept.length;
-  if(total > 1)
+  if(total >= 1)
     html += '<button class="mut-more2' + (open ? ' mut-less' : '') + '" data-anchor="' + e.refs[0] + '">' +
-      (open ? 'إخفاء' : '+' + arDigits(total - 1) + ' متشابهة') + '</button>';
+      (open ? 'إخفاء' : '+' + arDigits(total) + ' متشابهة') + '</button>';
   if(vis.length){
     html += '<div class="mut-sims">';
     vis.forEach(function(mp){ mp.forEach(function(r){ html += refBlock(r, simSide(r)); }); });
@@ -4923,7 +4925,7 @@ function mutToggleBlock(block, anchor, open){
   const src = mutListSrc();
   let found = null;
   Object.keys(src).forEach(function(k){ src[k].forEach(function(x){ if(x.refs[0] === anchor) found = x; }); });
-  if(!found || found.kept.length <= 1) return;
+  if(!found || !found.kept.length) return;
   block.dataset.open = open ? '1' : '';
   block.innerHTML = mutBlockHtml(found, MUT.shown, !!open);
   mutListWire(block); mutFitMarks(block);
