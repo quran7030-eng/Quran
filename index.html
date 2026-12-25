@@ -1473,7 +1473,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.23</div>
+      <div class="foot">v2.24</div>
     </div>
   </div>
 
@@ -3285,7 +3285,11 @@ async function loadSaved(n){
   if(!rec || !rec.blob){
     /* downloaded ayah by ayah in معًا: the same surah, glued in memory */
     try{ rec = await surahFromAyahs(rid, n); }catch(e){ rec = null; }
-    if(rec) S.sizes[keyOf(rid,n)] = rec.size;
+    if(rec){
+      S.sizes[keyOf(rid,n)] = rec.size;
+      if(!S.saved.has(keyOf(rid,n))){ S.saved.add(keyOf(rid,n)); S.derived.add(keyOf(rid,n)); }
+      try{ refreshRows(); updateDlRow(); }catch(e){}
+    }
   }
   if(!rec || !rec.blob) return;
   if(S.surah!==n || S.reciter!==rid) return;
@@ -3790,7 +3794,7 @@ const AY_COUNT = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,
       });
       Object.keys(cntBy).forEach(function(key){
         const n = +key.split('/')[1];
-        const need = (AY_COUNT[n-1] || 0) + ((n !== 1 && n !== 9) ? 1 : 0);
+        const need = AY_COUNT[n-1] || 0;
         if(need && cntBy[key] >= need){ S.saved.add(key); S.derived.add(key); }
       });
     })();
@@ -4071,6 +4075,8 @@ async function surahFromAyahs(rid, n){
   const cnt = AY_COUNT[n-1] || 0;
   if(!cnt) return null;
   const names = [];
+  /* the basmala is a bonus: معًا downloads the ayahs and never a basmala record, so a missing
+     one must not stop the surah from playing */
   if(n !== 1 && n !== 9) names.push(0);
   for(let i=1;i<=cnt;i++) names.push(i);
   const parts = [], index = []; let total = 0;
@@ -4078,7 +4084,10 @@ async function surahFromAyahs(rid, n){
     const k = names[i];
     let rec = null;
     try{ rec = await idbGet(ayKey(rid, n, k)); }catch(e){ return null; }
-    if(!rec || !rec.blob || !rec.blob.size) return null;
+    if(!rec || !rec.blob || !rec.blob.size){
+      if(k === 0) continue;                     /* no basmala stored: the ayahs still play */
+      return null;
+    }
     index.push({k:k, off:total, size:rec.blob.size});
     parts.push(rec.blob); total += rec.blob.size;
   }
@@ -4324,7 +4333,14 @@ async function tgFetchThenPlay(missing, sizeTxt){
   /* the surah is now on the device in one store: استماع shows it saved from here on */
   try{
     const k = keyOf(S.reciter, TG.surah);
-    if(!S.saved.has(k)){ S.saved.add(k); S.derived.add(k); refreshRows(); updateDlRow(); }
+    if(!S.saved.has(k)){
+      /* only a complete surah counts: every ayah of it, whatever range she downloaded */
+      const cnt = AY_COUNT[TG.surah-1] || 0;
+      let have = 0;
+      const keys = await idbKeys();
+      for(const kk of (keys||[])) if(String(kk).indexOf('ay:' + S.reciter + ':' + TG.surah + ':') === 0) have++;
+      if(cnt && have >= cnt){ S.saved.add(k); S.derived.add(k); refreshRows(); updateDlRow(); }
+    }
   }catch(e){}
   tgClearSay();
   TG.cycle = 0; TG.idx = 0;
