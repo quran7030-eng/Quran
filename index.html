@@ -1003,6 +1003,15 @@ html[data-layout="night"] .ptsm-p{background:#0d0f12}
 /* the line guide: one hairline per hidden line, the same step under the paper as
    Tarteel draws it - 15/255 - and one device pixel thick, so it is scaled down
    from a single CSS pixel instead of being rounded up to a visible rule */
+/* Her own long press copies one ayah, so the browser's own image menu, its selection callout
+   and its drag ghost must never come up over the mushaf page. The image itself takes no
+   pointer events: the finger belongs to the page, which is what carries the gesture. */
+.pgwrap,.pgwrap img,#pgTsm,#pgTsm img,#ayahHl{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;-moz-user-select:none;user-select:none;
+  -webkit-user-drag:none;
+}
+.pgwrap img,#pgTsm img{pointer-events:none}
 .ptsm-r{position:absolute;height:1px;transform:scaleY(.34);transform-origin:top left;background:#f0f0f0}
 html[data-layout="night"] .ptsm-r{background:#1c1f24}
 .pgfoot .ptsm-eye{position:absolute;top:50%;left:10px;right:auto;transform:translateY(-50%);width:36px;height:36px;
@@ -1464,7 +1473,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.21</div>
+      <div class="foot">v2.23</div>
     </div>
   </div>
 
@@ -1599,7 +1608,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
       </div>
     </div>
     <div class="tg-stage">
-      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div><div id="pgTsm" aria-hidden="true"></div></div>
+      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt="" draggable="false"><div id="ayahHl" aria-hidden="true"></div><div id="pgTsm" aria-hidden="true"></div></div>
       <div class="pgfoot"><button class="ic ptsm-eye" id="ptsmEye" aria-label="أخف الكلمات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button><span class="pgcart" id="tgCart">١</span><button class="ic book foot" id="tgSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button></div>
       <div id="backCover" aria-hidden="true">
         <div class="msh">
@@ -3114,6 +3123,28 @@ async function copyAyah(s, a){
   toast(ok ? 'تم النسخ' : 'ما قدرنا ننسخ');
 }
 window.copyAyah = copyAyah;
+/* the same press also sets where the sound begins: that ayah's first word, so she never has to
+   start at the top of the page. Nothing is started here by itself — if something is already
+   playing it carries on from that ayah, and if nothing is playing the play button starts there.
+   No page turn and no sheet: the page stays exactly where she is reading. */
+function playFromAyah(s, a){
+  if(typeof TG === 'undefined' || !TG.open) return;
+  TG.surah = s;
+  TG.from = a;
+  if(!TG.to || TG.to < a) TG.to = tgAyahCount(s);
+  TG.list = []; for(let x=TG.from; x<=TG.to; x++) TG.list.push(x);
+  TG.idx = 0; TG.cycle = 0;
+  TG.rangeByHand = true;
+  if(TG.playing){ TG.pSurah = s; TG.parked = false; try{ tgPlayIndex(); }catch(e){} }
+  else { TG.hlAyah = a; try{ ayShow(a); }catch(e){} }
+}
+window.playFromAyah = playFromAyah;
+/* nothing on the mushaf surface may raise the browser's own menu: not the page, not the
+   covers, not the ornaments. Her long press is the only thing a press does there. */
+['#pgWrap','#pgTsm','#tg','#pgSheet'].forEach(function(sel){
+  const el = document.querySelector(sel); if(!el) return;
+  el.addEventListener('contextmenu', function(e){ e.preventDefault(); }, {passive:false});
+});
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
@@ -5703,7 +5734,7 @@ function tgLeaf(dir){
          happens — the press used to move the recitation and that is what she found annoying. */
       try{
         const hit = tgHitAyah(lpx, lpy);
-        if(hit) copyAyah(hit.s, hit.a);
+        if(hit){ copyAyah(hit.s, hit.a); playFromAyah(hit.s, hit.a); }
       }catch(e){}
     }, 480);
   };
