@@ -178,9 +178,11 @@ html[data-layout="night"] .sec-btn{border-color:color-mix(in srgb,var(--accent) 
 .sb-hit.live{pointer-events:auto}
 /* the two lists inside «معًا» sit in a card with a 16px inner margin: the bar keeps to that
    empty margin after the end of the row, clear of the names, and its thumb is shorter there */
-#tgSurahList{--sb-in:-6px;--sb-k:0.3045}
-#recList{--sb-in:-6px;--sb-k:0.1582}
-#srBody{--sb-in:8px;--sb-k:0.0772}
+#tgSurahList{--sb-in:-6px;--sb-k:0.406}            /* معًا sheet: thumb 12px */
+#recList{--sb-in:-6px;--sb-k:0.0627}                       /* استماع: thumb 22px */
+#recSheet.compact #recList{--sb-in:-6px;--sb-k:0.1356}     /* معًا: thumb 12px */
+#listScroll{--sb-in:12px;--sb-k:0.4218}   /* main surah list: thumb 22px */
+#srBody{--sb-in:12px;--sb-k:0.1887}
 html[data-layout="night"] .sb-thin{background:color-mix(in srgb,#e7cf9c 44%,transparent)}
 html[data-layout="night"] .sb-thin.drag{background:color-mix(in srgb,#f0dcae 66%,transparent)}
 /* ================= the mushaf cover: the face of قراءة and معًا =================
@@ -1584,7 +1586,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.28</div>
+      <div class="foot">v2.30</div>
     </div>
   </div>
 
