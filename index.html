@@ -726,51 +726,39 @@ html[data-layout="night"] .ic.book svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.
 .sheet-wrap.open{opacity:1;pointer-events:auto}
 .sheet{width:100%;max-width:540px;overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 18px calc(16px + env(safe-area-inset-bottom));transform:translateY(14px);transition:transform .24s cubic-bezier(.22,.61,.36,1);box-shadow:0 -12px 40px rgba(0,0,0,.18);max-height:78vh;display:flex;flex-direction:column;overscroll-behavior-y:contain}
 .sheet-wrap.open .sheet{transform:none}
-#recSheet .sheet{position:relative;overflow:hidden;overscroll-behavior-y:contain;
-  /* her rule: the reciter list wears the surah list's size - the same compact panel,
-     the same height and the same rounded corners, not a full-height sheet */
-  /* the exact footprint of the surah list: 186 wide, the same 464 tall, the same corners */
+/* the reciter sheet has two looks and they never mix: everywhere else it is the sheet she has
+   always had, and only inside «معًا» it wears the surah list's compact twin. The opener sets
+   #recSheet.compact, so استماع and the list keep exactly what they had. */
+#recSheet .sheet{position:relative;overflow:hidden;overscroll-behavior-y:contain;max-height:94vh;max-height:94dvh}
+#recSheet.compact .sheet{
+  /* the exact footprint of the surah list: 186 wide, the same height, the same corners */
   width:186px;min-width:186px;max-width:186px;padding:10px 16px 12px;border-radius:22px;
   max-height:58vh;max-height:58dvh}
-/* the panel opens exactly where the surah list opens: it belongs to the chip that called it,
-   so it drops from a control in the top half and rises from one in the bottom half, at the
-   same 10 px inset and the same 8 px gap the surah list uses */
+/* in «معًا» the panel opens exactly where the surah list opens: it takes the same anchor */
 #recSheet.anch{display:block;padding:0}
 #recSheet.anch .sheet{position:absolute;margin:0}
 #recSheet.anch-b .sheet{right:10px;left:auto;bottom:var(--anch-off,64px);top:auto}
 #recSheet.anch-t .sheet{left:10px;right:auto;top:var(--anch-off,64px);bottom:auto}
-/* the compact panel has no side gutter for the floating tools, so they take their own line
-   under the title instead of hanging outside the rounded edge */
-/* the two marks ride in the panel's top corner beside the heading, so they cost the list no
-   height at all and the heading stays exactly where it was */
-/* her rule: the favourites heart and the alphabetical sort sit one under the other, on one
-   vertical axis in the panel's top corner - the two marks she has always had, stacked */
-#recSheet .rec-tools{position:absolute;top:10px;left:10px;flex-direction:column;gap:7px;
+/* the compact panel has no side gutter for the two marks, so they ride in its top corner,
+   the heart above the sort, on one vertical axis */
+#recSheet.compact .rec-tools{position:absolute;top:10px;left:10px;flex-direction:column;gap:7px;
   justify-content:flex-start;margin:0;padding:0}
-#recSheet .rec-tools .rec-tool{width:28px;height:28px}
-#recSheet .rec-tools .rec-tool svg{width:16px;height:16px}
-/* the panel is the surah list's width, so the three filters have to share it: their own marks
-   come out of the pills and the pills tighten, otherwise the row runs off both edges */
-/* the stacked marks are 63 px tall, so the filter row starts under them and never runs into
-   them: the heading keeps its own centred line and the two filters keep the full width */
-#recSheet .filters{gap:8px;margin:34px 0 9px}
-#recSheet .sheet-title{padding:4px 0 6px}
-#recSheet .fbtn{padding:6px 16px;font-size:12.5px;gap:0}
-#recSheet .fbtn .sty{display:none}
-/* at the surah list's width a name and the two style discs no longer fit on one line, so the
-   name takes the row and the discs sit centred under it - every name stays whole, nothing is
-   clipped or shrunk, and the discs keep one fixed x down the whole list */
+#recSheet.compact .rec-tools .rec-tool{width:28px;height:28px}
+#recSheet.compact .rec-tools .rec-tool svg{width:16px;height:16px}
+/* two filters only in that panel, wide enough to breathe under the stacked marks */
+#recSheet.compact .filters{gap:8px;margin:34px 0 9px}
+#recSheet.compact .sheet-title{padding:4px 0 6px}
+#recSheet.compact .fbtn{padding:6px 16px;font-size:12.5px;gap:0}
+#recSheet.compact .fbtn .sty{display:none}
 /* the rows wear the surah list's own rhythm: the same 9 px inset, the same 16.5 px name and
    the same 49 px row, so the two panels read as one family */
-#recSheet .rec-row{flex-wrap:nowrap;justify-content:flex-start;gap:0;padding:13px 4px}
-#recSheet .rec-name{flex:1 1 auto;width:auto!important;text-align:right;font-size:16.5px;line-height:1.33;white-space:nowrap}
-#recSheet .rec-sp{display:none}
-/* her rule: no style marks on the rows at all - the two filters at the top are the only style
-   control, so the row is the sheikh's name and the whole width is his */
-#recSheet .rec-pair{display:none}
-/* the current sheikh is marked by his name, not by a mark that would need width beside it */
-#recSheet .rec-row .tick,#recSheet .rec-row .rec-fav{display:none}
-#recSheet .rec-row.on .rec-name{color:var(--gold)}
+#recSheet.compact .rec-row{flex-wrap:nowrap;justify-content:flex-start;gap:0;padding:13px 4px}
+#recSheet.compact .rec-name{flex:1 1 auto;width:auto!important;text-align:right;font-size:16.5px;line-height:1.33;white-space:nowrap}
+#recSheet.compact .rec-sp{display:none}
+/* no style marks on the rows in «معًا»: the two filters are the only style control there */
+#recSheet.compact .rec-pair{display:none}
+#recSheet.compact .rec-row .tick,#recSheet.compact .rec-row .rec-fav{display:none}
+#recSheet.compact .rec-row.on .rec-name{color:var(--gold)}
 /* تسميع: only التفسير والتكرار leave the bar. التشغيل stays exactly where it always is, dead
    centre and the biggest; القارئ keeps its own place on the right edge, centred in the bar's
    height now that the repeat is no longer under it; the eye and the book stay as they are -
@@ -1575,7 +1563,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.26</div>
+      <div class="foot">v2.27</div>
     </div>
   </div>
 
@@ -2006,15 +1994,19 @@ const THEMES = [
 function currentReciter(){ return RECITERS.find(r=>r.id===S.reciter) || RECITERS[0]; }
 const styleMark = (r, disc) => '<span class="sty'+(disc?' disc':'')+'">'+(r.sub==='مجود'?ICON.archJ:ICON.archM)+'</span>';
 S.filter = localStorage.getItem('hifzi.filter') || 'all';
+/* which look the sheet is wearing right now: true only while it is opened from «معًا» */
+let REC_COMPACT = false;
 function renderFilters(){
   const box = $('#recFilters'); if(!box) return;
-  /* two filters only: مرتل and مجوّد. With neither chosen the list is every sheikh, which is
-     how it opens, and tapping the chosen one again clears it back to that full list */
-  const items = [{f:'مرتل',label:'مرتل'},{f:'مجود',label:'مجود'}];
+  /* «معًا» carries two filters, مرتل and مجوّد, and tapping the chosen one again clears it back
+     to the full list. Everywhere else the sheet keeps the three pills it has always had. */
+  const items = REC_COMPACT
+    ? [{f:'مرتل',label:'مرتل'},{f:'مجود',label:'مجود'}]
+    : [{f:'all',label:'الكل'},{f:'مرتل',label:'مرتل'},{f:'مجود',label:'مجود'}];
   box.innerHTML = items.map(it=>
-    '<button class="fbtn '+(S.filter===it.f?'on':'')+'" data-f="'+it.f+'"><span>'+it.label+'</span></button>').join('');
+    '<button class="fbtn '+(S.filter===it.f?'on':'')+'" data-f="'+it.f+'">'+(it.f==='all'?'':styleMark({sub:it.f}, true))+'<span>'+it.label+'</span></button>').join('');
   box.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
-    S.filter = (S.filter===b.dataset.f) ? 'all' : b.dataset.f;
+    S.filter = (REC_COMPACT && S.filter===b.dataset.f) ? 'all' : b.dataset.f;
     localStorage.setItem('hifzi.filter', S.filter);
     buildReciterList();
   }));
@@ -2101,6 +2093,8 @@ function placeRecTools(){
   const box = document.getElementById('recTools'), list = document.getElementById('recList');
   if(!box || !list) return;
   const sheet = box.closest('.sheet'); if(!sheet) return;
+  /* in «معًا» the two marks are pinned by the stylesheet in the panel's top corner */
+  if(REC_COMPACT){ box.style.top = ''; return; }
   const sb = sheet.getBoundingClientRect();
   /* the pair is raised to the sheet's top: the heart sits on the heading's row, the sort mark
      under it, both in the left margin clear of the chips and clear of the list */
@@ -2177,10 +2171,10 @@ function buildReciterList(){
     b.addEventListener('pointercancel', lpStop, {passive:true});
     b.addEventListener('contextmenu', function(ev){ ev.preventDefault(); });
     b.addEventListener('click', ()=>{
-      /* with no marks on the row, the filter is what decides the style: inside مرتل a name
-         picks his مرتل voice, inside مجوّد his مجوّد one, and with neither filter the style
-         she is already on is kept */
-      const want = RECITERS.find(x=>x.name===r.name && x.sub===S.filter)
+      /* in «معًا», with no marks on the row, the filter decides the style: inside مرتل a name
+         picks his مرتل voice, inside مجوّد his مجوّد one. In the original sheet the marks are
+         still on the row, so the rule there is the one it always was. */
+      const want = (REC_COMPACT ? RECITERS.find(x=>x.name===r.name && x.sub===S.filter) : null)
                 || RECITERS.find(x=>x.name===r.name && x.sub===cur.sub)
                 || RECITERS.find(x=>x.name===r.name) || r;
       selectReciter(want.id);
@@ -3203,20 +3197,25 @@ $('#paletteBtn').addEventListener('click', ()=>{ buildThemeList(); buildBgList()
 /* the reciter list opens from the chip that called it, the way the surah list does */
 function openReciterSheet(fromSel){
   const sh = document.getElementById('recSheet'); if(!sh) return;
-  buildReciterList();
+  /* the surah-list look belongs to «معًا» only. Opened anywhere else the sheet is the one she
+     has always had: full width, from the bottom, with its own three filters and row marks. */
+  REC_COMPACT = (fromSel === '#tgRecChip');
+  sh.classList.toggle('compact', REC_COMPACT);
   sh.classList.remove('anch','anch-b','anch-t');
-  /* the two panels must open from the same point, so from the «معًا» bar the reciter list
-     takes its anchor from the book button the surah list already uses, not from its own chip */
-  let btn = fromSel ? document.querySelector(fromSel) : null;
-  if(fromSel === '#tgRecChip') btn = document.querySelector('#tgSurahBtn') || btn;
-  if(btn){
-    const r = btn.getBoundingClientRect();
-    if(r.top > window.innerHeight/2){
-      sh.classList.add('anch','anch-b');
-      sh.style.setProperty('--anch-off', Math.round(window.innerHeight - r.top + 8) + 'px');
-    }else{
-      sh.classList.add('anch','anch-t');
-      sh.style.setProperty('--anch-off', Math.round(r.bottom + 8) + 'px');
+  buildReciterList();
+  if(REC_COMPACT){
+    /* the two panels open from the same point, so the reciter list takes its anchor from the
+       book button the surah list already uses, not from its own chip */
+    const btn = document.querySelector('#tgSurahBtn') || document.querySelector(fromSel);
+    if(btn){
+      const r = btn.getBoundingClientRect();
+      if(r.top > window.innerHeight/2){
+        sh.classList.add('anch','anch-b');
+        sh.style.setProperty('--anch-off', Math.round(window.innerHeight - r.top + 8) + 'px');
+      }else{
+        sh.classList.add('anch','anch-t');
+        sh.style.setProperty('--anch-off', Math.round(r.bottom + 8) + 'px');
+      }
     }
   }
   openSheet('#recSheet');
