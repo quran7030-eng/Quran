@@ -895,7 +895,9 @@ html[data-theme="night"] .art-band .bg-d{opacity:.8}
 #tgRangeTop,#tgTafsirTop{display:none;width:38px;height:38px}
 #tgRangeTop svg{width:20px;height:20px}
 #tgTafsirTop svg{width:20px;height:20px}
-body.reading #tgTafsirTop,body.reading #tgRangeTop{display:flex}
+/* قراءة has no audio, so the ayah-range and repeat control does not belong in it at all: it
+   stays only in «معًا», whose own bar carries it, and in استماع's surah repeat */
+body.reading #tgTafsirTop{display:flex}
 .tg-bar .tg-disc{min-width:0}
 .tg-disc.tg-rep{font-size:14px;font-weight:600;letter-spacing:.2px;color:color-mix(in srgb,var(--gold) 92%,var(--ink));padding-top:1px}
 .tg-disc.tg-rep:disabled{opacity:.45}
@@ -1010,7 +1012,11 @@ html[data-layout="night"] .ptsm-r{background:#1c1f24}
 html[data-layout="night"] .pgfoot .ptsm-eye.on{color:#f0d9a6}
 /* while «تسميع» is running the page is hers to recite: no tafsir, no متشابهات, and no
    control that would take her out of the page */
-body.ptsm #tgTafsirChip,body.ptsm #tgTafsirTop,body.ptsm #tgCountChip{display:none}
+body.ptsm #tgTafsirChip,body.ptsm #tgTafsirTop,body.ptsm #tgCountChip,body.ptsm #tgRangeChip,body.ptsm #tgRangeTop{display:none}
+/* the ayah-range and repeat control exists only in «معًا»: قراءة has no audio of its own, and
+   تسميع hides everything anyway */
+body:not(.together) #tgRangeChip,body:not(.together) #tgRangeTop{display:none}
+body.ptsm #tgRangeChip,body.ptsm #tgRangeTop{display:none}
 html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow:inset 0 -1px 0 rgba(214,178,112,.22)}
 .tsm-all{display:block;width:44px;height:34px;margin:6px auto 10px;padding:0;border-radius:99px;
   border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
@@ -1263,7 +1269,7 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 .r-top .g{display:flex;align-items:center;gap:9px;min-width:0}
 .r-top .nm,.r-top .jz{min-width:0}
 .r-top .nm{font-family:"UH9",serif;font-size:19px;color:var(--ink);line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.r-top .jz{font-family:"UH9",serif;font-size:14.5px;color:var(--muted);line-height:1;word-spacing:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.r-top .jz{font-family:"UH9",serif;font-size:14.5px;color:var(--muted);line-height:1.75;padding:1px 0 2px;word-spacing:2px;white-space:nowrap;max-width:100%;overflow:visible;text-overflow:clip}
 .r-top .g{gap:8px}
 .r-top .ic{width:34px;height:34px}
 .tg-stage{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;margin:0;padding:0;touch-action:none}
@@ -1313,11 +1319,11 @@ html[data-layout="night"] .tg-disc.tg-rg.num .rgn{color:#f0d9a6}
 html[data-layout="night"] .pgwrap{background:var(--bg)}
 html[data-layout="night"] .pgfoot{background:var(--bg);border-top:0}
 html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-shadow:none;color:#dcb87c}
-.pgcart{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:56px;height:30px;padding:0 14px;
+.pgcart{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:56px;min-height:30px;height:auto;padding:2px 14px;
   border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);border-radius:9px;
   background:linear-gradient(180deg,rgba(255,255,255,.70),rgba(0,0,0,.035));
   box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.85);
-  color:var(--gold);font-size:19px;line-height:1}
+  color:var(--gold);font-size:19px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1458,7 +1464,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.14</div>
+      <div class="foot">v2.19</div>
     </div>
   </div>
 
@@ -2386,9 +2392,9 @@ function applyBrand(mode){
   window.setSectionActive = which => setActive(which==='together' ? t : a);
   paintSecIcons();
   setActive(a);
-  a.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'listen'; if(window.__restoreRef) window.__restoreRef('listen'); if(window.tgForceClose) window.tgForceClose(); document.body.classList.remove('reading'); setActive(a); if(window.faceHide) window.faceHide(); });
-  if(t) t.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'together'; if(window.__restoreRef) window.__restoreRef('together'); document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open')); document.body.classList.remove('reading'); setActive(t); if(window.faceArrive) window.faceArrive('together'); else if(window.tgOpen) window.tgOpen(S.surah || 1); });
-  b.addEventListener('click', ()=>{ if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'read'; if(window.__restoreRef) window.__restoreRef('read'); setActive(b); if(window.faceArrive) window.faceArrive('read'); else { document.body.classList.add('reading'); if(window.tgOpen) window.tgOpen(S.surah || 1); } });
+  a.addEventListener('click', ()=>{ document.body.classList.remove('together'); if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'listen'; if(window.__restoreRef) window.__restoreRef('listen'); if(window.tgForceClose) window.tgForceClose(); document.body.classList.remove('reading'); setActive(a); if(window.faceHide) window.faceHide(); });
+  if(t) t.addEventListener('click', ()=>{ document.body.classList.add('together'); if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'together'; if(window.__restoreRef) window.__restoreRef('together'); document.querySelectorAll('.sheet-wrap.open').forEach(x=>x.classList.remove('open')); document.body.classList.remove('reading'); setActive(t); if(window.faceArrive) window.faceArrive('together'); else if(window.tgOpen) window.tgOpen(S.surah || 1); });
+  b.addEventListener('click', ()=>{ document.body.classList.remove('together'); if(window.__saveRef) window.__saveRef(S.sec); S.sec = 'read'; if(window.__restoreRef) window.__restoreRef('read'); setActive(b); if(window.faceArrive) window.faceArrive('read'); else { document.body.classList.add('reading'); if(window.tgOpen) window.tgOpen(S.surah || 1); } });
 })();
 /* ---------- the mushaf cover: the face of قراءة and معًا ----------
    Arriving at either section shows the cover shut. A short dwell and the leaf swings open
@@ -2465,6 +2471,9 @@ function applyBrand(mode){
       window.__pickPage = null;
       if(sec === 'read') document.body.classList.add('reading');
       else document.body.classList.remove('reading');
+      /* «معًا» is the only place with audio of its own, so it is the only place that keeps the
+         ayah-repeat control: the class says which mode the reader is in */
+      document.body.classList.toggle('together', sec === 'together');
       if(window.tgOpen) window.tgOpen((typeof S !== 'undefined' && S.surah) || 1);
       if(window.tgOpenPage) window.tgOpenPage(page);
       /* one press of the audio icon is the whole job: it starts at her surah or her page,
@@ -5922,7 +5931,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
      whole block is covered edge to edge and no stray mark between the lines shows through.
      The area below the last line is left alone, so the page number stays where it is. */
   let lineSets = [], tailSet = null, doneT = null, autoTurn = false, lineIdx = null;
-  let pageInk = [40, 1040];
+  let pageInk = [40, 1040], totalT = 0;
   /* ---- the reveal, as one explicit state machine -------------------------------------
      IDLE      no finger on the page.
      SESSION   a finger went down inside the page: the gesture owns the line it landed on and
@@ -6014,9 +6023,13 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
           const v1=A.indexOf(t[2])*64+A.indexOf(t[3]);
           const v2=A.indexOf(t[4]), v3=A.indexOf(t[5]);
           const w=v2&63, h=(v3<<3)|(v2>>6);
-          hr=[v0, v1, v0+w, v1+h];
+          /* the window is the whole printed ornament, not just the ring round the number:
+             the petals sit above and below it, and a window cut to the ring clipped them.
+             The margin is wider up and down than sideways, because the petals are vertical
+             and the printed words are what sits to the left and right of the number. */
+          hr=[v0-5, v1-13, v0+w+5, v1+h+13];
         } else {
-          hr=[last[0]-58, last[1]+24, last[0]-8, last[1]+94];
+          hr=[last[0]-64, last[1]+12, last[0]-2, last[1]+106];
         }
         holes.push({ r:hr, ln:ln });
       }
@@ -6025,7 +6038,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     medCount = holes.length;
     const firstY = lines.length ? lines[0].yc : 0;
     const lastY = lines.length ? lines[lines.length-1].yc : 0;
-    const sets = lines.map(function(ln){ return { band:[ln.y0, ln.y1], els:[] }; });
+    const sets = lines.map(function(ln){ return { band:[ln.y0, ln.y1], els:[], y:ln.yc, isLine:true }; });
     lineSets = sets; pageInk = ink;
     const frag = document.createDocumentFragment();
     const put = function(x0, y0, x1, y1, set, tgt){
@@ -6079,6 +6092,32 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       sets[i].holes = holes.map(function(h){ return h.r; });
       paintSet(i);
     }
+    /* a surah name or a basmala carries no ayah of its own, but it is printed in the flow of
+       the page: it is covered like everything else and comes out when the line above it is
+       finished, so the tail of a line that ends in one of them is reachable */
+    (function(){
+      const used = [];
+      for(let i=0;i<lines.length;i++){
+        const b = bandOf(lines[i].yc);
+        if(b) used.push(b);
+      }
+      for(let i=0;i<bands.length;i++){
+        const bd = bands[i];
+        if(used.indexOf(bd) >= 0) continue;
+        sets.push({ band:[bd[0]-16, bd[1]+16], els:[], base:[[0, bd[0]-16, 1080, bd[1]+16]], holes:holes.map(function(h){ return h.r; }), y:bd[0], isBand:true });
+      }
+      sets.sort(function(a,b){ return a.y - b.y; });
+      /* the prefix is measured along the page in units of one line width. A line takes a full
+         unit; a surah name or a basmala takes none, because it is an ornament, not a word to
+         recite: it comes out whole the moment the prefix reaches it. */
+      let acc = 0;
+      for(let i=0;i<sets.length;i++){
+        sets[i].off = acc;
+        sets[i].w = sets[i].isLine ? Math.max(40, ink[1]-ink[0]+4) : 0;
+        acc += sets[i].w;
+      }
+      totalT = acc;
+    })();
     /* a page whose ayah data stops before the printed text ends (a few pages at the end of
        the mushaf) still hides the rest of the text: everything from the last known line down
        to the foot of the text block, with its own guide */
@@ -6087,7 +6126,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       const lastLn = lines[lines.length-1];
       if(yB - lastLn.y1 > 26){
         const top = lastLn.y1 + 8, bot = yB + 3;
-        const set = { band:[top, bot], els:[], base:[[ink[0]-2, top, ink[1]+2, bot]], holes:[] }; tailSet = set;
+        const set = { band:[top, bot], els:[], base:[[ink[0]-2, top, ink[1]+2, bot]], holes:[], y:1e9 }; tailSet = set;
         sets.push(set);
         paintSet(sets.length-1);
         const rr = document.createElement('div');
@@ -6183,9 +6222,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   /* the page is finished when the revealed prefix has reached the end of its last line */
   const finished = function(){
     if(!on || !lineSets.length) return false;
-    const last = lastIdx();
-    if(last < 0) return false;
-    return posT >= (last+1) * lineW() - 0.5;
+    return posT >= totalT - 0.5;
   };
   const cancelDone = function(){ if(doneT){ clearTimeout(doneT); doneT = null; } };
   /* she sees the finished line for a moment before the page moves, and the turn happens once:
@@ -6204,7 +6241,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       try{ tgSetPage(TG.page + 1); }catch(e){ autoTurn = false; }
     }, 700);
   };
-  const off = function(){ on = false; grab = false; posT = 0; tDown = 0; xDown = 0; lineEls = null; lineIdx = null; autoTurn = false; cancelDone(); document.body.classList.remove('ptsm'); clear(); paint(); };
+  const off = function(){ on = false; grab = false; posT = 0; tDown = 0; xDown = 0; lastY = null; lastX = null; vmode = false; lineEls = null; lineIdx = null; autoTurn = false; cancelDone(); document.body.classList.remove('ptsm'); clear(); paint(); };
   window.ptsOff = off;
   /* after a resize or a redraw the cover is rebuilt on the same page; a different page ends
      the test, because a page she did not blank herself should never come up hidden */
@@ -6224,6 +6261,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
        footer while the page is blanked */
     try{ if(typeof tsClose === 'function') tsClose(); }catch(e){}
     const ms = document.getElementById('mutSheet'); if(ms) ms.classList.remove('open');
+    const rs = document.getElementById('rangeSheet'); if(rs) rs.classList.remove('open');
     document.body.classList.add('ptsm');
     on = true; build();
   });
@@ -6260,16 +6298,19 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
      and back, and it is never locked — going back erases what she overshot, even after she
      lifted, because she sometimes passes a word without noticing. Nothing is fixed until the
      page is turned. */
-  let posT = 0, tDown = 0, xDown = 0;
-  const lastIdx = function(){ return tailSet ? lineSets.length-2 : lineSets.length-1; };
+  let posT = 0, tDown = 0, xDown = 0, lastY = null, lastX = null, vmode = false;
+  const lastIdx = function(){
+    for(let i=lineSets.length-1;i>=0;i--) if(lineSets[i].isLine) return i;
+    return lineSets.length-1;
+  };
   const revealOf = function(i){
+    const set = lineSets[i];
+    if(!set) return { mode:'none' };
     const t = posT;
-    const W = lineW();
-    const idx = Math.floor(t / W);
-    if(i < idx) return { mode:'all' };
-    if(i > idx) return { mode:'none' };
-    const d = t - idx*W;
+    if(!set.w) return (t > set.off + 0.5) ? { mode:'all' } : { mode:'none' };
+    const d = t - set.off;
     if(d <= 0.5) return { mode:'none' };
+    if(d >= set.w - 0.5) return { mode:'all' };
     return { mode:'upto', x: inkR() - d };
   };
   const down = function(cx, cy){
@@ -6279,37 +6320,67 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     const p = toPage(cx, cy);
     if(!inInk(p)) return;
     if(!measure(p.y)) return;
-    /* a touch that starts on a line the page has not reached yet reveals nothing: the order
-       cannot be skipped. A touch on the line being recited, or on one already done, starts a
-       session that carries on from where the page stands. */
-    if(lineIdx !== null && lineIdx > Math.floor(posT / lineW())) return;
+    /* wherever her finger lands, the session moves the prefix the page is already at: the
+       order cannot be skipped, because the prefix is the order. This is what makes every line
+       reachable — refusing a touch on a line ahead of the prefix left her stuck on pages whose
+       first row is a surah band. */
     grab = true; swallow = true;
-    xDown = p.x; tDown = posT;
+    xDown = p.x; tDown = posT; lastY = p.y; lastX = p.x; vmode = false;
+  };
+  /* the set the prefix is standing at, or -1 if it is inside a line */
+  const atBoundary = function(t){
+    for(let i=0;i<lineSets.length;i++) if(Math.abs(t - lineSets[i].off) < 2) return i;
+    return -1;
+  };
+  const setAt = function(t){
+    for(let i=lineSets.length-1;i>=0;i--) if(lineSets[i].w && t >= lineSets[i].off - 0.5) return i;
+    return 0;
   };
   const move = function(cx, cy){
     if(!on || !grab) return;
     const p = toPage(cx, cy);
-    const W = lineW();
-    /* the finger moves the prefix by its own travel along the line; its vertical drift has no
-       effect at all, so a hand that slips off the line cannot open the next one */
-    const raw = tDown + (xDown - p.x);
-    /* the edge trails the finger by about a word, so the word under her finger comes out whole
-       and the next one stays in */
-    let t = (raw > tDown) ? raw - FINGER : raw;
-    const maxT = (lastIdx()+1) * W;
+    const dy = (lastY === null) ? 0 : p.y - lastY;
+    const dx = (lastX === null) ? 0 : p.x - lastX;
+    /* at the end of a line the session turns vertical: her finger goes down to the next line
+       and the reveal carries on with it, and coming back up retracts the same way. Moving
+       sideways again returns to the line rule. */
+    if(atBoundary(posT) >= 0 && Math.abs(dy) > 1) vmode = true;
+    else if(Math.abs(dx) > 3) vmode = false;
+    let t;
+    if(vmode){
+      t = posT + dy;
+      tDown = t; xDown = p.x;
+    } else {
+      /* inside a line the finger moves the prefix by its own travel along the line; vertical
+         drift has no effect at all, so a hand that slips off the line cannot open the next one */
+      const raw = tDown + (xDown - p.x);
+      /* the edge trails the finger by about a word, so the word under her finger comes out
+         whole and the next one stays in */
+      t = (raw > tDown) ? raw - FINGER : raw;
+      /* she should not have to reach the very edge of the paper, nor wait for the last pixel of
+         a medallion's ornament: a line counts as done once her finger is near the left edge or
+         the prefix is within a word of the line's end, and then it snaps to the end so the next
+         line is always reachable by moving down */
+      if(t > tDown){
+        const cur = setAt(t);
+        const S = lineSets[cur];
+        if(S && S.w && (p.x <= inkL() + 120 || t >= S.off + S.w - 70)) t = S.off + S.w;
+      }
+    }
+    lastX = p.x; lastY = p.y;
     if(t < 0) t = 0;
-    if(t > maxT) t = maxT;
+    if(t > totalT) t = totalT;
     const before = posT;
     if(before === t) return;
     posT = t;
-    const a = Math.floor(before / W), b = Math.floor(t / W);
+    const a = setAt(Math.min(before, t)), b = setAt(t);
     const from = Math.min(a,b), to = Math.max(a,b);
     for(let i2=from;i2<=to;i2++) paintSet(i2);
     paint(); checkDone();
   };
   /* what is on the page when she lifts her finger is what stays */
   const up = function(){
-    grab = false; xDown = 0; tDown = 0;
+    grab = false; xDown = 0; tDown = 0; lastY = null; lastX = null; vmode = false;
     checkDone();
   };
   wrap.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); }, {passive:true});
@@ -6597,10 +6668,16 @@ async function srWord(){
   wireSura();
 }
 function srGoAyah(page, surah, ayah){
-  TG.surah = surah; TG.from = 1; TG.to = tgAyahCount(surah); TG.page = page;
-  TS.jump = { page, surah, ayah };
-  TS.mode = 'tafsir';
-  tsPaintSeg(); tsPaintChip(); tsOpen();
+  /* picking a verse from the search opens the book on it: the surah comes up at that page with
+     the verse boxed, and the tafsir stays a separate action of its own (a tap on the verse in
+     the page, or the tafsir chip) — a search result never opens the tafsir sheet */
+  TG.surah = surah; TG.from = 1; TG.to = tgAyahCount(surah);
+  srGo(page, surah);
+  try{
+    if(TG.page !== page) tgSetPage(page);
+    TG.hlAyah = ayah;
+    ayShow(ayah);
+  }catch(e){}
 }
 function normAr(s){
   s=(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0653-\u0655]/g,'');
