@@ -1010,7 +1010,7 @@ html[data-layout="night"] .ptsm-r{background:#1c1f24}
 html[data-layout="night"] .pgfoot .ptsm-eye.on{color:#f0d9a6}
 /* while «تسميع» is running the page is hers to recite: no tafsir, no متشابهات, and no
    control that would take her out of the page */
-body.ptsm #tgTafsirChip,body.ptsm #tgTafsirTop{display:none}
+body.ptsm #tgTafsirChip,body.ptsm #tgTafsirTop,body.ptsm #tgCountChip{display:none}
 html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow:inset 0 -1px 0 rgba(214,178,112,.22)}
 .tsm-all{display:block;width:44px;height:34px;margin:6px auto 10px;padding:0;border-radius:99px;
   border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
@@ -1458,7 +1458,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.12</div>
+      <div class="foot">v2.13</div>
     </div>
   </div>
 
@@ -5915,11 +5915,20 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   /* one entry per printed line: the line's own cover plus the strip of paper above it, so the
      whole block is covered edge to edge and no stray mark between the lines shows through.
      The area below the last line is left alone, so the page number stays where it is. */
-  let lineSets = [], tailSet = null, doneT = null, autoTurn = false, lineIdx = null, curX = null;
-  /* what she has already uncovered, kept in page coordinates per line. A rebuild (a resize,
-     the phone's address bar, a redraw) must never take a revealed word back, so the state is
-     re-applied to the fresh covers instead of starting from a blank page. */
-  const rev = new Map();
+  let lineSets = [], tailSet = null, doneT = null, autoTurn = false, lineIdx = null;
+  let pageInk = [40, 1040];
+  /* ---- the reveal, as one explicit state machine -------------------------------------
+     IDLE      no finger on the page.
+     SESSION   a finger went down inside the page: the gesture owns the line it landed on and
+               can never touch another line, however far the finger drifts.
+     LIVE      the page shows one prefix of its reading order — right to left along a line,
+               then the line below, never a word past the prefix. The finger advances the
+               prefix; moving back while still down shortens it again.
+     COMMIT    on lift the prefix is fixed for the rest of the test, and a rebuild re-applies
+               exactly the same prefix.
+     Only a new touch starts a session; a new page or the eye ends it all.
+     ------------------------------------------------------------------------------------ */
+  const FINGER = 28;   /* the edge trails the finger by about a word, so no word is half out */
   /* a rectangle with another taken out of it: the cover for a line is drawn round the
      printed ayah number instead of over it, so the number stays on the page */
   const cut = function(R, H){
@@ -5932,10 +5941,17 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     if(H[2] < R[2]) out.push([H[2], y0, R[2], y1]);
     return out;
   };
+  let medCount = 0;
   const build = function(){
     clear();
     lineSets = []; tailSet = null; cancelDone();
     if(!on || !TG.k) return;
+    /* a page must never come up as a blank sheet: if the geometry cannot be built, or the page
+       has no printed numbers to keep, the test does not start on that page at all */
+    try{ buildNow(); }catch(e){ off(); return; }
+    if(!lineSets.length || !lineSets[0].base || !medCount){ off(); return; }
+  };
+  const buildNow = function(){
     page = TG.page;
     const k = TG.k, iL = TG.imgLeft, iT = TG.imgTop;
     const bands = pageLines(page) || [];
@@ -6000,21 +6016,31 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       }
     }
     lines.sort(function(a,b){ return a.yc - b.yc; });
+    medCount = holes.length;
     const firstY = lines.length ? lines[0].yc : 0;
     const lastY = lines.length ? lines[lines.length-1].yc : 0;
     const sets = lines.map(function(ln){ return { band:[ln.y0, ln.y1], els:[] }; });
+    lineSets = sets; pageInk = ink;
     const frag = document.createDocumentFragment();
-    const put = function(x0, y0, x1, y1, set){
+    const put = function(x0, y0, x1, y1, set, tgt){
+      return putEl(x0, y0, x1, y1, set, tgt || frag);
+    };
+    const putOld = function(x0, y0, x1, y1, set, tgt){
       if(x1-x0 < 1.5 || y1-y0 < 0.5) return;
       const w = (x1-x0)*k;
       const el = document.createElement('div');
       el.className = 'ptsm-p';
-      el.style.left = (iL + x0*k) + 'px';
-      el.style.top = (iT + y0*k) + 'px';
-      el.style.width = w + 'px';
-      el.style.height = ((y1-y0)*k) + 'px';
+      /* laid out in whole pixels, each cover reaching one pixel past its own rectangle: two
+         covers that merely touch leave a hairline seam after rounding, and the printed ink
+         shows through it as specks along the line and round the numbers */
+      const L0 = Math.floor(iL + x0*k), T0 = Math.floor(iT + y0*k);
+      const R0 = Math.ceil(iL + x1*k), B0 = Math.ceil(iT + y1*k);
+      el.style.left = L0 + 'px';
+      el.style.top = T0 + 'px';
+      el.style.width = (R0 - L0 + 1) + 'px';
+      el.style.height = (B0 - T0 + 1) + 'px';
       el.dataset.x0 = x0; el.dataset.x1 = x1; el.dataset.y0 = y0; el.dataset.y1 = y1; el.dataset.w = w;
-      frag.appendChild(el);
+      (tgt || frag).appendChild(el);
       set.els.push(el);
     };
     /* one cover for the whole printed line, edge to edge of the page's text, with a window
@@ -6040,18 +6066,12 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
         top = (lines[i-1].y1 + ln.y0)/2 - 1;
       }
       const bot = (i === lines.length-1) ? ln.y1 + 40 : (ln.y1 + lines[i+1].y0)/2 + 1;
-      let rects = [[ink[0]-2, top, ink[1]+2, bot]];
-      /* every printed number is cut out of whatever cover reaches it: the window is the
-         number's own rectangle, so what shows through it is the printed medallion itself */
-      for(let h=0;h<holes.length;h++){
-        const next = [];
-        for(let r=0;r<rects.length;r++){
-          const parts = cut(rects[r], holes[h].r);
-          for(let t=0;t<parts.length;t++) next.push(parts[t]);
-        }
-        rects = next;
-      }
-      for(let r=0;r<rects.length;r++) put(rects[r][0], rects[r][1], rects[r][2], rects[r][3], sets[i]);
+      /* the line's own rectangle, with the printed numbers kept as windows. What is drawn
+         from it is decided by the revealed prefix, so the same prefix always rebuilds the
+         same page. */
+      sets[i].base = [[ink[0]-2, top, ink[1]+2, bot]];
+      sets[i].holes = holes.map(function(h){ return h.r; });
+      paintSet(i);
     }
     /* a page whose ayah data stops before the printed text ends (a few pages at the end of
        the mushaf) still hides the rest of the text: everything from the last known line down
@@ -6061,10 +6081,9 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       const lastLn = lines[lines.length-1];
       if(yB - lastLn.y1 > 26){
         const top = lastLn.y1 + 8, bot = yB + 3;
-        const set = { band:[top, bot], els:[] }; tailSet = set;
-        let rects = [[ink[0]-2, top, ink[1]+2, bot]];
-        for(let r=0;r<rects.length;r++) put(rects[r][0], rects[r][1], rects[r][2], rects[r][3], set);
+        const set = { band:[top, bot], els:[], base:[[ink[0]-2, top, ink[1]+2, bot]], holes:[] }; tailSet = set;
         sets.push(set);
+        paintSet(sets.length-1);
         const rr = document.createElement('div');
         rr.className = 'ptsm-r';
         rr.style.left = (iL + 20*k) + 'px';
@@ -6074,15 +6093,6 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       }
     }
     lineSets = sets;
-    rev.forEach(function(v, i){
-      const set = lineSets[i];
-      if(!set) return;
-      for(let j=0;j<set.els.length;j++){
-        const e2 = set.els[j];
-        if(!e2.parentNode) continue;
-        if(v.full) e2.remove(); else wipe(e2, v.x);
-      }
-    });
     /* a finger that is still on the page keeps its own line after a rebuild */
     if(grab && lineIdx !== null && lineSets[lineIdx]) lineEls = lineSets[lineIdx].els;
     /* the guide itself: the full width of the paper, at the foot of each line where Tarteel
@@ -6099,6 +6109,62 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     layer.classList.add('on');
     paint();
   };
+  /* one line's covers: its own rectangle, minus the printed numbers on it, minus the part of
+     the page she has already uncovered. Re-cutting from the stored rectangle each time is what
+     keeps the reveal exact on a rebuild — the same prefix always paints the same page. */
+  /* one cover element. It lives at this level because a rebuild paints single lines after
+     the page has been built, not only while it is being built. */
+  const putEl = function(x0, y0, x1, y1, set, tgt){
+    if(x1-x0 < 1.5 || y1-y0 < 0.5) return;
+    const k = TG.k, iL = TG.imgLeft, iT = TG.imgTop;
+    const el = document.createElement('div');
+    el.className = 'ptsm-p';
+    /* laid out in whole pixels, each cover reaching one pixel past its own rectangle: two
+       covers that merely touch leave a hairline seam after rounding, and the printed ink
+       shows through it as specks along the line and round the numbers */
+    const L0 = Math.floor(iL + x0*k), T0 = Math.floor(iT + y0*k);
+    const R0 = Math.ceil(iL + x1*k), B0 = Math.ceil(iT + y1*k);
+    el.style.left = L0 + 'px';
+    el.style.top = T0 + 'px';
+    el.style.width = (R0 - L0 + 1) + 'px';
+    el.style.height = (B0 - T0 + 1) + 'px';
+    el.dataset.x0 = x0; el.dataset.x1 = x1; el.dataset.y0 = y0; el.dataset.y1 = y1; el.dataset.w = (x1-x0)*k;
+    tgt.appendChild(el);
+    set.els.push(el);
+  };
+  const paintSet = function(i){
+    const set = lineSets[i];
+    if(!set || !set.base) return;
+    for(let j=0;j<set.els.length;j++){ const e2 = set.els[j]; if(e2.parentNode) e2.remove(); }
+    set.els = [];
+    const rv = revealOf(i);
+    if(rv.mode === 'all') return;
+    let rects = set.base.slice();
+    for(let h=0;h<set.holes.length;h++){
+      const next = [];
+      for(let r=0;r<rects.length;r++){ const parts = cut(rects[r], set.holes[h]); for(let t=0;t<parts.length;t++) next.push(parts[t]); }
+      rects = next;
+    }
+    if(rv.mode === 'upto'){
+      const next = [];
+      for(let r=0;r<rects.length;r++){
+        /* everything from the edge of the prefix to the right end of the line is revealed;
+           the cover keeps only what is left of the edge */
+        const parts = cutSlab(rects[r], rv.x, inkR()+40);
+        for(let t=0;t<parts.length;t++) next.push(parts[t]);
+      }
+      rects = next;
+    }
+    const f2 = document.createDocumentFragment();
+    for(let r=0;r<rects.length;r++) putEl(rects[r][0], rects[r][1], rects[r][2], rects[r][3], set, f2);
+    layer.appendChild(f2);
+  };
+  const cutSlab = function(R, a, b){
+    const out = [];
+    if(a > R[0]) out.push([R[0], R[1], Math.min(a, R[2]), R[3]]);
+    if(b < R[2]) out.push([Math.max(b, R[0]), R[1], R[2], R[3]]);
+    return out.filter(function(r){ return r[2] - r[0] > 0.4; });
+  };
   const allGone = function(set){
     if(!set) return true;
     for(let i=0;i<set.els.length;i++) if(set.els[i].parentNode) return false;
@@ -6108,15 +6174,12 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
      and the strip under it when the page has one. Nothing above it counts, so going back to
      an earlier line never turns the page, and a page that is only partly revealed is never
      finished. */
+  /* the page is finished when the revealed prefix has reached the end of its last line */
   const finished = function(){
     if(!on || !lineSets.length) return false;
-    const last = lineSets[lineSets.length-1];
-    if(!allGone(last)) return false;
-    if(tailSet){
-      const ln = lineSets[lineSets.length-2];
-      if(ln && !allGone(ln)) return false;
-    }
-    return true;
+    const last = lastIdx();
+    if(last < 0) return false;
+    return posT >= (last+1) * lineW() - 0.5;
   };
   const cancelDone = function(){ if(doneT){ clearTimeout(doneT); doneT = null; } };
   /* she sees the finished line for a moment before the page moves, and the turn happens once:
@@ -6135,7 +6198,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       try{ tgSetPage(TG.page + 1); }catch(e){ autoTurn = false; }
     }, 700);
   };
-  const off = function(){ on = false; grab = false; minX = null; curX = null; lineEls = null; lineIdx = null; autoTurn = false; rev.clear(); cancelDone(); document.body.classList.remove('ptsm'); clear(); paint(); };
+  const off = function(){ on = false; grab = false; posT = 0; tDown = 0; xDown = 0; lineEls = null; lineIdx = null; autoTurn = false; cancelDone(); document.body.classList.remove('ptsm'); clear(); paint(); };
   window.ptsOff = off;
   /* after a resize or a redraw the cover is rebuilt on the same page; a different page ends
      the test, because a page she did not blank herself should never come up hidden */
@@ -6144,7 +6207,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     if(page !== TG.page){
       /* the page our own turn opened comes up hidden, so she carries on reciting; a page she
          went to herself (the surah list) ends the test as before */
-      if(autoTurn){ autoTurn = false; rev.clear(); lineIdx = null; build(); return; }
+      if(autoTurn){ autoTurn = false; lineIdx = null; posT = 0; tDown = 0; xDown = 0; build(); return; }
       off(); return;
     }
     build();
@@ -6180,17 +6243,28 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
        into the line below while the same finger is still down */
     lineIdx = (idx >= 0 && bestD <= 60) ? idx : null;
     lineEls = (lineIdx !== null) ? lineSets[lineIdx].els : null;
-    return lineEls !== null;
+    return lineIdx !== null;
   };
-  /* reading runs right to left, so everything from her finger to the end of the line is
-     uncovered, and the edge of the cover fades over a few pixels instead of cutting a letter */
-  const wipe = function(el, fx){
-    const x0 = +el.dataset.x0, w = +el.dataset.w, k = TG.k;
-    const covered = Math.max(0, Math.min(w, (fx - x0)*k));
-    if(covered >= w - 3){ el.remove(); return; }
-    if(covered <= 0.5){ el.style.maskImage = 'none'; el.style.webkitMaskImage = 'none'; return; }
-    const g = 'linear-gradient(to right, #000 ' + Math.max(0, covered-4).toFixed(1) + 'px, rgba(0,0,0,0) ' + covered.toFixed(1) + 'px)';
-    el.style.maskImage = g; el.style.webkitMaskImage = g;
+  /* the page is revealed as one prefix of its reading order: right to left along a line,
+     then the line below, and never a word beyond the prefix */
+  const inkL = function(){ return pageInk[0]-2; };
+  const inkR = function(){ return pageInk[1]+2; };
+  const lineW = function(){ return Math.max(40, inkR() - inkL()); };
+  /* the revealed prefix, in page pixels of reading order: it moves with the finger, forward
+     and back, and it is never locked — going back erases what she overshot, even after she
+     lifted, because she sometimes passes a word without noticing. Nothing is fixed until the
+     page is turned. */
+  let posT = 0, tDown = 0, xDown = 0;
+  const lastIdx = function(){ return tailSet ? lineSets.length-2 : lineSets.length-1; };
+  const revealOf = function(i){
+    const t = posT;
+    const W = lineW();
+    const idx = Math.floor(t / W);
+    if(i < idx) return { mode:'all' };
+    if(i > idx) return { mode:'none' };
+    const d = t - idx*W;
+    if(d <= 0.5) return { mode:'none' };
+    return { mode:'upto', x: inkR() - d };
   };
   const down = function(cx, cy){
     swallow = false;
@@ -6198,47 +6272,38 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     cancelDone();
     const p = toPage(cx, cy);
     if(!inInk(p)) return;
-    grab = true; swallow = true; minX = p.x; curX = p.x;
-    measure(p.y);
+    if(!measure(p.y)) return;
+    /* a touch that starts on a line the page has not reached yet reveals nothing: the order
+       cannot be skipped. A touch on the line being recited, or on one already done, starts a
+       session that carries on from where the page stands. */
+    if(lineIdx !== null && lineIdx > Math.floor(posT / lineW())) return;
+    grab = true; swallow = true;
+    xDown = p.x; tDown = posT;
   };
   const move = function(cx, cy){
-    if(!on || !grab || minX === null) return;
+    if(!on || !grab) return;
     const p = toPage(cx, cy);
-    curX = p.x;
-    if(p.x < minX) minX = p.x;
-    if(!lineEls) return;
-    /* inside one drag the edge follows her finger both ways: going back hides what she
-       overshot. What she revealed before she lifted her finger is committed, so the edge can
-       never travel back past it and a committed word never dims or disappears again. */
-    let ex = (curX !== null) ? curX : minX;
-    if(lineIdx !== null){
-      const cm = rev.get(lineIdx);
-      if(cm && !cm.full && cm.x < ex) ex = cm.x;
-    }
-    /* her finger at the end of the line is the whole line uncovered, exactly as she asked */
-    let lineLeft = 1e9;
-    for(let i=0;i<lineEls.length;i++){
-      const e2 = lineEls[i];
-      if(e2.parentNode && +e2.dataset.x0 < lineLeft) lineLeft = +e2.dataset.x0;
-    }
-    if(lineLeft < 1e8 && (ex - lineLeft)*TG.k <= 4){
-      for(let i=0;i<lineEls.length;i++){ const e3 = lineEls[i]; if(e3.parentNode) e3.remove(); }
-      if(lineIdx !== null) rev.set(lineIdx, {full:true});
-      paint(); checkDone(); return;
-    }
-    for(let i=0;i<lineEls.length;i++){
-      const el = lineEls[i];
-      if(el.parentNode) wipe(el, ex);
-    }
+    const W = lineW();
+    /* the finger moves the prefix by its own travel along the line; its vertical drift has no
+       effect at all, so a hand that slips off the line cannot open the next one */
+    const raw = tDown + (xDown - p.x);
+    /* the edge trails the finger by about a word, so the word under her finger comes out whole
+       and the next one stays in */
+    let t = (raw > tDown) ? raw - FINGER : raw;
+    const maxT = (lastIdx()+1) * W;
+    if(t < 0) t = 0;
+    if(t > maxT) t = maxT;
+    const before = posT;
+    if(before === t) return;
+    posT = t;
+    const a = Math.floor(before / W), b = Math.floor(t / W);
+    const from = Math.min(a,b), to = Math.max(a,b);
+    for(let i2=from;i2<=to;i2++) paintSet(i2);
     paint(); checkDone();
   };
   /* what is on the page when she lifts her finger is what stays */
   const up = function(){
-    if(grab && lineIdx !== null && minX !== null){
-      const was = rev.get(lineIdx);
-      if(!was || !was.full) rev.set(lineIdx, {x: (was && was.x < minX) ? was.x : minX});
-    }
-    grab = false; minX = null; curX = null; lineEls = null; lineIdx = null;
+    grab = false; xDown = 0; tDown = 0;
     checkDone();
   };
   wrap.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); }, {passive:true});
