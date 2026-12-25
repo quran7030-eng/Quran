@@ -162,6 +162,27 @@ html[data-layout="night"] .sec-btn{border-color:color-mix(in srgb,var(--accent) 
 #listScroll::-webkit-scrollbar{width:0;height:0}
 #listScroll::-webkit-scrollbar-thumb{background:transparent}
 #listScroll::-webkit-scrollbar-track{background:transparent}
+/* ---------- the thin bar: one draggable thumb for every list in the app ----------
+   A 3px line at the side of the list, shown only while the list is moving, with a 22px
+   strip around it that is invisible but catches the finger - so the line itself can stay
+   as thin as she wants. The same element, the same look and the same behaviour in the
+   main surah list, the surah sheet and the compact panels. It never takes a row's tap:
+   the strip is only live while the bar is on screen. */
+.sb-thin{position:fixed;z-index:80;width:var(--sb-w,2px);border-radius:99px;pointer-events:none;
+  background:color-mix(in srgb,var(--accent) 40%,transparent);opacity:0;transition:opacity .3s,width .12s}
+.sb-thin.on{opacity:1}
+.sb-thin.drag{width:calc(var(--sb-w,2px) + 1px);background:color-mix(in srgb,var(--accent) 62%,transparent)}
+.sb-hit{position:fixed;z-index:81;width:22px;border-radius:12px;background:transparent;
+  opacity:0;pointer-events:none;touch-action:none;transition:opacity .3s}
+.sb-hit.on{opacity:1;pointer-events:auto}
+.sb-hit.live{pointer-events:auto}
+/* the two lists inside «معًا» sit in a card with a 16px inner margin: the bar keeps to that
+   empty margin after the end of the row, clear of the names, and its thumb is shorter there */
+#tgSurahList{--sb-in:-6px;--sb-k:0.3045}
+#recList{--sb-in:-6px;--sb-k:0.1582}
+#srBody{--sb-in:8px;--sb-k:0.0772}
+html[data-layout="night"] .sb-thin{background:color-mix(in srgb,#e7cf9c 44%,transparent)}
+html[data-layout="night"] .sb-thin.drag{background:color-mix(in srgb,#f0dcae 66%,transparent)}
 /* ================= the mushaf cover: the face of قراءة and معًا =================
    A drawn binding, not a photo: deep green leather, the gold foil rules, a spine on the
    right, and a lobed gold medallion in the middle. It sits under the header, over the list,
@@ -1563,7 +1584,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.27</div>
+      <div class="foot">v2.28</div>
     </div>
   </div>
 
@@ -3643,16 +3664,18 @@ function updateDlRow(){
 function paintStop(){
   const b = document.getElementById('stopBtn'); if(!b) return;
   const playing = !audio.paused && !!audio.src;
-  /* «معًا» is the one surface that already carries the play control, so the small stop would
-     only double it there. Everywhere else — the surah list, قراءة, استماع, the tafsir, the
-     covers — the stop follows the audio, so she can stop it whenever it suits her. */
+  /* the two surfaces that already carry their own play control: «معًا» with the mushaf's
+     play button, and «استماع» with the player bar at the bottom. The small stop would only
+     double them there. Everywhere else — قراءة, the surah list, the tafsir, the covers — it
+     follows the audio, so it is there the moment she steps out of استماع. */
   const inTogether = document.body.classList.contains('together')
                   && document.getElementById('tg').classList.contains('open');
-  b.classList.toggle('on', playing && !inTogether);
+  const inListen = !!document.querySelector('#secListen.on');
+  b.classList.toggle('on', playing && !inTogether && !inListen);
 }
 window.paintStop = paintStop;
 /* the surfaces in front of her change without any audio event, so watch them */
-['#player','#tg','#app','body'].forEach(function(sel){
+['#player','#tg','#app','body','#secListen','#secRead'].forEach(function(sel){
   const el = document.querySelector(sel);
   if(el) new MutationObserver(function(){ paintStop(); }).observe(el, {attributes:true, attributeFilter:['class']});
 });
@@ -4135,6 +4158,9 @@ function openSurahPicker(sec){
       sh.style.setProperty('--anch-off', Math.round(window.innerHeight - r.top + 8) + 'px');
     }
   }
+  /* she opens the picker at its head every time: al-Fatiha first, never wherever she
+     happened to leave it. The list keeps everything else — the gold mark, the order */
+  try{ var lb = $('#tgSurahList'); if(lb) lb.scrollTop = 0; }catch(e){}
   sh.classList.add('open');
 }
 function buildTgSurahs(sec){
@@ -7755,6 +7781,147 @@ function paintAyahProgress(){
   btn.addEventListener('click', function(e){
     if(window.__ayDialMoved){ e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
+})();
+</script>
+<script>
+/* the thin bar, for every list in the app */
+(function thinBars(){
+  var HIDE = 850, PAD = 10;
+  function minLen(){
+    var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb-min'));
+    return v > 0 ? v : 8;
+  }
+  function inBy(sc){
+    var v = parseFloat(getComputedStyle(sc).getPropertyValue('--sb-in'));
+    return isNaN(v) ? 8 : v;
+  }
+  function kLen(sc){
+    var v = parseFloat(getComputedStyle(sc).getPropertyValue('--sb-k'));
+    return v > 0 ? v : 0.7;
+  }
+  var recs = [];
+  function visible(sc){
+    var r = sc.getBoundingClientRect();
+    if(r.height < 40 || r.width < 40) return null;
+    if(r.bottom < 8 || r.top > innerHeight - 8) return null;
+    if(sc.scrollHeight <= r.height + 2) return null;
+    if(sc.id === 'listScroll'){
+      var tg = document.getElementById('tg');
+      if(tg && tg.classList.contains('open')) return null;
+      var cv = document.getElementById('coverFace');
+      if(cv && cv.offsetParent !== null) return null;
+    }
+    var sh = sc.closest ? sc.closest('.sheet-wrap') : null;
+    if(sh && !sh.classList.contains('open')) return null;
+    return r;
+  }
+  function paint(rec){
+    var sc = rec.sc, r = visible(sc);
+    if(!r){ rec.bar.classList.remove('on'); rec.hit.classList.remove('on'); rec.hit.classList.remove('live'); return false; }
+    var track = r.height - PAD*2;
+    var h = Math.max(minLen(), track * r.height / sc.scrollHeight * kLen(sc));
+    var max = sc.scrollHeight - r.height;
+    var p = max > 0 ? Math.min(1, Math.max(0, sc.scrollTop / max)) : 0;
+    var y = r.top + PAD + (track - h) * p;
+    var x = r.left + inBy(sc);
+    rec.bar.style.top = y.toFixed(1)+'px';
+    rec.bar.style.left = x.toFixed(1)+'px';
+    rec.bar.style.height = h.toFixed(1)+'px';
+    rec.hit.style.top = (y-8).toFixed(1)+'px';
+    rec.hit.style.left = (x-9.5).toFixed(1)+'px';
+    rec.hit.style.height = (h+16).toFixed(1)+'px';
+    rec.bar.classList.add('on');
+    rec.hit.classList.add('live');
+    return true;
+  }
+  function wake(rec, hold){
+    if(!paint(rec)) return;
+    rec.hit.classList.add('on');
+    clearTimeout(rec.timer);
+    rec.timer = setTimeout(function(){
+      if(rec.drag) return;
+      rec.bar.classList.remove('on'); rec.hit.classList.remove('on');
+    }, hold || HIDE);
+  }
+  function add(sc){
+    if(!sc || sc.__sb) return; sc.__sb = 1;
+    var bar = document.createElement('div'), hit = document.createElement('div');
+    bar.className = 'sb-thin'; hit.className = 'sb-hit live';
+    document.body.appendChild(bar); document.body.appendChild(hit);
+    var rec = {sc:sc, bar:bar, hit:hit, timer:0, drag:false, y0:0, t0:0};
+    recs.push(rec);
+    /* her rule: the thumb is there while her finger is down — it follows the list as she
+       drags — and it goes the moment she lifts it. Nothing lingers, and it never leaves
+       before the finger does. Momentum after the lift stays quiet: the mute lifts once
+       the list has been still for a moment. */
+    sc.addEventListener('scroll', function(){
+      if(rec.muted){
+        clearTimeout(rec.muteT);
+        rec.muteT = setTimeout(function(){ rec.muted = false; }, 240);
+        return;
+      }
+      wake(rec);
+    }, {passive:true});
+    sc.addEventListener('pointerdown', function(){ wake(rec, 1e9); }, {passive:true});
+    sc.addEventListener('touchstart', function(){ wake(rec, 1e9); }, {passive:true});
+    var release = function(){
+      if(rec.drag) return;
+      rec.muted = true; clearTimeout(rec.timer); clearTimeout(rec.muteT);
+      rec.muteT = setTimeout(function(){ rec.muted = false; }, 240);
+      rec.bar.classList.remove('on'); rec.hit.classList.remove('on');
+    };
+    /* pointercancel is not a lift: the browser sends it the moment her finger starts
+       scrolling the list, so treating it as a release would blink the thumb out mid-drag */
+    ['pointerup','touchend','touchcancel'].forEach(function(ev){
+      sc.addEventListener(ev, release, {passive:true});
+    });
+    hit.addEventListener('pointerdown', function(e){
+      e.preventDefault(); e.stopPropagation();
+      try{ hit.setPointerCapture(e.pointerId); }catch(_){}
+      rec.drag = true; rec.y0 = e.clientY; rec.t0 = sc.scrollTop;
+      bar.classList.add('drag'); clearTimeout(rec.timer);
+      bar.classList.add('on'); hit.classList.add('on');
+      wake(rec, 1e9);
+    });
+    hit.addEventListener('pointermove', function(e){
+      if(!rec.drag) return;
+      var r = sc.getBoundingClientRect(), max = sc.scrollHeight - r.height;
+      var track = r.height - PAD*2, h = Math.max(minLen(), track * r.height / sc.scrollHeight * kLen(sc));
+      var ratio = max / Math.max(1, track - h);
+      sc.scrollTop = rec.t0 + (e.clientY - rec.y0) * ratio;
+      paint(rec);
+    });
+    var stop = function(){
+      if(!rec.drag) return;
+      rec.drag = false; bar.classList.remove('drag');
+      clearTimeout(rec.timer);
+      rec.bar.classList.remove('on'); rec.hit.classList.remove('on');
+    };
+    hit.addEventListener('pointerup', stop);
+    hit.addEventListener('pointercancel', stop);
+    hit.addEventListener('lostpointercapture', stop);
+  }
+  function all(hold){ recs.forEach(function(r){ wake(r, hold); }); }
+  function scan(){
+    add(document.getElementById('listScroll'));
+    add(document.getElementById('srBody'));   /* search results and the سورة/جزء/حزب/ربع lists */
+    document.querySelectorAll('.rec-list').forEach(add);
+    all();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  setTimeout(scan, 900);
+  addEventListener('resize', function(){ all(600); });
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(t && t.closest && t.closest('.sec-btn')) setTimeout(function(){ all(1200); }, 120);
+  }, true);
+  ['tgSurahSheet','recSheet'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    new MutationObserver(function(){
+      setTimeout(function(){ all(1400); }, 60);
+      setTimeout(function(){ all(1400); }, 420);
+    }).observe(el, {attributes:true, attributeFilter:['class']});
+  });
 })();
 </script>
 </body>
