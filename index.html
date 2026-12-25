@@ -1458,7 +1458,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.13</div>
+      <div class="foot">v2.14</div>
     </div>
   </div>
 
@@ -5577,9 +5577,15 @@ function tgLeaf(dir){
   };
   /* paper feel of a printed mushaf: the leaf turns left-to-right, so a right swipe goes forward and a left swipe goes back.
      A quick flick turns the page; a slow drag is her reading the page and must never turn it. */
-  const begin = (x,y)=>{ sx=x; sy=y; down=true; t0=Date.now(); lpStart(x,y); };
+  /* a gesture that starts on one of the page's own controls belongs to that control and can
+     never page: the eye, the page number, the surah list and the player row are all inside the
+     stage, so without this a tap on the eye also counted as a side tap and turned the page */
+  const onControl = (t)=> !!(t && t.closest && t.closest('button,.pgfoot,.tg-bar,.tg-cycle,.pgcart'));
+  let ctrl = false;
+  const begin = (x,y,t)=>{ sx=x; sy=y; down=true; t0=Date.now(); ctrl=onControl(t); lpStart(x,y); };
   const end = (x,y)=>{
     if(!down) return; down=false;
+    if(ctrl){ ctrl=false; lpDrop(); lpHit=false; return; }
     /* a finger that was uncovering words belongs to «تسميع», not to the page: it must not
        turn the page and must not open the tafsir of the ayah it landed on */
     if(window.PTS && PTS.on){
@@ -5614,7 +5620,7 @@ function tgLeaf(dir){
       else if(px < r.width/3) tgSetPage(TG.page-1);
     }
   };
-  stage.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY), {passive:true});
+  stage.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY,e.target), {passive:true});
   stage.addEventListener('pointerup', e=>end(e.clientX,e.clientY), {passive:true});
   stage.addEventListener('pointercancel', ()=>{ down=false; lpDrop(); lpHit=false; }, {passive:true});
   /* a finger that moves is scrolling or turning the page, never marking a word */
@@ -5623,7 +5629,7 @@ function tgLeaf(dir){
   stage.addEventListener('pointermove', e=>{
     if(Math.abs(e.clientX-sx)>12 || Math.abs(e.clientY-sy)>12) lpDrop(); }, {passive:true});
   /* some phones cancel the pointer stream mid-swipe; the touch events still arrive */
-  stage.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY); }, {passive:true});
+  stage.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY,e.target); }, {passive:true});
   stage.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
 })();
 /* a light upward flick goes back one step; the scrolling lists keep their own gestures */
