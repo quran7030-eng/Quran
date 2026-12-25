@@ -1464,7 +1464,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.19</div>
+      <div class="foot">v2.20</div>
     </div>
   </div>
 
@@ -6299,6 +6299,8 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
      lifted, because she sometimes passes a word without noticing. Nothing is fixed until the
      page is turned. */
   let posT = 0, tDown = 0, xDown = 0, lastY = null, lastX = null, vmode = false;
+  /* the line the finger came down on, and the line whose beginning it has reached since */
+  let touchIdx = -1, armed = -1;
   const lastIdx = function(){
     for(let i=lineSets.length-1;i>=0;i--) if(lineSets[i].isLine) return i;
     return lineSets.length-1;
@@ -6326,6 +6328,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
        first row is a surah band. */
     grab = true; swallow = true;
     xDown = p.x; tDown = posT; lastY = p.y; lastX = p.x; vmode = false;
+    touchIdx = lineAtY(p.y); armed = -1;
   };
   /* the set the prefix is standing at, or -1 if it is inside a line */
   const atBoundary = function(t){
@@ -6336,38 +6339,60 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     for(let i=lineSets.length-1;i>=0;i--) if(lineSets[i].w && t >= lineSets[i].off - 0.5) return i;
     return 0;
   };
+  /* the line her finger is over: the band it sits in, or the nearest one within half a line */
+  const lineAtY = function(y){
+    let idx = -1, bestD = 1e9;
+    for(let i=0;i<lineSets.length;i++){
+      const L = lineSets[i].band; if(!L) continue;
+      const d = y < L[0] ? L[0]-y : (y > L[1] ? y-L[1] : 0);
+      if(d < bestD){ bestD = d; idx = i; }
+    }
+    return (idx >= 0 && bestD <= 70) ? idx : -1;
+  };
+  /* the line the prefix is standing inside, -1 before the first one */
+  const lineUnder = function(t){
+    let idx = -1;
+    for(let i=0;i<lineSets.length;i++) if(lineSets[i].w && lineSets[i].off < t - 0.5) idx = i;
+    return idx;
+  };
+  /* The prefix follows the finger: the line it is over and how far along that line it sits.
+     Going down the page does not itself uncover anything — the next line only starts to come
+     out once the finger has reached its beginning on the right, and then it follows the finger
+     along it. That is the path she makes by hand: down, across to the right, then back along
+     the line. */
   const move = function(cx, cy){
     if(!on || !grab) return;
     const p = toPage(cx, cy);
-    const dy = (lastY === null) ? 0 : p.y - lastY;
-    const dx = (lastX === null) ? 0 : p.x - lastX;
-    /* at the end of a line the session turns vertical: her finger goes down to the next line
-       and the reveal carries on with it, and coming back up retracts the same way. Moving
-       sideways again returns to the line rule. */
-    if(atBoundary(posT) >= 0 && Math.abs(dy) > 1) vmode = true;
-    else if(Math.abs(dx) > 3) vmode = false;
-    let t;
-    if(vmode){
-      t = posT + dy;
-      tDown = t; xDown = p.x;
-    } else {
-      /* inside a line the finger moves the prefix by its own travel along the line; vertical
-         drift has no effect at all, so a hand that slips off the line cannot open the next one */
-      const raw = tDown + (xDown - p.x);
-      /* the edge trails the finger by about a word, so the word under her finger comes out
-         whole and the next one stays in */
-      t = (raw > tDown) ? raw - FINGER : raw;
-      /* she should not have to reach the very edge of the paper, nor wait for the last pixel of
-         a medallion's ornament: a line counts as done once her finger is near the left edge or
-         the prefix is within a word of the line's end, and then it snaps to the end so the next
-         line is always reachable by moving down */
-      if(t > tDown){
-        const cur = setAt(t);
-        const S = lineSets[cur];
-        if(S && S.w && (p.x <= inkL() + 120 || t >= S.off + S.w - 70)) t = S.off + S.w;
-      }
-    }
+    let idx = lineAtY(p.y);
+    if(idx < 0) return;                       /* between two lines: the prefix waits there */
+    const base = lineUnder(posT);
+    /* the reveal never skips a line in one move */
+    if(base >= 0 && idx > base + 1) idx = base + 1;
+    if(base >= 0 && idx < base - 1) idx = base - 1;
+    let S = lineSets[idx];
+    /* a surah band or the basmala is not a line she reads along: the line under it is the one */
+    while(S && !S.w && idx < lineSets.length - 1){ idx++; S = lineSets[idx]; }
     lastX = p.x; lastY = p.y;
+    if(!S || !S.w) return;
+    /* The gesture is measured on the line's own printed width, not on the screen: the line
+       starts to come out once her finger is inside the right margin, and it is finished well
+       before the left edge, so a comfortable movement inside the page carries her through the
+       line and she never has to sweep edge to edge. The edge follows her finger between the
+       two margins, so it feels like her hand is uncovering the line. */
+    const xs = inkR() - S.w*0.15, xe = inkR() - S.w*0.65;
+    let rel;
+    if(p.x >= xs) rel = 0;
+    else if(p.x <= xe) rel = S.w;
+    else rel = S.w * (xs - p.x) / (xs - xe);
+    /* the last sliver of a line comes out whole: the line must be finishable */
+    if(rel >= S.w - 12) rel = S.w;
+    const already = Math.max(0, Math.min(S.w, posT - S.off));
+    /* a line below hers with nothing of it out yet, reached by carrying the same drag down the
+       page: the way down must not uncover it, it waits until her finger has travelled to its
+       beginning. A fresh touch on the line has no such wait — she may start it anywhere. */
+    if(p.x >= xs) armed = idx;
+    if(base >= 0 && already < 0.5 && p.x < xs && idx !== touchIdx && armed !== idx) return;
+    let t = S.off + rel;
     if(t < 0) t = 0;
     if(t > totalT) t = totalT;
     const before = posT;
@@ -6380,7 +6405,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   };
   /* what is on the page when she lifts her finger is what stays */
   const up = function(){
-    grab = false; xDown = 0; tDown = 0; lastY = null; lastX = null; vmode = false;
+    grab = false; xDown = 0; tDown = 0; lastY = null; lastX = null; vmode = false; touchIdx = -1; armed = -1;
     checkDone();
   };
   wrap.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); }, {passive:true});
