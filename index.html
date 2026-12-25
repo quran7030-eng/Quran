@@ -1008,6 +1008,9 @@ html[data-layout="night"] .ptsm-r{background:#1c1f24}
 .pgfoot .ptsm-eye svg{width:19px;height:19px}
 .pgfoot .ptsm-eye.on{color:#8a6620}
 html[data-layout="night"] .pgfoot .ptsm-eye.on{color:#f0d9a6}
+/* while «تسميع» is running the page is hers to recite: no tafsir, no متشابهات, and no
+   control that would take her out of the page */
+body.ptsm #tgTafsirChip,body.ptsm #tgTafsirTop{display:none}
 html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow:inset 0 -1px 0 rgba(214,178,112,.22)}
 .tsm-all{display:block;width:44px;height:34px;margin:6px auto 10px;padding:0;border-radius:99px;
   border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
@@ -1455,7 +1458,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.11</div>
+      <div class="foot">v2.12</div>
     </div>
   </div>
 
@@ -5579,6 +5582,11 @@ function tgLeaf(dir){
     if(!down) return; down=false;
     /* a finger that was uncovering words belongs to «تسميع», not to the page: it must not
        turn the page and must not open the tafsir of the ayah it landed on */
+    if(window.PTS && PTS.on){
+      /* during «تسميع» the hand only uncovers words: a swipe never turns the page and a tap
+         on the side never pages either — that belongs to reading, not to the test */
+      PTS.swallow = false; lpDrop(); lpHit = false; return;
+    }
     if(window.PTS && PTS.swallow){ PTS.swallow = false; lpDrop(); lpHit = false; return; }
     lpDrop();
     /* the long press already did its work: the lift must not also open the tafsir */
@@ -5907,7 +5915,11 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   /* one entry per printed line: the line's own cover plus the strip of paper above it, so the
      whole block is covered edge to edge and no stray mark between the lines shows through.
      The area below the last line is left alone, so the page number stays where it is. */
-  let lineSets = [];
+  let lineSets = [], tailSet = null, doneT = null, autoTurn = false, lineIdx = null, curX = null;
+  /* what she has already uncovered, kept in page coordinates per line. A rebuild (a resize,
+     the phone's address bar, a redraw) must never take a revealed word back, so the state is
+     re-applied to the fresh covers instead of starting from a blank page. */
+  const rev = new Map();
   /* a rectangle with another taken out of it: the cover for a line is drawn round the
      printed ayah number instead of over it, so the number stays on the page */
   const cut = function(R, H){
@@ -5922,7 +5934,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   };
   const build = function(){
     clear();
-    lineSets = [];
+    lineSets = []; tailSet = null; cancelDone();
     if(!on || !TG.k) return;
     page = TG.page;
     const k = TG.k, iL = TG.imgLeft, iT = TG.imgTop;
@@ -6049,7 +6061,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       const lastLn = lines[lines.length-1];
       if(yB - lastLn.y1 > 26){
         const top = lastLn.y1 + 8, bot = yB + 3;
-        const set = { band:[top, bot], els:[] };
+        const set = { band:[top, bot], els:[] }; tailSet = set;
         let rects = [[ink[0]-2, top, ink[1]+2, bot]];
         for(let r=0;r<rects.length;r++) put(rects[r][0], rects[r][1], rects[r][2], rects[r][3], set);
         sets.push(set);
@@ -6062,6 +6074,17 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       }
     }
     lineSets = sets;
+    rev.forEach(function(v, i){
+      const set = lineSets[i];
+      if(!set) return;
+      for(let j=0;j<set.els.length;j++){
+        const e2 = set.els[j];
+        if(!e2.parentNode) continue;
+        if(v.full) e2.remove(); else wipe(e2, v.x);
+      }
+    });
+    /* a finger that is still on the page keeps its own line after a rebuild */
+    if(grab && lineIdx !== null && lineSets[lineIdx]) lineEls = lineSets[lineIdx].els;
     /* the guide itself: the full width of the paper, at the foot of each line where Tarteel
        draws it, and never heavier than a hairline */
     for(let i=0;i<lines.length;i++){
@@ -6076,34 +6099,88 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     layer.classList.add('on');
     paint();
   };
-  const off = function(){ on = false; grab = false; minX = null; lineEls = null; clear(); paint(); };
+  const allGone = function(set){
+    if(!set) return true;
+    for(let i=0;i<set.els.length;i++) if(set.els[i].parentNode) return false;
+    return true;
+  };
+  /* «خلصت الصفحة» is the last printed line of the page fully uncovered — the line itself,
+     and the strip under it when the page has one. Nothing above it counts, so going back to
+     an earlier line never turns the page, and a page that is only partly revealed is never
+     finished. */
+  const finished = function(){
+    if(!on || !lineSets.length) return false;
+    const last = lineSets[lineSets.length-1];
+    if(!allGone(last)) return false;
+    if(tailSet){
+      const ln = lineSets[lineSets.length-2];
+      if(ln && !allGone(ln)) return false;
+    }
+    return true;
+  };
+  const cancelDone = function(){ if(doneT){ clearTimeout(doneT); doneT = null; } };
+  /* she sees the finished line for a moment before the page moves, and the turn happens once:
+     the timer is armed only while the page reads as finished, and the guard is cleared as
+     soon as the next page is built */
+  const checkDone = function(){
+    /* the page never turns under a finger that is still on it: the turn waits for the lift */
+    if(grab){ return; }
+    if(!finished()){ cancelDone(); return; }
+    if(doneT) return;
+    doneT = setTimeout(function(){
+      doneT = null;
+      if(!on || !finished()) return;
+      if(TG.page >= 604) return;
+      autoTurn = true;
+      try{ tgSetPage(TG.page + 1); }catch(e){ autoTurn = false; }
+    }, 700);
+  };
+  const off = function(){ on = false; grab = false; minX = null; curX = null; lineEls = null; lineIdx = null; autoTurn = false; rev.clear(); cancelDone(); document.body.classList.remove('ptsm'); clear(); paint(); };
   window.ptsOff = off;
   /* after a resize or a redraw the cover is rebuilt on the same page; a different page ends
      the test, because a page she did not blank herself should never come up hidden */
   window.ptsLayout = function(){
     if(!on) return;
-    if(page !== TG.page){ off(); return; }
+    if(page !== TG.page){
+      /* the page our own turn opened comes up hidden, so she carries on reciting; a page she
+         went to herself (the surah list) ends the test as before */
+      if(autoTurn){ autoTurn = false; rev.clear(); lineIdx = null; build(); return; }
+      off(); return;
+    }
     build();
   };
-  btn.addEventListener('click', function(){ if(on){ off(); } else { on = true; build(); } });
+  btn.addEventListener('click', function(){
+    if(on){ off(); return; }
+    /* the test has no tafsir and no متشابهات: the sheet closes and its controls leave the
+       footer while the page is blanked */
+    try{ if(typeof tsClose === 'function') tsClose(); }catch(e){}
+    const ms = document.getElementById('mutSheet'); if(ms) ms.classList.remove('open');
+    document.body.classList.add('ptsm');
+    on = true; build();
+  });
   const toPage = function(cx, cy){
     const r = wrap.getBoundingClientRect();
     return { x:(cx - r.left - TG.imgLeft)/TG.k, y:(cy - r.top - TG.imgTop)/TG.k };
   };
   const inInk = function(p){
     const [yT,yB] = pgCrop(TG.page), [xL,xR] = pgInkX(TG.page);
-    return p.x >= xL-4 && p.x <= xR+4 && p.y >= yT-4 && p.y <= yB+4;
+    /* the last line of a page carries its cover below the printed crop, so the bottom is
+       opened up: a finger on the last line must start a reveal like any other line */
+    return p.x >= xL-14 && p.x <= xR+14 && p.y >= yT-14 && p.y <= yB+80;
   };
   /* the line she touched is the one her finger is nearest to, and only its own covers move */
   const measure = function(y){
-    let pick = null, bestD = 1e9;
+    let idx = -1, bestD = 1e9;
     for(let i=0;i<lineSets.length;i++){
       const L = lineSets[i].band;
       const d = y < L[0] ? L[0]-y : (y > L[1] ? y-L[1] : 0);
-      if(d < bestD){ bestD = d; pick = lineSets[i]; }
+      if(d < bestD){ bestD = d; idx = i; }
     }
-    lineEls = pick ? pick.els : null;
-    return !!lineEls;
+    /* the line she put her finger on stays hers until she lifts it: the reveal never wanders
+       into the line below while the same finger is still down */
+    lineIdx = (idx >= 0 && bestD <= 60) ? idx : null;
+    lineEls = (lineIdx !== null) ? lineSets[lineIdx].els : null;
+    return lineEls !== null;
   };
   /* reading runs right to left, so everything from her finger to the end of the line is
      uncovered, and the edge of the cover fades over a few pixels instead of cutting a letter */
@@ -6112,39 +6189,58 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     const covered = Math.max(0, Math.min(w, (fx - x0)*k));
     if(covered >= w - 3){ el.remove(); return; }
     if(covered <= 0.5){ el.style.maskImage = 'none'; el.style.webkitMaskImage = 'none'; return; }
-    const g = 'linear-gradient(to right, #000 ' + Math.max(0, covered-9).toFixed(1) + 'px, rgba(0,0,0,0) ' + covered.toFixed(1) + 'px)';
+    const g = 'linear-gradient(to right, #000 ' + Math.max(0, covered-4).toFixed(1) + 'px, rgba(0,0,0,0) ' + covered.toFixed(1) + 'px)';
     el.style.maskImage = g; el.style.webkitMaskImage = g;
   };
   const down = function(cx, cy){
     swallow = false;
     if(!on) return;
+    cancelDone();
     const p = toPage(cx, cy);
     if(!inInk(p)) return;
-    grab = true; swallow = true; minX = p.x;
+    grab = true; swallow = true; minX = p.x; curX = p.x;
     measure(p.y);
   };
   const move = function(cx, cy){
     if(!on || !grab || minX === null) return;
     const p = toPage(cx, cy);
+    curX = p.x;
     if(p.x < minX) minX = p.x;
     if(!lineEls) return;
+    /* inside one drag the edge follows her finger both ways: going back hides what she
+       overshot. What she revealed before she lifted her finger is committed, so the edge can
+       never travel back past it and a committed word never dims or disappears again. */
+    let ex = (curX !== null) ? curX : minX;
+    if(lineIdx !== null){
+      const cm = rev.get(lineIdx);
+      if(cm && !cm.full && cm.x < ex) ex = cm.x;
+    }
     /* her finger at the end of the line is the whole line uncovered, exactly as she asked */
     let lineLeft = 1e9;
     for(let i=0;i<lineEls.length;i++){
       const e2 = lineEls[i];
       if(e2.parentNode && +e2.dataset.x0 < lineLeft) lineLeft = +e2.dataset.x0;
     }
-    if(lineLeft < 1e8 && (minX - lineLeft)*TG.k <= 4){
+    if(lineLeft < 1e8 && (ex - lineLeft)*TG.k <= 4){
       for(let i=0;i<lineEls.length;i++){ const e3 = lineEls[i]; if(e3.parentNode) e3.remove(); }
-      paint(); return;
+      if(lineIdx !== null) rev.set(lineIdx, {full:true});
+      paint(); checkDone(); return;
     }
     for(let i=0;i<lineEls.length;i++){
       const el = lineEls[i];
-      if(el.parentNode) wipe(el, minX);
+      if(el.parentNode) wipe(el, ex);
     }
-    paint();
+    paint(); checkDone();
   };
-  const up = function(){ grab = false; minX = null; lineEls = null; };
+  /* what is on the page when she lifts her finger is what stays */
+  const up = function(){
+    if(grab && lineIdx !== null && minX !== null){
+      const was = rev.get(lineIdx);
+      if(!was || !was.full) rev.set(lineIdx, {x: (was && was.x < minX) ? was.x : minX});
+    }
+    grab = false; minX = null; curX = null; lineEls = null; lineIdx = null;
+    checkDone();
+  };
   wrap.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); }, {passive:true});
   wrap.addEventListener('pointermove', function(e){ move(e.clientX, e.clientY); }, {passive:true});
   wrap.addEventListener('pointerup', function(){ up(); }, {passive:true});
