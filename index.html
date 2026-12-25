@@ -977,6 +977,41 @@ html[data-layout="night"] .mut-card em::before{background:linear-gradient(180deg
   padding:8px 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);
   background:none;color:var(--gold);font-family:'UH9',serif;font-size:13px}
 .ts-mut{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+#tsTsm.ts-chipx{display:block;width:max-content;margin:2px auto 8px;padding:9px 13px;
+  border-radius:999px;font-size:12px;line-height:1;
+  border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
+  color:color-mix(in srgb,var(--ink) 74%,var(--gold))}
+#tsTsm.ts-chipx.on{color:#33230a;border-color:rgba(255,246,212,.6);
+  background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);
+  box-shadow:0 7px 18px rgba(160,120,40,.24), inset 0 1px 0 rgba(255,255,255,.92)}
+#tsTsm.ts-chipx svg{display:block;width:20px;height:20px}
+html[data-layout="night"] #tsTsm.ts-chipx.on{color:#2b2109;background:radial-gradient(circle at 84% 42%, #f0dfae 0%, #d6b871 34%, #b98f37 70%, #a37c28 100%)}
+/* «تسميع»: الآية بنص المصحف نفسه، والكلمات مخفية مكانها، والمسة تظهر كلمة */
+.tsm-wrap{font-family:"Amiri Quran",serif;font-size:19px;line-height:2.2;text-align:center;
+  padding:16px 10px 6px;color:#2c2410;word-spacing:.18em}
+html[data-layout="night"] .tsm-wrap{color:#f0e6cf}
+.tsm-w{display:inline-block;padding:0 2px;border-radius:5px;transition:background .12s,color .12s}
+.tsm-w.hid{color:transparent;background:rgba(150,112,30,.07);box-shadow:inset 0 -1px 0 rgba(150,112,30,.28)}
+
+/* «تسميع» على صفحة المصحف: كل كلمة مغطاة بلون الورق نفسه، والصباع يكشفها سطرًا سطرًا */
+#pgTsm{position:absolute;inset:0;pointer-events:none;z-index:3;display:none}
+#pgTsm.on{display:block}
+.ptsm-p{position:absolute;background:#fff;border-radius:1px}
+html[data-layout="night"] .ptsm-p{background:#0d0f12}
+/* the line guide: one hairline per hidden line, the same step under the paper as
+   Tarteel draws it - 15/255 - and one device pixel thick, so it is scaled down
+   from a single CSS pixel instead of being rounded up to a visible rule */
+.ptsm-r{position:absolute;height:1px;transform:scaleY(.34);transform-origin:top left;background:#f0f0f0}
+html[data-layout="night"] .ptsm-r{background:#1c1f24}
+.pgfoot .ptsm-eye{position:absolute;top:50%;left:10px;right:auto;transform:translateY(-50%);width:36px;height:36px;
+  color:color-mix(in srgb,var(--gold) 90%,var(--ink))}
+.pgfoot .ptsm-eye svg{width:19px;height:19px}
+.pgfoot .ptsm-eye.on{color:#8a6620}
+html[data-layout="night"] .pgfoot .ptsm-eye.on{color:#f0d9a6}
+html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow:inset 0 -1px 0 rgba(214,178,112,.22)}
+.tsm-all{display:block;width:44px;height:34px;margin:6px auto 10px;padding:0;border-radius:99px;
+  border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
+.tsm-all svg{display:block;width:20px;height:20px;margin:0 auto}
 .ts-wrap{position:fixed;inset:0;z-index:72;pointer-events:none}
 .ts-wrap.open{pointer-events:auto}
 .ts-back{position:absolute;inset:0;background:transparent}
@@ -1420,7 +1455,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.07</div>
+      <div class="foot">v2.11</div>
     </div>
   </div>
 
@@ -1555,8 +1590,8 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
       </div>
     </div>
     <div class="tg-stage">
-      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div></div>
-      <div class="pgfoot"><span class="pgcart" id="tgCart">١</span><button class="ic book foot" id="tgSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button></div>
+      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt=""><div id="ayahHl" aria-hidden="true"></div><div id="pgTsm" aria-hidden="true"></div></div>
+      <div class="pgfoot"><button class="ic ptsm-eye" id="ptsmEye" aria-label="أخف الكلمات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button><span class="pgcart" id="tgCart">١</span><button class="ic book foot" id="tgSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button></div>
       <div id="backCover" aria-hidden="true">
         <div class="msh">
           <div class="msh-bframe"></div>
@@ -1595,6 +1630,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     <div class="ts-foot" id="tsFoot">
       <div class="ts-attr" id="tsAttr"></div>
       <button class="ts-chipx" id="tsMut" data-m="mut">متشابهات</button>
+      <button class="ts-chipx" id="tsTsm" data-m="tsm" aria-label="أخف الآيات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
       <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
     </div>
@@ -2774,6 +2810,8 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
          finger travels: a pair cannot be "the wrong way round". A tap or a vertical scroll
          inside the body never switches. */
       if(!(Math.abs(dx) > DX && Math.abs(dx) > Math.abs(dy)*1.1)) return;
+      /* in تسميع the sideways drag is the reveal itself: it must never switch the panel */
+      if(TS.mode === 'tsm') return;
       eat(); if(typeof tsSetMode === 'function') tsSetMode(TS.mode === 'tafsir' ? 'gharib' : 'tafsir');
       return;
     }
@@ -3794,6 +3832,7 @@ function tgForceClose(){
      pick (openPlayer → prepareSurah) or the stop button ends it. */
   const keep = !!TG.playing;
   TG.open = false;
+  if(typeof window.ptsOff === 'function') window.ptsOff();
   if(typeof endCoverOff === 'function') endCoverOff();
   const el = $('#tg'); if(el) el.classList.remove('open');
   if(TS.open) tsClose();
@@ -4462,7 +4501,8 @@ function tsCoverFor(s, data){
   }
   return map;
 }
-function tsPaintSeg(){ document.querySelectorAll('#tsSeg button, #tsMut').forEach(b=>b.classList.toggle('on', b.dataset.m===TS.mode)); }
+function tsPaintSeg(){ document.querySelectorAll('#tsSeg button, #tsMut, #tsTsm').forEach(b=>b.classList.toggle('on', b.dataset.m===TS.mode)); }
+try{ if(typeof tsmPaintEye === 'function') tsmPaintEye(); }catch(e){}
 function tsPaintChip(){
   const chip = $('#tgTafsirChip'); if(!chip) return;
   chip.classList.toggle('on', true);   /* icon only: never replace the glyph with text */
@@ -4483,10 +4523,18 @@ function tsPaint(){
   foot.style.display = '';
   dl.style.display = (TS.mode==='tafsir' && !TS.jump) ? '' : 'none';
   const goBtn = $('#tsGo'); if(goBtn) goBtn.style.display = TS.jump ? '' : 'none';
-  attr.textContent = TS.mode==='tafsir' ? 'تفسير السعدي'
+  attr.textContent = TS.mode==='tsm' ? 'تسميع — المس السطر يظهر كلماته، ومرّر صباعك عليه يفتح الباقي' : TS.mode==='tafsir' ? 'تفسير السعدي'
     : (TS.mode==='gharib' ? 'الميسر في غريب القرآن — مركز الدراسات القرآنية بمجمع الملك فهد'
     : (TS.mode==='mut' ? '' : ''));
   if(TS.loading){ body.innerHTML = '<div class="ts-msg">نجيب…</div>'; return; }
+  if(TS.mode === 'tsm'){
+    const ix = document.getElementById('tsIdx');
+    if(ix){ ix.innerHTML = ''; ix.style.display = 'none'; }
+    body.innerHTML = tsmHtml();
+    return;
+  }
+  const ixRow = document.getElementById('tsIdx');
+  if(ixRow) ixRow.style.display = '';
   const ayahs = tsAyahs();
   const out = [];
   /* the surahs that begin partway down this page, so their first card gets a divider */
@@ -4572,6 +4620,8 @@ function tsPaint(){
     if(!b.dataset.wired){ b.dataset.wired='1'; b.addEventListener('scroll', ()=>upd(), {passive:true}); }
     upd();
   });
+  /* the footer eye always shows the state of the test, whatever panel is on screen */
+  try{ if(typeof tsmPaintEye === 'function') tsmPaintEye(); }catch(e){}
 }
 async function mutModeLoad(){
   if(!(SR && SR.data)){ try{ await srLoadText(); }catch(e){} }
@@ -4596,6 +4646,9 @@ async function tsLoad(){
       for(const s of surahs){ if(!TS.tcache[s]) TS.tcache[s] = await tsGet(s); }
     } else if(TS.mode==='mut'){
       await mutModeLoad();
+    } else if(TS.mode==='tsm'){
+      /* only the mushaf text is needed, the same file the reader already uses */
+      if(!(SR && SR.data)){ try{ await srLoadText(); }catch(e){} }
     } else {
       await ghAll();
     }
@@ -4604,12 +4657,14 @@ async function tsLoad(){
 }
 function tsSetMode(m){
   TS.mode = m;
-  try{ localStorage.setItem('hifzi.tsmode', m); }catch(e){}
+  try{ localStorage.setItem('hifzi.tsmode', m === 'tsm' ? (TSM_PREV || 'tafsir') : m); }catch(e){}
   tsPaintSeg(); tsPaintChip();
   tsLoad();
 }
 function tsOpen(){
   TS.open = true;
+  /* a test never survives closing the sheet: reopening lands on her normal reading panel */
+  if(TS.mode === 'tsm') TS.mode = TSM_PREV || 'tafsir';
   /* a fresh open starts on the surah she is reading, even if the last visit was the whole
      mushaf pass; the long press sets its own mode after this */
   if(typeof MUT !== 'undefined') MUT.listMode = 'surah';
@@ -5503,6 +5558,7 @@ function tgLeaf(dir){
   const lpStart = (x,y)=>{
     lpDrop(); lpHit=false; lpx=x; lpy=y;
     if(typeof TG==='undefined' || !TG.open) return;
+    if(window.PTS && PTS.on) return;      /* a long press during the test marks nothing */
     if(document.querySelector('.sheet-wrap.open')) return;
     lpT=setTimeout(()=>{
       lpT=null; lpHit=true;
@@ -5521,6 +5577,9 @@ function tgLeaf(dir){
   const begin = (x,y)=>{ sx=x; sy=y; down=true; t0=Date.now(); lpStart(x,y); };
   const end = (x,y)=>{
     if(!down) return; down=false;
+    /* a finger that was uncovering words belongs to «تسميع», not to the page: it must not
+       turn the page and must not open the tafsir of the ayah it landed on */
+    if(window.PTS && PTS.swallow){ PTS.swallow = false; lpDrop(); lpHit = false; return; }
     lpDrop();
     /* the long press already did its work: the lift must not also open the tafsir */
     if(lpHit){ lpHit=false; return; }
@@ -5715,6 +5774,387 @@ bmPaint();
 
 window.tgOpen = tgOpen;
 
+/* ---------- «تسميع»: الآية مخفية، والمسة على السطر تظهر كلماته ---------- */
+/* the control shows the state: a closed eye while the words are hidden, an open eye once she has
+   revealed them, so she can see at a glance whether anything is still covered */
+const TSM_EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+const TSM_EYE_SLASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4.6 20.4 19.4 3.6"/></svg>';
+/* one control, in the footer row where the «تسميع» chip was: an open eye while she is reading,
+   a slashed eye while the test is running. Tapping it is the only switch, so she is never stuck:
+   from anywhere the eye starts the test, and from the test the same eye shows everything again. */
+let TSM_PREV = null;
+function tsmPaintEye(){
+  const b = document.getElementById('tsTsm');
+  if(!b) return;
+  const on = (typeof TS !== 'undefined' && TS.mode === 'tsm' &&
+              !!document.querySelector('#tsBody .tsm-w.hid'));
+  b.innerHTML = on ? TSM_EYE_SLASH : TSM_EYE_OPEN;
+  b.setAttribute('aria-label', on ? 'أظهر الآيات وأنهِ التسميع' : 'أخف الآيات وابدأ التسميع');
+}
+function tsmHtml(){
+  const s = (TG.hl && TG.hl.s) || TG.surah || 1;
+  const a = TS.focusAyah || TG.hlAyah || 1;
+  const t = mutText([s + ':' + a]) || '';
+  const words = t.split(/\s+/).filter(Boolean);
+  return '<div class="ts-div"><span class="ts-div-p">سورة ' + (SURAHS[s-1] || '') + ' — الآية ' + arDigits(a) + '</span></div>' +
+    '<div class="tsm-wrap" id="tsmWrap">' +
+      words.map(function(w){ return '<span class="tsm-w hid">' + w + '</span>'; }).join(' ') +
+    '</div>';
+}
+(function(){
+  const body = document.getElementById('tsBody');
+  const chip = document.getElementById('tsTsm');
+  if(chip) chip.addEventListener('click', function(){
+    if(TS.mode === 'tsm'){
+      /* finish: every word visible again, then back to the panel she came from */
+      Array.prototype.forEach.call(document.querySelectorAll('#tsBody .tsm-w'), function(w){ w.classList.remove('hid'); });
+      tsSetMode(TSM_PREV || 'tafsir');
+    } else {
+      TSM_PREV = TS.mode;
+      tsSetMode('tsm');
+    }
+    tsmPaintEye();
+  });
+  if(!body) return;
+  /* the reveal follows the finger along the line: what is under it appears, and dragging across
+     the line uncovers the rest in the order it is written. The line she touched is the only one
+     that opens, so a finger near a line break never uncovers the next line for her, and a
+     vertical drag still scrolls the sheet because nothing here blocks the gesture. */
+  let lastX = null, lastY = null, dragLine = null, dragRects = null;
+  /* the line is the one the finger is actually inside, never a neighbour: the words are tall
+     with their harakat, so a soft tolerance would open the next line as well */
+  const lineTopAt = function(y){
+    const ws = body.querySelectorAll('.tsm-w');
+    for(let i=0;i<ws.length;i++){
+      const r = ws[i].getBoundingClientRect();
+      if(y >= r.top && y <= r.bottom) return r.top;
+    }
+    return null;
+  };
+  /* the words are measured once when the finger lands, never while it moves: reading layout on
+     every move is what makes a long ayah stutter on a phone, so the drag only compares numbers */
+  const measure = function(y){
+    const ws = body.querySelectorAll('.tsm-w');
+    const rects = [];
+    let top = null;
+    for(let i=0;i<ws.length;i++){
+      const r = ws[i].getBoundingClientRect();
+      rects.push({w: ws[i], top: r.top, bottom: r.bottom, left: r.left, right: r.right});
+      if(top === null && y >= r.top && y <= r.bottom) top = r.top;
+    }
+    if(top === null) return false;
+    dragLine = top;
+    dragRects = rects;
+    return true;
+  };
+  const sweep = function(ax, bx){
+    if(dragLine === null || !dragRects) return;
+    const x0 = Math.min(ax, bx) - 3, x1 = Math.max(ax, bx) + 3;
+    const rr = dragRects;
+    let changed = false;
+    for(let i=0;i<rr.length;i++){
+      const r = rr[i];
+      if(Math.abs(r.top - dragLine) > 3) continue;
+      if(r.right < x0 || r.left > x1) continue;
+      if(r.w.classList.contains('hid')){ r.w.classList.remove('hid'); changed = true; }
+    }
+    /* once nothing is left covered anywhere the eye opens by itself, so the state is visible */
+    if(changed && !document.querySelector('#tsBody .tsm-w.hid')) tsmPaintEye();
+
+  };
+  const down = function(x, y){
+    if(TS.mode !== 'tsm') return false;
+    if(!measure(y)) return false;
+    sweep(x, x); lastX = x; lastY = y; return true;
+  };
+  const move = function(x, y){
+    if(TS.mode !== 'tsm' || lastX == null) return;
+    sweep(lastX, x); lastX = x; lastY = y;
+  };
+  body.addEventListener('touchstart', function(e){ const t = e.touches[0]; down(t.clientX, t.clientY); }, {passive:true});
+  body.addEventListener('touchmove', function(e){ const t = e.touches[0]; move(t.clientX, t.clientY); }, {passive:true});
+  body.addEventListener('touchend', function(){ lastX = null; lastY = null; dragLine = null; dragRects = null; }, {passive:true});
+  body.addEventListener('mousedown', function(e){ down(e.clientX, e.clientY); });
+  body.addEventListener('mousemove', function(e){ if(lastX != null) move(e.clientX, e.clientY); });
+  body.addEventListener('mouseup', function(){ lastX = null; lastY = null; dragLine = null; dragRects = null; });
+})();
+
+
+/* ---------- «تسميع» على الصفحة: نفس فكرة الورقة، لكن الكلمات هنا صور مطبوعة في المصحف،
+   فتُغطى سطور الآيات بمربّعات بلون الورق نفسه، والصباع يكشف من تحت إصبعه إلى آخر السطر
+   في السطر الذي لمسه فقط. الكشف مسحٌ متصل (لا يقفز كلمة كلمة) لأن حدود الكلمات مطبوعة
+   في الصورة وليست عندنا، فيبقى المشهد كما هو تمامًا تحت الغطاء. ---------- */
+/* the printed ayah-number window on every page: the rect of the medallion itself, taken
+   from the page images, so the cover can be cut to exactly the number and nothing beside it */
+const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JIPn82MK4n85kLro8","3":"Cb6On84X83n80r9jm8BpD3m84DEmn83IGRn84qI5m837LQm87tOon89ZQRn80rS5m8","4":"2P6Qn88a85m83kBQn8AWGRn851I7n8DAN7m8BLQTm80rS7m8","5":"2c9ln8AiI7n83-LQn858Onn80qS5o8","6":"2Q83n84FBOn83JD5n89gI5n828Jln82iN7n82OQRn80rS7n8","7":"4U6Om80r83m87XBOm88rEkm89rGPm880I5n80rJlm80rLQm80rN5m8BwQRm80rS5m8","8":"A985n85Q9jn80rBQm80rD5m80rEmm8DBLQn83rN5n85gOom80rS7m8","9":"4V85m64fBQm80rGRm80rS7m8","10":"4083n83mBPn8ClElo86yGQo83LI7n80rLRm8C+QTn80qS6o8","11":"9S6Pn8229ln80qBOo88ZEln80qJlo8CQOon80qS5o8","12":"0r4jm8Bu83m80rBOm86RGPn8A+Jln83lLQn80rS5m8","13":"0q6Qo899I7n80qJno843QTn80qS7o8","14":"0r83m80rD3m8COJnn81-LQn80rS5m8","15":"216Qo80q85o838D3n80qGRo84PJnn80rLSn8BoOmn80qS7n8","16":"72I6n80rJnn835N6n80rS7m8","17":"4G6Pn89U9jm88wD3m8DcJnn8DLN7n8CDQTn80rS5m8","18":"4Z9ln83yEmn80rGRn87cJnn82YLSn848QTn80rS7n8","19":"2T85n881BQn83kD4n89LGQn88iJlm80rN5m80rS5m8","20":"706Pn88t9jn85mD4n86cGPm87kI7n89wLQm898QRm80qS5n8","21":"7B6On80qBOo80qEko8CGI7n80qJlo8AGQTn80qS5o8","22":"Ch85o89MGQn89vN7n80qS7o8","23":"2O6Qn85o85n85uBQn876Emn8AfLSn86YOon86gQTn80rS7n8","24":"BS6Qm80r85m80r9lm8ASD3n83pGPn80rJnm89UN7m80rOom80rQTm80rS7m8","25":"4IBOn80rGPn884Jln80rN5n84fQRn80rS5n8","26":"CC83n80q9jo83kD5n8BaI7n85WN7n89pQTn80qS5o8","27":"7mEmn88XLRn87kN7n87WQRo80qS5o8","28":"7j6Qn8A29ln80rEmn84fOnn80rS7n8","29":"4QGQn80rJnm89OQTn80rS7m8","30":"3u83n89u9kn83lBPn8D7GRn872I5n80rS5n8","31":"7m9jn8AKGPn80qI5o80qN5o838QRo80qS5o8","32":"0r85m80rBQm86oEmn8D0I5m852Jlm862N5m80qOon80rS7m8","33":"2O6On80q9lo89xJnn88XOmn80qS7o8","34":"5+8An77xJsn79PN6n80rS5m8","35":"0q85o80qGRo80qLSo8CZQTo80qS7o8","36":"8m6Oo83o85n88U9ln844GPn8CEOmn80qS5o8","37":"1-BQm89xI7n80rS7m8","38":"0q85o8A1I7n8C8N7n80qS7o8","39":"DF6Oo80q83o85TEkn85lGPn83fI6n80qN5o81wOnn80qS5o8","40":"3bD5m80rLSm80rS7m8","41":"BpGRn880Jnn88eQTm80rS7m8","42":"8VD5o85yGQn8AIOoo80qS7o8","43":"Bp9jo83PGOo80qRyo8","44":"0r9lm859Emn8DJJnm86VLSn80rS7m8","45":"8B9ln82bGRn8DXN7n80rOon80rS7n8","46":"3q6Qn82-BQn88sI7m87pOon80rS7m8","47":"2eBOn80qD3o8A1I7n84lJnn84DN5o88iQTn80qS5o8","48":"0qS5o8","49":"5p9ln87xEmo83HJnn80qS7o8","50":"EK9Dn85s9Do81pAun84qEFn85ZFvn81vHbn86vPyn823Rcn80qTGo8","51":"4t6Qo86W9ln80qBQo88RI7n82LN7n80qS7o8","52":"9f6Qn83m85n83SBQn84SGRn80rLSn87WQTn80rS7n8","53":"0r6Om85p9jn8BZD3n83tGPn80rJlm81mOmn80rS5m8","54":"7h85m8DYBQn8C5D5n88WEmn8C0GRn80rI7m872N7m80rS7m8","55":"8n6Qm83G9ln87WD5n83aGRn8A1Jnn89XLSm86KOom80rS7m8","56":"0r4jn80r83n80r9jn80rI5n89ON5n894Omn80rS5n8","57":"Cy6On80r6Qm85mD3n8C5GPn84II7m84CJlm8CSN5n80rN7m80rS7m8","58":"BG6Qm80r6Qm8BTD3m80rEmm8BZJnm80rLSm88dOom82ZQTm80rS7m8","59":"Bq6Qm8BC9km8CCEmm8DAGPn80rLQn80rN5n80rS5n8","60":"BY9jo85gEln8AvI5o8AjOnn8CSQRo80qS5o8","61":"A99lm83RBQn8C5GRn86tI7m86SJln83RLSm89IOon80rS7m8","62":"AL6Qm80r9lm8BhD5m88pEmm87DGRm80rJnm8AjN7m8AUQTm80rS7m8","63":"0q6Qn8Cy9jn8CzGPn80qI7n87mLQn865Omn841QTm80rS7m8","64":"0r4lm8BtBQn859D5n83FJnm872N7m81xQTn80rS7m8","65":"0q6Qo84SBQn80qGRo8ChN7o85xQTo80qS7o8","66":"9S6On86K83n8DTBOn80rD3m83wGPn80rI5m8DGLQn82cN5n87xQRn8ChS5n80rS5m8","67":"5V6Pn8699kn89NEmn8BmI6n80rJlm80rLQm80rN5m80rS5m8","68":"1k4jn89G85m83x9jn84iEkn891Jln86GN5n86rQRn80rS7n8","69":"0q6Oo82s84n88uD4n80qLQo80qS5o8","70":"7kGRn82TJnm86+QTn80rS7m8","71":"5w4ln85e9jm86DD5o86xGRm80rI7n82IJlm82iOmm80qS7o8","72":"0r4kn887BOn8AJEkn85jGPn84NJnn8CkN5n80rOnn80rS6n8","73":"6J6Qn80q85o8DWD5n88mEmn8BmI7n83hN7o80rS7m8","74":"8t85n86v9jm80rEkm84WI5m85jN5m80rS5m8","75":"8O85n83uBQm82ND5n8B1GRn80rJnm8DJN7n87yQTm80rS7m8","76":"BQD5n8DeEko80qEko85UJlo89pQTn80qS5o8","77":"87Cbn80qEFo8AdJHo85VKyn8ChOHn80qTIo8","78":"Co85n80r9lm826D5m86FGRm80rS7m8","79":"BVLSn80rOon80rS7n8","80":"0q85o80qBQo87EGRo85MLSn80qS7o8","81":"9b85n80q9lo8D7Emo80qS7n8","82":"D0D5n80rOmm80rS5n8","83":"5z6On86I83n86xD3n8DgGPn80qI5o8DOOnn80qS5o8","84":"7RD3n8DVI6m85ZOmn80rS6m8","85":"Dy85n85N9ln8BaD5n86ZEmn8CHI7n895QTn80rS7n8","86":"0r4lm8CkD5n8CAI7m80rJnm8AVN7n88mOon80rS7m8","87":"0r4lm81k6Qn80r9lm80rBQm8BjGRm85ZJnn8DlOom80rS7m8","88":"BI9jo8CmD3o8A4GPo89PJnn876Onn80qS5o8","89":"5183n89G9jn80r9lm88tEmm8BtGPn873I5n8B8LSm8A8Oom80rS7m8","90":"0q85o8CLD5o83+Jnn8DeQTn80qS7o8","91":"B76Pn80r9jn87HD4n80rI5n8BUN7n87-QSn80rS5n8","92":"846Qn84U9lm83LEmn80rLSm80rS7m8","93":"9sGRn85AJnn80qS7n8","94":"6J9jo87uBOm89BGPn80qI5o82WJlo84fOmn80qS5n8","95":"0qGRo84rLSn8BgQTn80qS7o8","96":"3P4km8Bp83n84zBOn840Ekn8DGI6n88dJln80rLRm80rS6m8","97":"2683n8DJD3n8DRGPn89qI5n87kJln840Omn82uQRn80rS5n8","98":"5w83n82hBPn827Ekn825I6n8C-LSn80rS5n8","99":"7I9ln8BCEmn86iGRn80rLSn80rN7n89pQTn80rS7n8","100":"2S9jn8BmGPn8DWJln82cJln860N5n80qS5n8","101":"DRBQn8BkEmn83xGRn81hJnn80rLSn882QTn80rS7n8","102":"AG6On85+85m8AND3n88aEln86rI7n84hOmn80rS6n8","103":"9m85n8DC9ln8BdEln80rEkn871I6n8DgLRn823N7n80rS5n8","104":"9v9ln8CHD3n80qEkn86dI5m834Jln8DaN5n8ANOmn80rS5m8","105":"5bD4n8BlI5o843N6n80qOmo80qS5o8","106":"0rAGm8BkKyn80rTIm8","107":"4QEln80rJlm80rS5m8","108":"0qGPo8AsLQo87jQRo80qS5o8","109":"CZ6Qn8BkBQo85CLSo80qS7o8","110":"7r9kn80rEkm84aJmn80rS5m8","111":"869ln8B-Ekn84rI7n85zLQn88dOon80qS5o8","112":"4P6Om8CD9jm80rBQm86fGRm8BpJnn83WLSm80rN7m80rS7m8","113":"2HBOo80qI5o883LSn89OOmo80qS5o8","114":"9i6On8Ca9jn859BOn83TEkn80rS5n8","115":"7K9ln86PD5n83mLSn80rS7m8","116":"0q84o84hBPo86LLQn83ZQRn80qS6o8","117":"D585n85SBOo88FEmn8DlLSn86gN7n85GOmo80qS5o8","118":"Ch6Om80r83m87dD3m80rEkm876I7n8CxLQm80rS5m8","119":"4d6Qn85QBPn8BzGRn873LQm83cOmm80rS5m8","120":"0r6Pm89XD4n80rGQm80qI6o89lN7n81kOmn8","121":"C283n8759jn8BsEkn89qI5o891Omn80qS5o8","122":"8U6Pn8Bs9ln8A2BQm8CJEmn85yGRn80rOmm80rS5m8","123":"7B83n8BrBQn8C9GRn82gJnn81hOko80qS5o8","124":"BV85m8CAD5m8BSEkm89gGRm8A1Jnm80rN7m839Omm80rS7m8","125":"A185o880BQn83JJno83bOon80qS7o8","126":"8l6On8B4Jln80rLQm8CRQRn80rS5m8","127":"Bj85n80q9jo83rGRm894LQn86mN6n81jQRn80qS5o8","128":"3TAun8D7EDo87rFuo85THan80qJFo8DDPwn84+Rdn80qTGo8","129":"D96Om83T83m80r9jm82fEkm81kGPn88VLQn89UN5m89wOmn80rQRn80rS5n8","130":"DX9ln86jBOm84AD5n80rEkm80rGPm80rI5m8DIOmm89cQTn80rS5m8","131":"BR6Qn8CX85n80r9ln86iEmn80rGRn854Jnn80qN7o80qS7o8","132":"C-6Pn81v85n80rBQm81oEmm88FI5m84PJnm8CYN5m82IOnn80rS7m8","133":"0q4lo89y9jn81vBQn86oEkn862GRo8BaLQn80qN7o80qS7o8","134":"286Qn80rBQm80rD5m80rGRm8BOLSn83uN7n80rS7m8","135":"8M85m894BOn86UD5m88tGRm8BUI7n82bLQn837N7m89FOmn80rS7m8","136":"8q6Qn85oEkm81yLQn82IN7n80rS5m8","137":"7T6Qn80r85m892BOm8CoEkm80rGRm867Jnn8BpOom80rS7m8","138":"BN6Qn80r85m80rD5m80rEmm8DDI5n86yJln8D3N7m8C3QTn80rS7m8","139":"DDBOn84hEln84wN5n80rS5m8","140":"4t6Qm8Bd9ln80rBQm866Emn8AEN7n80rOom80rS7m8","141":"7f6Om84n83m87xBOn82bD3n80rEkm88SI5m80rLQm8BrQRm80rS5m8","142":"8Y83n8D8D3n85GEkn86BJln80qLQn843Omn82YQRn80rS5m8","143":"0q83o86EBOn80qEko85cJnn84RN5o80qS5o8","144":"By9kn87PBPn84pD5n84oGTo84qJnm80rLWm80rS7m8","145":"CR6On88r83n80qBOo83SD3o80qGPo82uN5n8","146":"CW9ln8DWEmo88UI7n84uOoo80qS7o8","147":"0q83o83yGPo88HN5o80qS5o8","148":"7l6On87DD4m87QElm82EJln80rS6m8","149":"0q9lo8DOEmn8BhI7n88zJno80qLSo80qS7o8","150":"C99lm80rBQm85fEmm8BxI7m8CTJnm80rJnm85rOon80rS7m8","151":"Df9Dn86MAuo80qCZo8DUFvn8ArHan8CZJGn80qJFo8CRMbn85NOFn80qPwo80qTGo8","152":"Az6Qn88983n80r83m89g9jn8AOBOn81tD5n8DSGPn82yI5n8AMN5m80rN5m80rS5m8","153":"Bc6On86U85n88I9lm86dD3n80rI7m80rLSm80rOom80rS7m8","154":"6o6Qn8C0BQm84CEmn80rGRm83wJnn8D6N7n80rS7m8","155":"0r9ln83kD5n8ArI7n89EJnn8B8N7n80rS7n8","156":"5b85m8359ln80rD5m8AfGRn80rI7m87rLSn87iOom80rS7m8","157":"BG6Qn8CTD5n80qI5o80qJlo85lN5o80qS5o8","158":"0q6Oo80q9jo83WBOn80rD3m8BjGPn80rI5n82nLQm8AROmo80rQRn80rS5m8","159":"3p4ln80r9lm80rD5m8CJJnn80rLSm80rS7m7","160":"9Y9jn8CUEkn88ZGPn8BNJln8CwLQn80qN6o87WQRn80qS6o8","161":"4G6Qn83D85n80r9lm81-I7n89COon80rS7m8","162":"Cd85n859D5n80qEmo82sGRn8ByJnn8CYN7n84COon80qS7o8","163":"Bi85m8AN9ln86uBQm83UD5n80rGRm83gLSm80rN7m80rQTm80rS7m8","164":"506On82U83n87f9jo8CvBOn8DuD3n80qD3o82SEkn89eGPn868I5n8BKJln88uLQo80qN5o80qOmo82yQRn88RS5o80qS5o8","165":"8W4jn81y4jn80r85m8DHBQm84YBQn8AxEmn80rI7m80rLSm88JQTm80rS7m8","166":"6I85n82+9lo80qD5o87HI7n83gJno8DFN7o80qS7o8","167":"5383n84P9kn842BOn89tGPn8A3LQn80rS6n8","168":"426On8BJBOn87mI5n8ByLQn80rOmn80rS5n8","169":"CqBQn89pD3m8CPGRn80rI5m84vLQm80rS5m8","170":"519ln80qJnn82FQTn80qS7o8","171":"0rD4m80rI8m8C1N5n80rS6m8","172":"0r6Om80r9jm80rBOm80rEkm8ChJlm860QRn80rS5m8","173":"0r6On862BOn8ACEkn8D3GPn83nI7n87BOmn84QQTn80rS5n8","174":"2685n88qBOm8BlD3m8A3Emn821Ekm80rGRm8BOLSm89KN7n80rS7m8","175":"5m85n80qD3o8BPGRn80qGPo80rI5n8A+LSn8CzOmo80qS5o8","176":"0r4jm89R83n84L9jn857BOn81dD3n8ATGPn8C8I5m86QLQn83xN5n86CQRm80rS5m8","177":"D6CZn8CIFuo8DDHcn86RJFn80qKwo8BdOHn80qRbo80qTGo8","178":"8W6Qm8C19ln80rD5m84AI7m8AuLRn8BON7n85ZOmn80rS7m8","179":"9H85m8CB9jm80rD5m8B1GRm8CII7m8AFJlm856LSm8CCQTm80rS7m8","180":"5x85m80r9lm89sD5n84dGRn85IJnn89XN7n89YQTm80rS7m8","181":"6l85n88QBQn8BfGRn84WJnm86EN7n83yQTn80rS7m8","182":"1Y9ln8BGI6n81wLQn8BIQRn80rS5m8","183":"3e6Qn8329ln830GRn823Jnm82oN7n80rOom80rS7m8","184":"3q6Qm80r9lm80rBQm89mEmm86vGRm80rI7m80rJnm85nQTm80rS7m8","185":"916Pn86m9ln86WBPn84CGQn851LSm83eOmm834QTn80rS7m8","186":"AL83n83e9jn82zI6o88tLSn86aOtn70qS6o8","187":"0r7Dm86zAYn80rFZm88TKZn832Pbm80rSwm8","188":"0r84m8CrD3n83uEkn823GQm82BJsn7CEOmn80rS6m8","189":"5L6Qn80r85m89mD5m86VGRm8CYLSm80rOom80rS7m8","190":"B+6On8DN83n82oBOn848Jlo84YOmn80qS5o8","191":"BI6Pn85cBQo8AXI5n861N5n80qS7o8","192":"686Pn85g9kn85OGQn8BRLRn80rS5m8","193":"0q9ko87OGPn851Jmn80qS6o8","194":"0q6Qo88vD5n80qEmo80qI7o82QLSn85LOoo80qS7o8","195":"346Pn8539jn81qD5n87UGPn8BlLQn82KN5n80qS5o8","196":"0r6On8Bj9jn87QBQn8BNEkn8AUI5n86wN5n80rS5n8","197":"656Pn87+9kn85mD3m86-GPm87tJln86VOmn80rS5n8","198":"4FBQn89dI7n80rN7m80rS7m8","199":"6N6Qm8AKElm80rGRm8CQJnm80rLSm8BEOmn80rS7m8","200":"7685n8AzD5n88cEmn8C7Jnn80rLSn826Oon80rS7n8","201":"Bd6Om88d9jm80rBOm8E2GRn80rJlm86wOmm80rS5m8","202":"5a9jn8BdEko80qGPo82CJln82FN7n80qS5o8","203":"9a9jn8DQEkn80qGPo84PJnn894N7n884QTn80qS5o8","204":"C99jo86ID3n8ANI7n80qJlo80qS5o8","205":"A59ln81+D5n8BpI5n8DbLSn80qN5o80qS5o8","206":"D39ln8BqBOn80qJlo8CQOon80qS5o8","207":"Aj84n80qBOo84GEkn85GI5n8BHN5o8ARQRm80qS5o8","208":"6h9Do8C8EDo80qHao80qMbo883Rbo80qTGo8","209":"4-6Qn87i85m885BQn89pEmn85VI7n86VN7n842QTn80rS7n8","210":"1m9jn80rD3m87MGPn81yLQn80rOmm80rS5m8","211":"0q6Qo8BvEmn80qI7o83kQTo80qS7o8","212":"2q6Qn84TBQn83oEmn80rGRm85jJnn86xOom82cQTn80rS7m8","213":"7u6Om80r9jm898D3m88TGPn80rI5m80rLQm8CAOmm83dQRn80rS5m8","214":"0r4jm8Cx84n8CuBQn83ID4n8CNGPm80rGPm80rJlm8CmN5m8CFOnn85ZQRm80rS5m8","215":"CC85n8509jm8AwBQn80rD5m8CTGPm8CAJlm8CBN7n80rS7m8","216":"0r4lm85M6Qn87H9lm84DBQn88EGPm88HJlm8BjOmm8BXQTn80rS7m8","217":"9W9ln80rBQm80rEmm8CWJnn80rLSm80rN7m8CNQTn80rS7m8","218":"4-4ln84y6Qm8Ak9ln8CCBQn86mEmn80rGRm80rI7m85hJnn849N7n80rS7m8","219":"Ap6On8AGBQm8BKD3m80rEmm84yJln80rN7m80rOom80rQTm80rS7m8","220":"A383m80r9lm88yD5n80rEmm84DI5m80rJnm88bOmn88mQTm80rS7m8","221":"A36un84HAEm80rBvm80rJFm84gKwm8DtPwn837Pwn80rTGm8","222":"2J6Qn88qD5n80rGRm8AkJnn80rLSm89hOon80rS7m8","223":"0r6Qm86C9ln8C1D5n80rEmm827LSm87LQTn80rS7m8","224":"7U83n84J9jm88BBQn8AhEmn80rGRm80rI7m80rJnm80rOon80rS7n8","225":"D685m8BS9lm8AUEmn83AGRn83bI7n85sLQm80rN7m86oQTn80rS7m8","226":"0r6Qm8Dp9ln85eD5n80rEmm80rI7m8CcN7n89uQRm80rS7m8","227":"0r6Qm83x9ln82PD5n80rGRm86VJnn80rLSm8C3QTn80rS7m8","228":"686Qn89x83n80r9jm80rD3m88JGPn83RI5m8AbLSn80rOmm80rS5m8","229":"Bu83m8BtBOm84gD5n840GRm80rI7m8CHLQm83NN5m85DQRm80rS7m8","230":"BX6On83W83n80r9jm88MBOn824D3n8C7GPn80rJlm80rLQm82FN5n80rS5m8","231":"6+6Qo87Q85n838D5n82kGRn8ChJnn895N7n80rS7m8","232":"DN85m8Bx9ln8BiD3m8D1GRn871Jmn80rN7m80rOom83rQTm80rS7m8","233":"Cz6Qn8BU85n89K9jm80rD3m8CHGPn80rI5m86wJln86kLQm88mN7n80rOmm80rS5m8","234":"0r6Qm80r9lm8DcD3n88vEmm8BdI7m8C+LQn80rLSm81wQTn80rS7m8","235":"0r3bm83r6um870AEn87YBxn80rBvm80rFEm85XMbm88lOFn8BfRdn80rTGm8","236":"626On879BOn88LD3m80rEkm85qI5m890LQn88kN5n8ArOmm83-QRn80rS5m8","237":"2u6Qn88H85m86iBQn85REmn86MI7n82RJnn84wQTn80rS7m8","238":"8J83n83SBOn8DvGPn8CfJlm8BWLQm85aN5n80rOmm80rS5m8","239":"By9jm89uD4n80rEkm8DNI6n8CqJlm8CROmm80rS5m8","240":"3Q83n80r9jm89bGPn82JJln80rN5m80rS5m8","241":"0r4km8Ci83n81xBOn8AkEkn864GPm85oI5m80rLRm82BQRn80rS6m8","242":"9m6Om80r83m82q9jn82wD3n82pEkn80rGPm84eJln85pLQm8ByN5n80rOmm80rS5m8","243":"466Om82HBPn8B2GQn8BQLRn8CBQRm80rS5m8","244":"2i6Om87O85n84H9ln80rBQn84eD5m80rEmm87ILQm8C+QRm80rS7n8","245":"BD6On80qBQo80qEmo8BZI7n8AGLRn80qN7o87YQRn80qS7o8","246":"BE83m80rBQm8CIEmm85zI5n84dJlm80rLSm84FOmm8ChS5m80rS7m8","247":"2E6Qn83s85n82G9lm89mD5n82fJnm84rOom8B+S7n80rS7m8","248":"0r4ln89O85n8B29ln81pBOn84pEkn80rJnm8CNOmn80rS7m8","249":"7GAvn8AdFwn84PJGn84MOGn80qTIo8","250":"8C83n8E4BQn84ED5n86iEmm8CyI7n897N7n86fOmn80rS7m8","251":"C083n86X9jn824GPn8D8Omo80qS5o8","252":"Bs6Qn80r6Om89E9jm85gD5n8BFGRn80rGPm88nLQm8EAOon84BQRm80rS5m8","253":"0r4jn84C9lm87WI5n8DTLQn85nQRm80rS5n8","254":"AO83n80rBQm82qEkn80rI7m82lJnn8AIN7m8CrQRn80rS7m8","255":"2Y5Io80qEEo86VHan82HKxo8CIPxo80qTHo8","256":"5x9ln8D9D4n855Ekn80rLQm80rS5m8","257":"0r85m80rBQm8BsGQn843I7m87oJnm8AoLQn8BGOon80rS7m8","258":"836Qo80q6Qo85YD5m8DqN7n8CDQTn80qS7o8","259":"7I6Qm8Dq9lm8CyD3m880Emm8D3GRm85rI5m84DLQm84KQRm80rS7m8","260":"586Qm8Cq9jn829BOn80rGRm85jJln8DaN5n8BXOmn8ACQTm80rS7m8","261":"Ag6On89xBPm8CuEkm82NGPn8CyJln87yLRm891N5m8AnOmm88-QRn80rS6m8","262":"3S9Do85BAwn84BCZn85XEFn89HFun890Hao8BWJFn8CBKwn80qKwo83+Mbo856OFn8AlPwo80qPwo80qRbo80qTGo8","263":"0r4jm86W6On89P83m84r9jn85xBOm83RD3m8CNGPn80rGPm80rI5m844Jln85oLQn8AGN5n87jOmn87VQRn8CKS5n80rS5m8","264":"494jn80q6Oo87l83n8Ds9jn83J9jn8BnBOn84CBOo80qD3n86sEkn8CGGPn8A8I5n80qI5o81kJln88DLQo80qLQn80qN5n80qOmo84+QRn89bS5n80qS5n8","265":"2P4jm86W6On86q83n8859jn8A2BOm80rBOm84XD3n88VEkn8CUGPm824GQm89OI5m8CQJln82uJlm88JN5n862Omn8BPQRn80rQRm892S5n80rS5m8","266":"7T4jn8Cz6On84j6On83+83n8AS9jn83v9jm8B7BOn80rBOm86HD3n8BHEkn80rEkm83-GPn8A4I5n80rI5m84TLQn8BRN5m8AmOmn821QRm89hS5n80rS5m8","267":"6H3Zn8C+5Eo87F5Dn8BM6un82b6un83k8Zn86tAEo8BPBvn80qBvo80qJFo82PMbn82cOFn83ePwn80qRbo80qTGo8","268":"566On80r85m8CABOn84ZD5n80rGRm8C9LQn80rN7m80rS7m8","269":"Ao6On80r6Om82483n80r9jm85VBOn82kD3m84wEkm8BwI5n85CJln83NLQn87zOmm80rS5m8","270":"7A84n870BPn82zD4n80rGRm80rJnm86uN7n80rQTm80rS7m8","271":"0r85n86rEln80rGRn80rJnn89fN7n8BiOmn8CwS7n80rS7m8","272":"9D6On80r83m842BQn87-D5n89pEmn80rGPm87+Jln89QLQn85SN5n83nOmn82kQRn80rS5m8","273":"3R4lm8DI83m80r85m80r9lm854D5n80rEmm89aJnn8ATN7m8C4QRm80rS7m8","274":"9K6Qm80r85m86lBQn81lD5n8CmI7n80rJnm8AwOon80rS7m8","275":"736Qn87a85n88RD4n846I6m80rLQn8CbQRn80rS5n8","276":"0q85o87-Emn8BWGRn88xI7n80qJno8CFN7n846QTn80qS7o8","277":"566Oo83lBOn80qEko88XJlo80qOmo80qS5o8","278":"BX83n83b9lm86CD3n80rGRm80rI7m8B-LQn8ATN5m8BjQRn80rS7m8","279":"0q6Qo89z9jn80qBQo80qGRo80rJnm83NN5n84fOmn80qS7n8","280":"5c6On84SBQm80rD5m84FGRm8DILSm83qOmn8AvQTm80rS7m8","281":"1k6On80q83o80r9jn80rBOn8AYEkn89AI5o80qLQo86bOmn80rQRn80qS5o8","282":"9wCZn80qEDo80qFuo87dJFn86ZMbn80qOFo80qTGo8","283":"D96Qn80r83m80r9jm80rBOm83YGPm8DJJlm80rJlm8DaOom873QTn80rS5m8","284":"3S6On8Aa9jm84aBOn8D7Ekm8DUGPn84lJlm8DNN5m86cOmm84IQRm80rS5m8","285":"DH6Qn86O83m83S9jn8CBD3m8DKEmn891I7n8DKLSn896N7n80rOmm8C8S5n80rS5m8","286":"5u6On80r83m80r9jm80rBOm85ZD3m83iGRn8DIJlm80rLQm82aOon80rQRm80rS5m8","287":"8C4ln8CW9km8AJBOn8DhEkn84fGPn88QJln82hLQn8D9QRn80rS6m8","288":"Cc85m80rBQm87NEmn8AmI5n87zJnm8DLOom8AzQRn80rS7m8","289":"3R6On89Q9ln86TD3n83UGPn84TJln81+LQn85OOom86GQTn80rS7m8","290":"6O6On82E83n865BOn80rD3m86JGPm87+I5n80rJlm8BON5n89gOmn85bQRn80rS5m8","291":"1g4ln80r84m89zBQn89SD3m855Ekn8DaI5m852LSn8DXOon85MQRm80rS6m8","292":"0r85m85qBQn80rEmm87DI7n86uLSn8AdOon88LQTn80rS7m8","293":"0r3Zm80r5Dm87t8Zn8ABAEm8CtBvn8BHFEn80qGso80rOFm80rRbm8A-TGn80rTGm8","294":"6-6Om82P85n80r9jm846BOm80rD3m86iGRn87II7n86yJnn80rLQm80rOmm80rS5m8","295":"0q6Qo860D5n877I7n8CHQTo80qS7o8","296":"5m9ln85lGRm8A0I7m80rJnm80rLSm89wQTn80rS7m8","297":"CS9ln87rEmn82hGRn83eLSn88cOon860QTn80qS7o8","298":"EG6On8Ap83n80r9jm84xBOn8CREkn83BGPn85mI5n83oLQn84JN5m86xOmm80rS5m8","299":"746Qn83U85n89lBQn888GRn8ATLSn80rN7m850QTm80rS7m8","300":"7n6Qm86t9lm80rD5m8EBJnn8DbN7n8AMOon85aQTn80rS7m8","301":"CR6On8Bs9jn8DDBOn89FD3n88AEkn8DhGPn82HGPn82-I5n80rJlm85SN5n89LOmn899QRn80rS5m8","302":"2s4lm8E085m86EBQn81vD3m825GRn8DoJnn8E3LSn80rQTm80rS7m8","303":"244jn8E56Qn8CR9jn8AJBOn86lD5n82FD3n8CJGPn81yGPn8CZI5o88cJln89lN5n88IOmo8DxS5o80qS5o8","304":"E76Qn8Bl83n82I85n80r9jm892D3n80rD3m8DtGPm85eI5n86HJnn84OLQn8AON5m82gOon80rS5m8","305":"Bs9Em81V9Em89TAvm80rCam865Fun85GHbm80rJGm86NMdn8DfPwn86GRcm80rTHm8","306":"0q4jo85W6On8AG83o8Au9jn88mBOn83VD3n86AEkn86sGPn85HI5n87-LQo8BiN5n80qOmo80qQRo80qS5o8","307":"2Q6On80r83m8ClBOn8BsD3m8EGEkm88SGPn8BLI5m8AmJln8ALLQn85kN5n87JOmn83vQRn80rS5m8","308":"Cu6Qn80q6Oo83x83n80q9jo8DzD3o8DaEkn89DGPn823I7n80qJlo88WN7n80qOmo80qQRo80qS5o8","309":"4I4ln89k6On87I85n87p9ln8AzBQn85DBQn86IGRn80rI5m8AbLQn87oN5m85TOon88AQRm80rS5m8","310":"AP6Qn8CK83m8Ba9jm86iBOm86VD5n8ADEkm8BQGPn8CSI7n80rJlm80rLQm89LQRn80rS5m8","311":"0q4jo8326On82v83n89h9jn8ADBOo8BmD3n8CGEko80qEko85cGPo8AuI5n8BMJln82ZJln8AeLQn86zN5n80qN5o85XOmo84jQRn8BWS5n80qS5o8","312":"Ba5Dn86g6un80q8Zn8EGFuo84NFwn8CQHan80qHao87bJFo85iKwn894Mdn8DHOFn83+OFn89fRdn81pRbn80qTGo8","313":"744jn85u6On84B83n83c9jn8AgBOn83JD3n8D7Ekn84IEkn84vGPn82jI5n8AUJln82GJnn89fLQn84zLQn8DjN5n89eN5n82ZN5n8EDOon899Omn841Omn8DvQRn89WQRn83AQTn89KS5n80rS7n8","314":"8c4jn86M83o80qD3o89cEkn8C8GRn84EGPo893I5n8AwJln80qJlo8DDOmo8DfQRo86cQRo88qS7n80qS5o8","315":"2G4jn83583n82-9jn82OBOn86qD3n87jEkn8DoI5n80rI5m83hJlm89gN5n8D5Omm80rQRm80rS5m8","316":"2j4jn8Dx83m84z83m8CO9ln85jBQn87oD3m89bI5n8C8LQm86fN7n85-Omn83yQRm80rS5m8","317":"5Z6On85y83n8Cq9km82oBOn86sEkn86IGQm8BMI7n8CHJln8CqLQn8D6QSm80rS6m8","318":"AP6On87P83n8BPBOm8C6D3n80rD3m887Ekn8B5I5n81wI5n82GLQn827QRn80rS5m8","319":"DN6On80r6Om83b83n83u9jn88qBOn86XD3m88nEkn80rEkm88OGPn80rI5m8E9LQn8DyN5n8DgOmn8AhQRn80rS5m8","320":"4K6On83j83n80r9jm8AMD3n80rD3m85ZEkn8DMI5n80rJlm84xLQn848Omm8DiS5n80qS5n8","321":"0r4jn8CV83n80q9jo80qBOo8DsGPn83aI5n8DMLQn87gN5n86xQRn80qS5o8","322":"0q9Do8D0CZn8CKFun89IHan80qJFo80qKwo86nOFo84fPyn80qRbo80qTGo8","323":"DE6On80q6Oo8DJ9jn84h9jn83sBOn85gD3n85yEkn80qGPo875Jln8CcLQn80qLQo8CAOmn83XOmn80qS5o8","324":"Ad6On88O83n8Aq9jm80rBOm879Ekm862I5n8CuLQn8AmN5n87+Omm86SQRn80rS5m8","325":"CB83n88i9jn89JBOn8B4Ekn856GPn8A3Jln80rLSm85sOmn80rS7m8","326":"Bb6On85P83n80rBOm8CtEkn8BoGPn8CiI5m8CAJlm8AeLQn81vLQm84MN5n88AOmm80rQRm80rS5m8","327":"0q4jo80q6Oo83S83n8449jn86oBOn84ZD3n83nEko81+GPn8CDJln8BNLQn8DfN5n80qN5o83WOmn82-QRn80qS5o8","328":"D985m8CkBQn80rBQm86SEmn8CeI7n80rJnm80rN7m8A9QRn80rS7m8","329":"756On80r85m80rBQm80rD5m80rEmm87nJln83uLSm80rN7m80rS7m8","330":"4U6Qm80r85m80r9lm86lD3n85-Ekn80rGRm8C4LQn84MN5n80rOom83-QRn80rS7m8","331":"Ct6On80r83m8CoD3n80rEkm859GPm88UI5n80rJlm87yN5n86MOmn86KQRm80rS5m8","332":"0q9Dn88nEFn85OFwn80qHan80qTGn8","333":"D+6Qn8DT85n8BA9ln82DBOm83sD3m89iI7n84QJnn80rLQm82wOon80rS5m8","334":"0r4lm84r9jn85zGPn83xJln89iLSn82KLSn8DTOmn80rS7m8","335":"0q4jo80q9jo8CrEmn83aGRn86-LSn80qN5o80qS5o8","336":"0r6Qm80r85m8DRBQn88tEmn89RI7n89BN7n84nQTn80rS7m8","337":"DZ6Qn8DZD5m89hGRn86oI7n8E0Jnm86FLSn89HOon80rS7m8","338":"5y6Om80r85m82-9jm80rBQm8D5Emm82wI7n83GLQm8CIQRm80rS7m8","339":"3W6On8Cu9jm8AjD3m89PEkm8B7I5n8DELQm80rN5m85qQRn80rS5m8","340":"4785n80r9lm80rD5m83bEmm80rGRm83jJnm87AN7m80rS7m8","341":"7v9ln891BOo82yD3n80qEko80qI5o80qS5o8","342":"AS9Dn80q9Fo86nAwo8DNCZn82wCbn83EEFo86NFun8BeHan82VHan8CEJHn80qJHo85CKwn8BFMdo821Pwn89MRdn80qRdo80qTIo8","343":"A56Om83N83m80r9jm88WD3m80rD3m85hGPn8D9LQm80rLQm87DN5m80rS5m8","344":"9Q6On8B-83n82z83m89v9jn86MBOn8CKGPn80rGPm80rI5m86QJlm83kLQn833N5n8AEOmn80rOmm8CjS5n80rS5m8","345":"5D4jo84o83o85v9jn885BOo89rD3n80qD3o837Ekn80qGPo8BXJln8DOLQn8DZN5o85bN5n8AoOmn80qOmo843QRn88yS5n80qS5o8","346":"0r4jm83j6On80r83m8BZBOn8DFD3n83DD3n80rEkm86+GPn86TI5m8AzJlm88vLQn89xOmn8B1QRm80rQRm80rS5m8","347":"Cv6On8Bo83n8A19jm885BOn8AnD3m87CEkn8CPGPn8BrI5n86cJln87ALQn8BNN5m8CsOmm82aOmn8AmS5n80rS5m8","348":"5K4jn80r83n82+9jn8AHBOn80rBOn83aD3n83LEkn86BGRn8CgI5n8D7Jln80rLQn80rN5n829Omn8CyS5n80rS5n8","349":"0q4jo80q6Oo80q83o87F9jn8BoD3n88xEkn88zGPn8DUI5o80qI5o80qJlo80qLQo80qN5o80qQRo80qS5o8","350":"0r9Dm8AdEDn82hFwn81sJFn82UKyn87TOFn8AsPwm8A7Rdn8C-TGn80rTGm8","351":"8I83m8229jm89FD3m80rEkm85yI5m8DVLQn8DLN5m81iN7n82RQRm80rS5m8","352":"6A9ln88-Emn8DdI7n8BvJln8A2LSn82MOon80rS5m8","353":"Al85o8CuBQn80qD5o80qS7o8","354":"0r6On80rEkn883I5n87+QRn80rS5n8","355":"0r6Om88S9ln80rD5m83DI7m83NLSn85jN7n80rS7m8","356":"0r4jm87k9jm83xBOm88EEkm85gGPn8AII5n81xJnn82BN5n80rOmm80rS5m8","357":"Ag85n80qEmo8CtI6n86tJnn80qS7o8","358":"6y85n888D5n80rS7m8","359":"7iAEn82dFEn80qIbo80qPwo80qTGo8","360":"9k85n8DdBQm88iD3m80rEmm80rI7m82WLSm8DROom81sQTn80rS7m8","361":"0r4lm80r6Qm80r85m89xBOm85-D5m87MGRn80rJnm80rN7m80rS7m8","362":"0r6Om8B99jn8BpBOm8B7D3n8DaEmn8AhGPm85oI5m8AcJlm86QLQn845N5n8DAQRn80rS5m8","363":"0r4jm88083n84l9jn80rBOm84bEkn83AGPn848I5n86lLQn83iN5n82fQRn80rS5m8","364":"8E6On80r83m87X9jn82KBOn8AJEkm863GPn83TI5n889Jln89mLQm8AsOmm86WQRn80rS5m8","365":"6Y4jn82q6Om89H9jm8AzD3m82hEkn8DmI5m88EJln80rLQm83QN5m8DqQRm84KQRn80rS5m8","366":"7T83n85U9jn80rD3m80rEkm80rGPm8B0Jln8DPN5m85wOmn87aQRn80rS5m8","367":"Dr9Fn86N9Do8BdAun8A3CZo89zEDn8CeFwn80qFuo85oHao8DcJFn83MJHn8C+Kwn84vKyn86EMbn8CkOFo80qOFo84ePyn8CKRbn8DMTGo80qTGo8","368":"7R4jn8546On88c83n80q83n80q9jn87+BOn8DCD3n80qD3n80qEkn80qGPn87LI5n8BVJln80qJln85XLQn89ON5n89OOmn8DBQRn857QRn89oS5n80qS5n8","369":"5h4jn83P6On89s83n80q83n8DKBOn80qBOn898D3n80qD3n8AUEkn85FI5n8B0Jln8BlLQn8DJN5n83UN5n8BtOmn86lOmn80qOmn887QRn80qQRn87ES5n80qS5n8","370":"0q4jo87Z6On80q83o8A89jo80q9jo895BOn8AND3n80qD3o89WEkn80qEko83RGPn89iI6o828I5n86XJln8D4LQn84NLQn8B7N5n83dN5n8AaOmn82gOmn8AHQRn8ClS5n80qS5o8","371":"6e4jn8Dg6On84M6On8DP83n86683n8DW9jn85T9jn8DQBOn84yBOn8A3D3n82iD3n8BUEkn84EEkn8C4GPn84dGPn8CbI6o871I5n81pI5n87eJln8ArLQn82XLQn8AaN5n80qN6o8AIOmn84COmn83rQSo8CfS5n80qS6o8","372":"6a4jn8CO6On8506Oo8E283o82w83n8BK9jn8BkBOn80qBOo892D3n8B0Ekn82WEkn8BrGPn82rGPn8CJI5n85pI5n85EJlo8BqLQn80qLQo87RN5n80qN5o86YOmn80qOmo8B2QRo80qQRo80qS5o8","373":"8u4jn8324jn80q6On88G83n81R83n8779jn80q9jn89pBOn89wD3n80qD3n8ATEkn80qEkn86nGPn80qGPn889I5n8BmJln82gJln81vLQn847N5n86pOmn8DIQRn8AWS5n80qS5n8","374":"7w4jn8Dj6Po87y6Po8236Po80q84o88Y9jn874BOn89OD3n80qD4o885Elo80qElo8A5GPn84mGQo88fI5n8DCJln84iJln8B3LQn82nLQn8C9N5n85fN6o85oOno89eQRn80qQSo80qS6o8","375":"664jn8CL6On8C383n8Bm9jn83D9jn80qBOn845D3n8AeEkn82fEkn8BtGPn82pGPn8CRI5n85tI5n86TJln8CwLQn84ULQn89zN5n8DHOmn83HOmn89rQRn82wQRn8A5S5n80qS5n8","376":"554jn86c6On8D583n85983n89k9jm80r9jm80rBOm88YD3n8BoEkn80rEkm87iGPm80rGPm88YI5n80rI5m85KJln8CMLQn80rLQm88BN5n8CsOmm83OOmn80rS5m8","377":"4W9Dn8CzAun8CjCZn8D8EDn8CcFun82EFuo8BmJFn89IKwn80qKwo85FOFo87XPwo8DPTGo80qTGo8","378":"9Y6Om80q83n80rBOm8DFEkm8CPI5m80rLQm8BhOon87tQTn80rS5m8","379":"BT6On8BC9jn81vBOn85TD3m863Ekn83pGPn86HI5n89CJln80rJlm8CyN5m88XOmn80rQRm80rS5m8","380":"6j6On80r83m80r9jm89-D5n84+I7n821Jnn8CCN5n8CxOon80qS5n8","381":"7p6On8CA9jn86KBOn80qD3n83iGPn82nI5m8CFLQn86YN5n8AOOmn87RQRn80qS5n8","382":"3p6Qn83K83n8529ln80rBQm80rGRm87oLSn85jOom80rS7m8","383":"1j6Oo8BH9jn86xBOo84rD3n80qEko80qGPo80qI5o83LJln83ILQo821N5o84bOmn85IQRn80qS5o8","384":"7G4jm87+6On8C483n8BM9jn840BOn87kEmn85LGPn80rI5m81-Jln88+N5n8DTQRm80rS5m8","385":"0q3Zo8Ba6un80q8Zo85CBvn80qDZn8DWKwo84fKwo82BMbn8BBRbo80qTGo8","386":"7k6Om80r9lm80rD5n80rGRm82jJnm80rLSm80rOom80rS7m8","387":"CF6Qn8DtD5n8AfEmn8AkGRn8DqJnn8CeOom80rQTm80rS7m8","388":"Cy6Qn8BABQn85tD5n84-I7n80rJnm8BnQTn80rS7m8","389":"0q85o8CDD5n89dGRn88pLSn8A7N7n80qOoo80qS7o8","390":"0q6Qn80q9ln80qEmn88UI5n80qJnn8A+N5n84KOmn80qS7n8","391":"BV6Pm86j9km80rD3m8AtI7n80rLQm896Onm80rS5m8","392":"2X4ln83U6Qm8D19jn84JBQn885Ekn80rGRm85eLSn854Oon80rS7m8","393":"7O6Om8B49jm8A9BOm89iEkm80rGPm83FI5m84NJlm80rLQm87aOmm880QRm80rS5m8","394":"0r6Qm89gBQn8C3Emm8ARGRn89UJnn8AZOon80rS7m8","395":"5b85n83uBQn856Emn860I7n891N7n80rOon80rS7n8","396":"365Dm87a8Zn8BkBvn80rDZm8E5Kwn8CbMbn87bOFn84xPwm826Rbm80rTGm8","397":"5C6Qn80r9lm80rBQm80rGRm80rI7m893N7n80rOom80rS7m8","398":"0r4lm86F85n84KD5n8CdGRn868I7n87ALSm87jN7m8B4QTm80rS7m8","399":"0r6Om886D3m80rEkm86+Jln8A+N5n8COS5n80rS5m8","400":"0r6Qm82Q9ln87DEmn80rGRm80rI7m80rLSm8CEOmn80rS7m8","401":"0q6Qn84uD5n897I5n837Jmn80qLSn89-Oon80qS7n8","402":"0r85m86+D5n8BwGRn82WI7n89MLSn8AtOom80rS7m8","403":"6+6Qn87383n80r9jm80rBOm82nD3n82YGRn88JI5m82IJnn893N5n84cOmm80rS5m8","404":"8+5Fn80q6uo80q8Zo80qBvo85hFGn80qGvo8E6OFo89HOFn885Pwn80qRbo80qTGo8","405":"0r4jm8DG83m85DBOm83dI5m8CWLQm80rLQm85YN5m80rOmm84VQRm80rS5m8","406":"7Z6Om8Ad84n88n9jn80rBPm8C2Elm84JI5m86bLQm88UOmm80rS6m8","407":"6U6Om87z84n86NBOm8CPI5m828Jmn89XOmm85TQRm80rS5m8","408":"4S6Qm85k85m83g9lm8BOD5n859Emm85tI7m80rLSm8BzQTm80rS7m8","409":"946Qn81m85n80r9lm8CwD5n8CzGRn8CkJnm80rN7m80rOom80rS7m8","410":"0q4jo8DD83n86V9jn80qD3o85xGPm836Jlm80qLQo8D5QRo80qQRo80qS5o8","411":"EA9Dn84c9Do8C2Aun8ANCZn8AWEDn8BlHao80qJFo80qKwo82AMbn887Rbn80qTGo8","412":"326Qn8Bx9ln8BxD5m89fI7m87cLSn8BEOon85pQTm80rS7m8","413":"6F83m84JBOm897Ekm80rGPm80rI5m85hLSn85+N5m83ZQRm80rS5m8","414":"0r85m852BQn85rEmn80rI7m8CyOom80rS7m8","415":"ED9Fn80r9Fm854Cbm80rFwm87YJHm8C1Kyn8CyMdn80rMdm882Pyn84ARdn80rTIm8","416":"0r6Qm80r9lm83aD5m865GRm8CRJmn88vLRn8CYN7m85OOnn80rS7m8","417":"9v6On80r84n80rBPn885Ekn84eGPn80rJmm80rN6n80rOnn8D1S5n80rS6m8","418":"94Awn85oCbn8AuEFo89+JHn89ROHo80qTIo8","419":"0r6Qm80r85m8A5D5m89HGRn8BZI7m84zJnn8D3Oom86+QTn80rS7m8","420":"9o6Qn8AS9lm82wBQn83vI7n8AdN7m80rOom80rS7m8","421":"2y6Qm84l9lm87cD5m86AGPn8CAJln8BZN7m80rOom80rS7m8","422":"4P6Qn82Z9ln8DAGRm80rI7m80rS7m8","423":"Dh85n80rEmm82ZI7m8BsLSn80rN7m83TOom8BOQTn80rS7m8","424":"2T4lm8386Qo87L85m88v9lo80qBQo84WGRo80qS7o8","425":"409lo8C8Emo80qQTo80qS7o8","426":"0r85m85JBOm8DXEkm80rGRm86TLSm83JOnn85dQRm80rS7m8","427":"8m6Om8Ct83m80r83m8ArBOm8AAD3m8AjEln80rGPm82gI5m8A1LQm86tOmm80rS5m8","428":"7eAun8AwEDn85kJFn8CsMbn889OFn8BQRbn80rTGm8","429":"7u6Qm89mBQm83WD5m8DUGRm80rJnm8D2Oom80rS7m8","430":"0q6Qo80q9lo80qBQo80qEmo8DGJln8A4LQn87JOoo80qS7o8","431":"0r6Qm81n9ln81oBQm80rD5m8AQGRn80rI7m80rJnm80rLSm80rS7m8","432":"4N6Qn86LD3n80rEmm80rGRm8AeJnm83GN7n80rOom80rS7m8","433":"D96Qn85P85m88SBQm87AGRm83gI7m89CLSn81kOon8B8S7m80rS7m8","434":"4Y3Zn8Bt6un8Bx8Zn8BwAEm88oBvn80rDZm8BbOFn80rPwn80rTGn8","435":"DT6Qn88F83n82K9jm8AsD5n85fGPn89MJlm80rN5m80rS5m8","436":"8k9ln81qEmn80rI7m8DALSm80rLSm88xN7n80rS7m8","437":"7s4jn80r4jm88Q6On8DH9jn8829jn84eBOn873Ekn89mGPn80rJlm80rN5m83NQRn80rS5m8","438":"5j6Qn89mBQn80rD5n8DBGRn86cI7n85pLSn85RQTn80rS7m8","439":"AZ85n88ZD5n89xGRn8A4Jnm80rN7n80rS7m8","440":"0q6un8EAEDn889EFn81uEFn8ArFun844Fwn87+Han8AgJHn88tKyn82qMbn83uOFn8BFRdn80qTGn8","441":"0q4jo89A83n82K9jo86eBQn8DJD3n87zEmn873GPn83DI7n84sJnn87SLQn8BvOon84MOon8AdQTn8D2S7n80qS5o8","442":"DS6On80r6Om8B-9jn89tBOn80rBOm8A1Ekn86KGPn852I5m8APLQm89RN5n87pOmn89GQRn80rS5m8","443":"2w4jn89E6Om8BQ83m82783m80r9jm8CnD3n89NGPm8CwI5n8CbJln8D9LSn8CyN5m877Omm84lQRn80rS5m8","444":"4S4jn86U6On8Ay83n83I83n89Z9jn820BOn86SD3n85+Ekm8ApGPn80rGPm89VJln86HLQn80rN5m81yOmn80rQRm80rS5m8","445":"9g6Om8Ad83n89T9jm8AXBOn89DD3n88TEkn84gGPn80rI5m80rJlm8BvN5m80rOmm80rQRm80rS5m8","446":"Bi9Do8759Do82u9Dn8E2Aun82QAun88mCZn80qCZo83wEDn8CCFun80qFuo80qHao8ASJFn84FJFo8BkKwn832Kwn888Mbn82rMbn8C0OFn82MOFn8AhPwn80qPwo82rRbn87VTGn80qTGo8","447":"Ar4jn84G4jn8AL6Oo80q6Oo88d83o8AG9jn80q9jo87lBOn8D1D3n85HD3n883Eko8ByGPo82SGPn89BI5o80qI5o88wJln826Jln8C1LRn86tLQo80qLQo87XN5o80qN5o85zOmn8C5QRo85yQRn8AuS5n80qS5o8","448":"8U4jn8D26On86a6Oo8D983n85c83n89O9jo83e9jn88dBOn80qBOo87XD3o8DcEkn85cEkn8AaGPn80qGPo83nI5n89TJlo80qJlo88GLQn80qLQo864N5o8CwOmn80qOmo87rQRn8C5S5n80qS5o8","449":"9D4jn82K4jo8AF6On8206On8A483n83R83n8A+9jn83p9jn89aBOn80qBOo88cD3n80qD3o8BAEkn85REkn8BOGPn85xGPn8DPI5n87-I5n80qI5o87xJln8CTLQn80qLQo87eN5n80qN5o89QOmo80qS5o8","450":"7p4ko80q4jo81j6On89483n82S83n8A+9jo84k9jo8B-BOo83DBOn87kD3o83aEkn8A4GPo8CxI5n83iI5n89WJln80qJlo85uLQo8CGN5n82cN5n88xOmn80qOmo88nQRo8D0S5o80qS5o8","451":"8O4jn80q4lo88d6On8206Qo88c84n80q85o88v9jn80q9jo897BOn82cBOn88XD3n824D3n89jEmo80qEmo883GPn80qGRo86eI5n8DGJno83FJno88ZLQn8D7N7o84BN6n87gOmn8AkQTo81zQRn89LS5n80qS7o8","452":"8x4jn84q4jn8Dj6On84b6Po80q84o88X9jn80q9ko88ZBOo80qBOo88XD3n80qD4o88XEkn80qElo89FGPn80qGQo89JI5n829I5n87QJln80qJmo89RLQn83ILQn8BKN6o85MN5n89eOmn82wOmn8BIQRn80qQSo89TS5n80qS6o8","453":"9Z9Fo80q9Fo82gAwo82RCbn86BEFn83OFwo85OHcn83LJHn87jKyn87IMdo8C-OHn80qOHo83LPyo89NRdn8B+TIn80qTIo8","454":"1e4jn82v6Qn89T83n8B39jn8CiBOn890Ekn82HGPm80rLQn80rN5n80rS5n8","455":"7e6On80r83m8DABOn80rBOm851D3m848Ekn86VGPn86NI5n80rJlm83VLQn8BEN5m828N5n86+Omn8DxQRn8BQS5m80rS5m8","456":"0r4jm8B883n8Ak9jn80r9jm85QBOm86LD3n8C6Ekn82yEkn85vGPn8BvI5n82+I5n89XJln80rJlm871LQn8D0N5n841N5n82BOmn80rQRm80rS5m8","457":"3Q4jn87D6On8Dv84n80q84n83N9jn8DdBPn88MBPn8BwD4n82LD3n861Ekn86wGQn8DMI5n81vI6n8CRLQn8E3N5n86PN6n8DzOnn84gOnn8CEQRn84cQRn89bS6n80qS6n8","458":"A23bo8DY5Fo80q5Fo88J6xo80q6xo84cEFo81rFwn8AyMdn80qOHo80qTIo8","459":"5k9ln80rEmm80rJnm85xOom80rS7m8","460":"5K4ln8BW6Qn8Dq83n85z85n885BOm80rD3m8CUGPm80rI5m80rJlm82aN7n80rS5m8","461":"0r6Om87+D3m80qEkn8C8I5m86+Jlm844LQm87lN7n85nQRn8DNS5m80rS5m8","462":"2k6Pn80r85m80r9lm85tD5m8AlGRn87FI7m83WOon80rQTm80rS7m8","463":"Cb85n8BGD5n81mEmn8AwI7n87kLQo87uOmo80qS5o8","464":"C66Qn88w9ln865BQn87xEmn80rGRm8ApLSn84qN7n88CQRn80rS7m8","465":"394jm80r6Om8B79jm80rBOm8AVEkm8BSGPm81rI5m82hJln81fN5m85+Omm80rS5m8","466":"0r6Qn80r9ln80rBQn80rI7n8BILSn82aOon80rS7n8","467":"0q5Do8EBCZn83nCao8D2Fuo8AoHan8C3Mbn874OFo80qTGo8","468":"CL83n81h9jm83HD3m89EGPn8B6Jlm83pLQm82IN5n86vQRn80rS5m8","469":"9l6Om8Dv9kn82D9jm85xD5n83wI5m88eLQm8A5N5m88eOmm80rS5m8","470":"0r6Qm8BF9ln84VGRn8AHLSn885N7m80rOom85hQTn80rS7m8","471":"DR9jo84PD5n83FEko864Jmn82wLSn8CEOon80qS5o8","472":"0r4lm84784n80rBQm88VEkn84+GRm88GJln81uN5n8BjQRn80rS7m8","473":"0r6Qm89T9lm86vBQn83LD5n87gEmm8BhI5m8CwN7m80rOom80rS7m8","474":"Bw6On8CW9jm86BD3n80rEkm80rGPm8BvN5n83hOmn80rS5m8","475":"CV9jn87mBOn878D3n83bEkn84bGPn88AI5n8BkJln80rLQn8CxOmn8BdQRn80rS5m8","476":"A89ln86QBQn8AVEmn8CXGRn80qJno834N7n8D3QTn80qS7n8","477":"E99Do86l9Fn88WAwn8BECbn80qEDo82PHao83VJFn83hKwn89oOHn8BxRbo80qTGo8","478":"DK83n8CQ9jn87ID5m80rGQm8COLRm80rN6m86GOmm896QRn80rS6m8","479":"0r6Qm80r9lm8BpD5n89nEmn80rI7m8BeLSn86MN7n80rOom80rS7m8","480":"9n85m8AeBQm840BQm8CEEmm8CFI7m89wJnm83zLRn8AnQSn80rS7m8","481":"Dy83m89MBOm8ALD3m87yEln80rGPm882N7m85gQRm80rS5m8","482":"3-83m80r9jm8DhD3m87CI7m8DYLSn85VN7n83QQTm80rS5m8","483":"E89Dn8BT9Dn89KAun8AFCZm855Fun80rHam8DBMbn81iOFn8AoRbn80rTGm8","484":"Ak83n83C9jn83mGPn82jLQn80qS5o8","485":"0r6Qm8AE9ln80rD5m80rEmm8CCJnn85VN7n80rS7m8","486":"3a83n80rBOm8AhEkm8DXI5m83MJlm80rLQm87vOmm860QRm80rS5m8","487":"694jn80r6Om84v83n86d9jn8D9D3n8ABEkn85CGPn8API5m83wJln84-LQn8B0Omn8DQQRn80rS5m8","488":"Ao9ln83XBQn84+Emn83EJnn88pN7n84KOon80rS7n8","489":"6c6um80r8Zm8EDFun889Fum89UHan8AiJFm87UKwn8D0Mbn80rMbm80rOFm88qRbn80rTGm8","490":"AX6Qn86c85n841BOn8B+D3n8B9Ekn8D2GPm85HI7n85+Jln89xN5m83yOmm84ZQTn80rS5m8","491":"0r6Om8839jn89dBOm8AYD3n80rD3m81sEkm80rGPm82XI5m81yJln82YOmn80rS5m8","492":"4-4jn8Cy83n8Bv9jo8BIBOn876D3o84SEkn82NGPn85TI5n86zJln87YLQo8B5N5n84UOmo8D4S5n80qS5o8","493":"8d6Om84u85n87A9jm8AFD3m8BPEkm86ZGRn84vI7n84DJnn88VLQm87WN5n82XOmm80rQRm80rS5m8","494":"Cl6On80r6Om80r9jm80rBOm89HEkm85GGPn853I5n87NJln89RLQn8CeN5m8C8QRn8D4S5n80rS5m8","495":"5g4jn8Bs6On80r6Om82B83n84Y9jn8CABOm89PD3n8D4Ekm8BtGPm8AlI5n89KJlm80rLQm87jOmn895QRm8CYS5n80rS5m8","496":"EA9Do87t9Dn89wAuo81-Aun87dCZn8B0EDo89xFun88KHao80qHao84QJFn8AkKwo80qKwo830Mbn88iOFn8D2Pwn80qPwo80qRbo80qTGo8","497":"3n4jn8906Oo80q6Oo86w83o8DK9jn82d9jn89GBOn82qBOo8AjD3n81fD3o82UEkn84yGPn88LI5n8D6Jlo80qJlo89ZLSn8ChN5n82LN5o8DLQRo80qQRo80qS5o8","498":"4B4jn85N6On87r83n80q84o8B29jo80q9jo89yBOn8CgD3n8CYEkn80qEko84SGPn8AoI5n84DI5n845Jln885LQn8AGN5n83VOmn87LQRn89ES5o80qS5o8","499":"EK9Fn84o9Do89hAuo8DhCbn80qEDo8DSHcn87gHao84yJHn85TKyn8CIOHn8DBPwo86dRdn80qTGo8","500":"8L6Qn84C83m88tBOm80rEmm88-I7n80rJnm80rLSm8BKQRm80rS7m8","501":"DF83m8349jm8BTD5n83IEmn80rGPm8DKJlm8B4LSn824N5m8D1QRm80rS5m8","502":"0r3Zm8AH6un80r8Zm80rAEm80rBvm8E7JFn83PJFm87nMbm8CQRbn80rTGm8","503":"1-4ln8CE83n88LBOm8BgEmm86bI7m88FLQm86NOmm80rQRm80rS5m8","504":"6TBQn83lEmn88NJnn8DAN7n8DKOon80rS7n8","505":"Am85m8779lm82ABQn83lEmm8AmI7n84zN7n80rOom80rS7m8","506":"Ca85m89-BQm80rD5n83ZGRn80rJnn80rN7n80rS7n8","507":"499Dn88wCZn80qEDo8DpKwn87VKwn80qKwo80qMbo86EOFn88qPwn80qRbo80qTGo8","508":"Ap83m8699ln84NBOm89HI5m84aLQm87dN5m8DHQTn80rS5m8","509":"0r84m8ABBOn86WD5n86lEmn89sGRn8EBJln80rLRm8CDOon83tQTn80rS6m8","510":"6v6Qn83J83n8DZD3n89vEmn83KGPn8D0Jnm852LSn84eN5n80rS7m8","511":"8d9Fm80rAwm899Cbn87BFwn83NJHm843OHn81vPym86aRdn80rTIm8","512":"3V85n85zEmm84KI7n83RJnn88XN7n80rS7m8","513":"2O83n85bD5n83GGPn84FI5n8CNN7n86JOon82CQRn80qS7n8","514":"0r6Om873Emn80rJlm8C5QTn80rS5m8","515":"0qBvo88+Kwn83tOFn83HRbo80qTGo8","516":"Dj6Qn80r85m80rD5m84qEmn80rJnm8BdN7n80rS7m8","517":"C79lm8CLD5m80rGRm8CbLSm82uN7m849QTm80rS7m8","518":"9J9Dn87HAun8CbCZm8DJEDm80rEDm8AVHam87ZJFn8DgKwm8BAMbm825Mbn842OFn88IPwn80rPwm80rRbm80rTGm8","519":"Bb6On8E483n84H83n86n9jn8DYBOo83DBOn80qD3o88PEkn80qEko899GPn893I5n8AgJlo8D6LQn81xLQn84HN5n8AuOmn80qOmo83YQRo89mS5n80qS5o8","520":"8d5Fn8486un8CdAGn85dBxn8BtDZn80qDZo81bFEo85nGwn85uIdn80qKGo8BFRbo86KRbo80qRbo8B0TGo856TGo80qTGo8","521":"AX4lm84m4jn8EL6Qm89t6On8306On8Bz83n85T83n88g9jn80r9lm80rBQm87vD5m80rD5m85YEkn8D3GPn85hGPn8CHI5n8DCJnm81SJnm82+LQn89DN5n80rN7m80rOom80rQTm80rS7m8","522":"7Q4jn8DL6Om8596On8Cp83n83P83n88O9jn8BdBOn8D+D3n859D3m88SEkn8DZGPn80rGPm85kI5n876Jlm8A1LQm8DLN5n83BN5n898Omn8BeQRm80rQRm80rS5m8","523":"Cl5Dn8425Dn8BR6vn81t6un86a8Zn8A4AEn80qAEo8CXDZo80qDZo8DCKwn87tKwn82tKxn8CzMcn87CMbn81fMcn8AnOFn85+OFn8E5Pwo87hPwn80qPwo86jRbn8C7TGn80qTGo8","524":"6P4jn80q6Oo87n83n86v9jo8BPBOn8CiD3n8BwGPn80qGPn855I5n85QJln8B8LQn80qLQo83TN5n86KOmo88yQRn8DKS5n80qS5o8","525":"3i4jo89r6Oo8CS83n80q83o83e9jn84dBOn80qD3o88nEkn8DAGPn83SGPo85yI5n89CJlo8AGLQn8CyN5o80qN5o8CmQRn8AAS5n80qS5o8","526":"BL9Do83y9Dn8DhAun885Aun82dAun8DECZn87UCZn83NCZo8BqEDn84VEDn8DYFun877Fuo80qFuo8AMHan84hHao8DHJFn86tJFo8DOKwo871Kwn80qKwo8AnMbn84uMbn83JPwo8DURbn87QRbn80qTGo8","527":"0q4jo8Cu83n8Dq9jn87vBOn8D4Eko8D0Jln87lJlo80qJlo87qLQn8DvN5n88HN5n80qN5o87ZOmo80qOmo87vQRn80qQRo881S5n80qS5o8","528":"6e3Zo80q3Zo8915Dn83C5Dn8B-6un83s6uo8E18Zn80q8Zo8AkAEn853AEn8D1Bvo850Bvn80qBvo86QDZn8CqFEn85tFEn80qFEo84aGvn88HOFn8BrPwn80qPwo86ARbn8DjTGn80qTGo8","529":"0q4jn8306On82H83n89k9jn80q9jn80qBOn87yD3n8DuEkn83nEkn8CBGPn80qGPn86DI5n87rJln8DPLQn86QLQn8ANN5n84DN5n85bOmn89iQRn80qQRn80qS5n8","530":"4i4jm8B+6Om85C6On85S83n8AZ9jm83r9jm84lBOn88dD3n8DTEkn8CVGPm82jGPm8CGI5m80rI5m88PJln8AlLQn8DHN5n84FN5n8BrOmn80rOmm87BQRn88OS5n80rS5m8","531":"563bn8805Do80q5Do85x6uo8BK8Zn80q8Zo8DaFun858Fun80qFuo88cHan80qHao87GJFo80qJFo838Kwn8BVMbn80qMbo88TOFn80qOFo85FPwn8BNRbn824Rdn88hTGn8","532":"A94jn83f4jn8Bi6On83d6On8BZ83n80r83m88x9jn83s9jn88xBOn80rBOm82PD3n8A2Ekm82WEkn8AEGPn8BDI2o8CGJln84hJln85dLQn8DKN5n80rN5m86oOmn89dQRm80rQRm80rS5m8","533":"8n4ko8Cb6On8416On8Bw83n83W83n8Bu9ko87p9jn80q9ko8A1BPo82RBOn8A3D3n82wD3n82XEkn8ABGPn8AFI5n82pI5n8AHJln80qJmo861LQn8CKN5n85YN5n8DLOno89COmn80qOno88yQRn80qQSo88SS5n8","534":"9L3Zn80q3Zo86K5Do8CF6un82H6un88V8Zn8A3AEn80qAEo82kBvo86sD+o88zGdo8B3JFn85MJFn80qJFo89QKwn82vKwn8CGMco86FMbn8CyPwn69dP2o86cPwn60qPwo6BURbo86aRbn80qRbo89oTGn80qTGo8","535":"7w4jn8C-6On84R6Om8Cq83n86Z83m82u83m8BW9jn83r9jn8AsBOm85KBOn8BxD3n86+D3n82ID3m8DJEkn88gEkn83sEkn8CGGPm87TGPn80rGPm8BFI5n87RI5n826I5m8CNJln86aJln8BlLQm86RLQm80rLQm8B6N5n82RN5n88EOmn88SQRn82pQRn8AWS5n80rS5m8","536":"7r4jn80r4jn8AS6On83A6On8C783n85w83n8Cw9jn87B9jn8C+BOn80rBOn82XD3n83fEkn8DZGPn84+GPn88DI5n834I5n8CcJln84bJln887LQn8CIN5n84rN5n882Omn8CtQRn84TQRn8AtS5n80rS5n8","537":"A-3Zn84c3Zo8CA5Dn84z5Do8BZ6un82m6un8Ab8Zn8448Zn88SAEo80qAEo88NBvn80qBvo88EDZn8DNFEn84rFEn8AgGvn86AGvn80qGvo894Ibn80qIbo82wPwn81uRbn80qTGo8","538":"Dl9jm80r9lm8CgD5m80rEmm86vI7m8C6LRn82HQTm80rS7m8","539":"9G84n891D4n86AGQn8B6Jlm8BxOon88mQRm80rS5m8","540":"6A85n80qEmo83VJnn83tN7n87xQTo80qS7o8","541":"8a9ln87OD4n89LLQn83aOon80qS5o8","542":"4VAun8BHFun87jJHn898OFn89FRbn80qTHo8","543":"4w9ln86oGPn81-Jnn82ZN5n80rS5n8","544":"Dw83m86fBOm8CHEkm8DHGRn8B+I5m84bJln87lN5m8BYQTn8DTS5m80rS5m8","545":"2kBvn8DQKwn88SRbo80qTGo8","546":"DK6Qn84l85m8D-D5m80qI5n89pN7n80qS5o8","547":"6o85n80rD4m82cGRn8BmJln83WN7n8E4QRn80rS6m8","548":"7r6On87j9lm80rBQm885Ekn80rI7m8AILQn82zOmn80qS7n8","549":"79Fun80rHam8AwKwn81-Rbn80rTGm8","550":"7A6Om80r83m80rBOm8CEGPm83dOmm80rS5m8","551":"0q8Zo80qBvo80qJFo80qKwo81eMbn8AlPwn80qTGo8","552":"6c83n80r9jm8C-D3m881Emn88bGPn80rI5m866LSn870N5n80rS5m8","553":"DOAuo88oEEn8AnFuo8AEHao80qKwo83+OFo81kPyn80qTGo8","554":"0q5Dn80q8Zn80qBxo837Kwn8DFOFn8CNPwn80qTGn8","555":"0r6Qn80r9ln88BEmn80rI7n8BWN7n83yQTn80rS7n8","556":"ApAun89xCZn87gEDn80rFum8ENJFn83MKwn8AZOFm8A6Pwn80rTGm8","557":"0q6Qn84x9jn8CaD5m8CSEmm82NI7m8CuLQn87COmn8DSS5n80rS7m8","558":"0rEFm80rJHm84NMdm85kRdn80rTIm8","559":"8C9lm861D5m8EBGRn82kGRn8BxJnm87cOon80rS7m8","560":"CDAum8BvCZn81eFun8DUKwn8DKOFm84ARbn80rTGm8","561":"0rBOm85KEkm80rJlm84dOmm80rS5m8","562":"3k9Dn80qAuo85uEDo85uFwn8DRJFn80qJFo83eKwn80qMbo8A-Pwn8DGRbo81bRbo80qTGo8","563":"1j4jn86y6On80r83m80r9jm8CLD3m80rD3m87zGPn82zI5n820Jln8CnN5n87pOmn89HQRn8D8S5m80rS5m8","564":"5g6un80q8Zo80qAEo89kHan81+Han8A8JFn83eJFn8CiKwn87ZKwn86lMbn80qMbo88-OFn80qOFo89IPwo80qPwo8AkRbn846Rbn87jTGn80qTGo8","565":"1n4jn8DF6Qn83J6On8D983n88E83n8DG9ln86n9jn8CHBOn85xBQm8DID3n87mD3n8D2Ekn84yEkn8C1GPn85YGRn88OI5n8AnJnn80rJnn887LQn82ULSn8AhN5n84cN5n85XOmn8E4QRn81jQRn81ES9o80rS7n8","566":"DI5Dn8AZ6un83M6wn88p8bn80r8bm8BiBvn8BxDbn80rDbm87+Gvo80qGvo8DjOFn8AROHn84YOHm8DAPym85dPwn8CORdn86uTIm80mTIm8","567":"4I4jo8Db83n82v83o89T9jn8DfBOn87VBOn8DUD3n8DLEkn83+Ekn85JGPn8DGI5o873I5n82fI5o8DvJlo80qJlo82eLQo8CmN5n86zN5n822N5o8CdOmo88kOmn83-Omo88FQRn80qQRn87zS5n80qS5o8","568":"9q3bn83q3Zo8DM5Do8945Do83V5Fn89r6uo80q6uo89F8Zo80q8Zo8A5AGn83YAEo89hBvn81yBxn88NDZn80qDZo89iFHo80qFHo88PMbn80qMbo89SOFn87rPxo86KPyn80qPwo8AHRbo86IRbn8C+TIn86VTGo80qTGo8","569":"0q4jo8A-6On85Y6On8Ct83n88c83o84D83n8E59jn8AN9jn83t9jn8DcBOn87OBOn83DBOn8A7D3n82sD3n8CkEko85NEko8BfGPn84CGPo8AmI5n8CLJlo82VJln88pLQn80qLQo87JN5n80qN5o87KOmn8E2QRn84AQRn8CNS5n8","570":"313Zo81+5Do80q6uo80q8Zo86WDGo8CEHao83ZHan89dJFo80qKwo85xMbo8DwOFn80qPwo88vRbn8C5TGn80qTGo8","571":"8Q4jn88K6On80r6Om8AY83n8Du9jn80r9jm87xBOn8DXD3n84VD3n8C3Ekn89CGPm82YGPn8DNJln80rJlm8CJN5n8DwOmm8C+QRn80rS5m8","572":"E9Aum80rAum83KCZn87vEDn8AcFwn89kHam8CjJFm8BKKyn86nMbn85KOFn879Pwm87HRbm80rTGm8","573":"Bs6On80q6Oo83983o8209jn86UBOn87mD3n8CyEkn82iEkn82oGPn8AmJlo88LLQo89iN5n8DpOmn87dQRn80qS5o8","574":"CJ9Dn87i9Dn80q9Do86fAun8DpCZo83QCZn8ASEDo80qEDo82uFun85nHan88AJFn80qJFo87aKwn88bMbn865OFo89oPwn8AqRbn80qRbo80qTGo8","575":"CLLYo8CMKwn89RLYo86+Mbn65XLYo82sMbn60qLYo8CzOFn86oOFn80qOFo89XPwn82VPwn8DYRbn87WRbn82rRbn8AkTGo85NTGo80qTGo8","576":"Bx4jn87S4jn84x4jn80r4jm8Af6On82r6Om8Bg83n86x83n80r83m8By9jn88A9jm83G9jm88VEho8DtJln8AQJln86VJln81bJln8C3LQm88XLQn80qLQn88JN5n832N5n8CsOmn88ROmn835Omn8C0QRn858QRn8CmS5n869S5n80rS5m8","577":"7W3Zn8Cs5Dn8655Dn80r5En82b6un8Az8Zn86T8an81q8bn80rAFn8A9Hcn82zHcn899JFn81bJGn88vKyn82mKwn8DvMbn89hMcn83uMbn8BcOHn88FOFn826OGn88gPxn80rPxn8BJRdn83LRbn8BxTHn85jTGn80eTIn8","578":"9N3Zn84E3Zo8E35Fn89q5Fn84D5Dn8D16un87J6un8386wn8Dr8bn87U8Zo80q8Zo8ARAGn856AEn8DiBvn88eBxn82yBxn88qDZn80qDZo87oFGn8C-Gro80qGro83BOHn81ePwn87ERdn8BwTGo80qTGo8","579":"5Y4jn89O6On8Bm83n8DD9jm84R9jn87NBOn8DJD3n8CIEkm80rEkm84WGPn8C3I5n82oI5n8BhJln8ChLQn83uLQn8CKOmn80rOmm87OQRm89VS5m80rS5m8","580":"3a3Zn84E5Dn81g6un83+8Zn82cAEn80qBwo8BTJFn85sJFn80rJFn8BpKwn86fKwn826Kwn8B+Mbn86BMbn80rMbn8AhOFn85VOFn80rOFn8C4Pwn84CPwn8CrRbn87DRbn80rRbn87zTGn80rTGn8","581":"9T4jn8304jn8Dg6On86-6On80r6Om8A283m85n83n87S9jn80r9jm87QBOm8DlD3n85YD3n8CxEkn87BEkn80rEkm8ARGPn83YGPm8ClI5m82-I5m8AnJln83+Jln8BHLQn85JLQn8B1N5n81-N5n8ApOmn829Omm8ArQRn80rQRm88eS5m80rS5m8","582":"Bz9Eo86-9Dn80q9Eo8BuAun86xAun80qAvo8BqCZn86wCZn80qCao89xEDn82qEEo8AKFun83YFvo89wHan82-Han8DoJFn85-JGo8C0Kwn83RKwn8A8Mbn83EMbn8DqOFn87XOFn8E2Pwn87+Pwn83bPwn8AbRco83KRco8BATGn80qTHo8","583":"Dq5Dn8Ay5Eo85o5Dn82Q5Eo8DW6un8CJ8Zn86eAEo893Bvn80qDZo8BgKwn86WKwn80qKwo8BMMbn86mMbo80qMbo8BpOFo860OFn80qOFo87jPwn82HPwo8BHRbn85gRbn80qRbo89RTGo80qTGo8","584":"8E4jn80q4jo87c6Oo80q6Oo8AM83o85Q83o80q83o8AI9jn80q9jo87XBOn8DjD3n86rD3n8D6Eko85kEkn8D6GPn87QGPn80qGPo88II5o80qI5o88xJln84iJln8DaLQn86OLQo87PN5n80qN5o84MOmo8CuQRo87qQRn80qQRo80qS5o80qS5o8","585":"Cb9Dm8869Dn82S9Dn8BhAun87SAun82qAun8DhCZn88QCZn84zCZn80bCZn8C2EDn87yEDn82lEDn8DcFun89sFun86tFun81RFun8C1Ham85ZHan80rHam8BaJFn86jJFm82tJFo80rJFm89GKwm84-Kxo83bKwn8CjMbm88YMbm84kMbn80pMbn8CXOFn88wOFn83DOFm8DOPwn87KPwn83cPwn8DwRbm83wRbn8DATGn87YTGm80rTGm8","586":"AsAuo84bAun8DVCZn87UCZn80qCZo8AREDn84FEDn8DHFun87dFun80qFuo8A7Hao83uHan8DeJFn86PJFo80qJFo8BvKwn86TKwn80qKwo8AUMbn82vMbn8E2OFo87UOFn80qOFo88cPwn80qPwo8B+Rbo855Rbn8D7TGn80qTGo8","587":"AP83o84083n8DP9jn8789jn8DCBOn82TBOn893D3n80qD3o89gEkn83FEkn8DLGPn87nGPn81zGPn8AEI5n84YI5n8DNJln868Jln8D+LQo80qLQo85sNYo88RQ8o8A-Slo80qSlo88pUQo80qUQo8","588":"CN4jn83y4jn8Ar6Oo84n6On80q6Oo89z83n8AK9jn80q9jo85OBOo8AeD3o846D3n89jEkn80qEko8AVGPn86bGPo80qGPo8ANI5o83II5o89RJlo82rJln84ILQn8DVN5n86AN5n88YOmo80qOmo850QRn89NS5n80qS5o8","589":"1+3Zn8Ak5Dn80q5Do8BDCZn85gCZn80qCZo89SEDo82nEDn84QFun8BLHan82+Hao8AmJFn82ZJFo8CaKwo885Kwn80qKwo8AbMbo83KMbo8C-OFo86+OFo80qOFo89yPwo83aPwn87cRbn80qRbo88PTGn80qTGo8","590":"AXAun85-Aun80kAun89QCZn84BCZn8DyEDn83fEDn84XFun83WHan8BkKwn83MMbn8CBOFn86JOFn80rOFn8ASPwn85SPwn8DfRbn89RRbn82CRbn8B6TGn85lTGn80rTGn8","591":"BD83n85985n80q83o87k9jn80q9jo8AoBOn82ABQn8AtD3n85nD3n8DdEkn87lEkn80qEko8BVGPn86iGPn80qGPo8BKI7n80qI5o89MPQo83pPQn8DUR7n86zR7n80qR5o8AuSnn80qSlo8BZUQo85cUQn80qUQo8","592":"Ay3Zn83t3Zn8Bz5Do8755Dn80q5Do88e6un81j6uo88N8Zn80q8Zo88tFun82eFun8DQHan88LHao82JHao89YJFn82YJFn8C5Kwn87YKwo836Kwn8D7Mbo88YMbn83QMbn8D9OFn889OFn83rOFo8A1Pwn825Pwn8ACRbn80qRbo88JTGo80qTGo8","593":"A03Zo80q3Zo89L5Dn8215Dn8DTCbn89jCZo85FCZn80qCZo882EDo80qEDo8BKFuo83lFun8AYHan84VHan8DqJFn86tJFn8DgKwn87oKwn84tMbn86VOFn8DKPxn83gPwn8AHRbn82nRbn89GTGn80qTGo8","594":"Bl6wo8986un82g6vn8AJ8Zn80q8Zo886AKo830AKo8AjHao84zHao80qHao87iJFo8E8Kxn87GKxn80qKwo89fMbo83iMbn8CzOFn87TOFn80qOFo8DIPwo85TPwn80qPwo8A9Rbn884TGn80qTGo8","595":"-m4Vo80q2Oo85k4Vo88A76o8Af9jo8679jn80q9jo89uBOn83KBOn8CED3n86GD3o8D4Ekn87YEkn80qEko88zGPn83YGPn87hI5n87FJmo86BLGo80qJmo8BRR5n86wR5n80rR5m8BOSln85eSln80qSlo8B0UQn856UQn80qUQo8","596":"AX2On8312On8DS43n86l43n80q43o89M5kn83y5kn8DZ7Po87F7Pn8Dk98o85f98o80q98o8CmGPn87dGPn80qGPo87aI5n8DbJln871Jlo80qJlo88fLQn80qLQo88tN5n80qN5o84XPOo88LUQn80qUQo8","597":"5q43n8632Oo80r2Om8BE43n85q43n80q43o8BEBQn86lBOo80qBOo87VD3n80qD3o80qEko894GPo80qGPo84XIWo88LNlo81xNlo8AUPQo84RPQo8CdR5o85+R5n80qR5o891Sln82cSlo8D8UQo85ZUQn80qUQo8","598":"4r43n84F2On8B043n84r43n80q43n8B15kn80q5kn89HGPn80qGPn837PQn8DzR5n8DZSln8","599":"5l45n83Q5ko8257Ro80q95o899GRn826GPn8C4I5n867I5n80qI5o843Jnn89+LQn80qLQo85bNWo8AOSnn84HSnn8DRUSn87iUQo80qUQo8","600":"9h2On83c2On8Bh43n80q43o88y5kn88sD3n86rEkn8CbGPn84yGPn8DKI5n85JI5n80qI5o86-Jln82zJln8BnR5n86bR5o81eR5o8BESlo84xSln80qSlo80qUQo8","601":"C-6un85g6uo80q8Zo88VFuo80qFuo88xHao80qHao89GJFn83eJFn8CHKwn865Kwn80qKwo83YSFn89KTwo80qTwo88IVbn80qVbo8","602":"B56un80q6uo86V8Zn83pATo86VHan8D9JFn82eJFn8BZKwn80qKwo88RMeo825Meo88ETwn80qTwo84dVbn8","603":"8Y6uo80q6uo87z8Zn80q8Zo885AEn80qAEo86AHbn877JFn83YKwn89FSFn80qSFo88pTwo83kTzo80qTwo8","604":"AuAHo86BAHo84GAHo80qAHo89MFuo83mFun8AQHbo84GHbo80qHbo88OQan82CQao8CsSFn82cSFo83QTwn84mVbn8"};
+(function pageTsm(){
+  const wrap = document.getElementById('pgWrap');
+  const layer = document.getElementById('pgTsm');
+  const btn = document.getElementById('ptsmEye');
+  if(!wrap || !layer || !btn) return;
+  const EYE_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg>';
+  const EYE_SLASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path d="M4.6 20.4 19.4 3.6"/></svg>';
+  let on = false, page = 0, grab = false, swallow = false, minX = null, lineEls = null;
+  /* the paging gestures ask this before they act, so a revealing finger never turns the page
+     and never opens the tafsir, while a tap outside the text stays exactly as it was */
+  window.PTS = { get on(){ return on; }, get swallow(){ return swallow; }, set swallow(v){ swallow = !!v; } };
+  const paint = function(){
+    btn.innerHTML = (on && layer.querySelector('.ptsm-p')) ? EYE_SLASH : EYE_OPEN;
+    btn.setAttribute('aria-label', on ? 'أظهر الكلمات' : 'أخف الكلمات وابدأ التسميع');
+    btn.classList.toggle('on', on);
+  };
+  const clear = function(){ layer.innerHTML = ''; layer.classList.remove('on'); };
+  /* one entry per printed line: the line's own cover plus the strip of paper above it, so the
+     whole block is covered edge to edge and no stray mark between the lines shows through.
+     The area below the last line is left alone, so the page number stays where it is. */
+  let lineSets = [];
+  /* a rectangle with another taken out of it: the cover for a line is drawn round the
+     printed ayah number instead of over it, so the number stays on the page */
+  const cut = function(R, H){
+    if(H[2] <= R[0] || H[0] >= R[2] || H[3] <= R[1] || H[1] >= R[3]) return [R];
+    const out = [];
+    if(H[1] > R[1]) out.push([R[0], R[1], R[2], H[1]]);
+    if(H[3] < R[3]) out.push([R[0], H[3], R[2], R[3]]);
+    const y0 = Math.max(R[1], H[1]), y1 = Math.min(R[3], H[3]);
+    if(H[0] > R[0]) out.push([R[0], y0, H[0], y1]);
+    if(H[2] < R[2]) out.push([H[2], y0, R[2], y1]);
+    return out;
+  };
+  const build = function(){
+    clear();
+    lineSets = [];
+    if(!on || !TG.k) return;
+    page = TG.page;
+    const k = TG.k, iL = TG.imgLeft, iT = TG.imgTop;
+    const bands = pageLines(page) || [];
+    const keys = pgAyahKeys(page);
+    const padX = 8;
+    /* the printed line an ayah box belongs to: the band data when it has that line */
+    const bandOf = function(cy){
+      let best = null, bd = 1e9;
+      for(let i=0;i<bands.length;i++){
+        const L = bands[i];
+        const d = cy < L[0] ? L[0]-cy : (cy > L[1] ? cy-L[1] : 0);
+        if(d < bd){ bd = d; best = L; }
+      }
+      return bd <= 30 ? best : null;
+    };
+    const findLine = function(cy){
+      for(let i=0;i<lines.length;i++) if(Math.abs(lines[i].yc - cy) < 26) return lines[i];
+      return null;
+    };
+    const lines = [], holes = [];
+    const ink = pgInkX(page);
+    for(let q=0;q<keys.length;q++){
+      const sp = keys[q].split(':');
+      const boxes = ayBoxes(page, +sp[0], +sp[1]);
+      if(!boxes) continue;
+      let last = null;
+      for(let i=0;i<boxes.length;i++){
+        const b = boxes[i], cy = (b[1]+b[3])/2;
+        if(!last || cy > (last[1]+last[3])/2) last = b;
+        let ln = findLine(cy);
+        if(!ln){
+          /* the band data leaves out the last printed line of a page that opens a surah,
+             so a line it does not know is taken from the ayah boxes themselves */
+          const bd = bandOf(cy);
+          ln = { yc:cy, y0:b[1], y1:b[3], x0:b[0], x1:b[2], rule:(bd ? bd[1]-3 : b[3]+14) };
+          lines.push(ln);
+        }
+        if(b[1] < ln.y0) ln.y0 = b[1];
+        if(b[3] > ln.y1) ln.y1 = b[3];
+        if(b[0] < ln.x0) ln.x0 = b[0];
+        if(b[2] > ln.x1) ln.x1 = b[2];
+      }
+      /* the printed ayah number sits at the left end of the ayah's last line, and every
+         page puts it the same distance from the box the text starts at */
+      if(last){
+        const ln = findLine((last[1]+last[3])/2);
+        /* the window is the printed number's own rectangle, so nothing beside the number
+           can show through it */
+        const A='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-';
+        const t=(MED[page]||'').substr(q*6,6);
+        let hr;
+        if(t.length===6){
+          const v0=A.indexOf(t[0])*64+A.indexOf(t[1]);
+          const v1=A.indexOf(t[2])*64+A.indexOf(t[3]);
+          const v2=A.indexOf(t[4]), v3=A.indexOf(t[5]);
+          const w=v2&63, h=(v3<<3)|(v2>>6);
+          hr=[v0, v1, v0+w, v1+h];
+        } else {
+          hr=[last[0]-58, last[1]+24, last[0]-8, last[1]+94];
+        }
+        holes.push({ r:hr, ln:ln });
+      }
+    }
+    lines.sort(function(a,b){ return a.yc - b.yc; });
+    const firstY = lines.length ? lines[0].yc : 0;
+    const lastY = lines.length ? lines[lines.length-1].yc : 0;
+    const sets = lines.map(function(ln){ return { band:[ln.y0, ln.y1], els:[] }; });
+    const frag = document.createDocumentFragment();
+    const put = function(x0, y0, x1, y1, set){
+      if(x1-x0 < 1.5 || y1-y0 < 0.5) return;
+      const w = (x1-x0)*k;
+      const el = document.createElement('div');
+      el.className = 'ptsm-p';
+      el.style.left = (iL + x0*k) + 'px';
+      el.style.top = (iT + y0*k) + 'px';
+      el.style.width = w + 'px';
+      el.style.height = ((y1-y0)*k) + 'px';
+      el.dataset.x0 = x0; el.dataset.x1 = x1; el.dataset.y0 = y0; el.dataset.y1 = y1; el.dataset.w = w;
+      frag.appendChild(el);
+      set.els.push(el);
+    };
+    /* one cover for the whole printed line, edge to edge of the page's text, with a window
+       left open for every ayah number on that line. The line is covered to the full width of
+       the page rather than to the box the text sits in, because a box can stop short of the
+       printed ink and leave a mark showing at the end of the line. */
+    for(let i=0;i<lines.length;i++){
+      const ln = lines[i];
+      /* the top and bottom lines take a taller cover: nothing else is above or below them,
+         and the printed harakat run past the box there */
+      /* the covers of two neighbouring lines meet halfway between them and overlap by a
+         pixel, so no strip of paper is left showing between two lines where the harakat of
+         one line or the top of a letter on the next can poke through */
+      /* the first line takes its top from the printed band, not from the ayah boxes: the
+         boxes start below the harakat, so a box-based top left the tops of the letters
+         showing in a row of specks above the first line of the page */
+      let top;
+      if(i === 0){
+        let bt = null;
+        for(let j=0;j<bands.length;j++) if(bands[j][0] <= ln.yc && ln.yc <= bands[j][1] && (bt === null || bands[j][0] < bt)) bt = bands[j][0];
+        top = (bt !== null) ? bt - 6 : ln.y0 - 46;
+      } else {
+        top = (lines[i-1].y1 + ln.y0)/2 - 1;
+      }
+      const bot = (i === lines.length-1) ? ln.y1 + 40 : (ln.y1 + lines[i+1].y0)/2 + 1;
+      let rects = [[ink[0]-2, top, ink[1]+2, bot]];
+      /* every printed number is cut out of whatever cover reaches it: the window is the
+         number's own rectangle, so what shows through it is the printed medallion itself */
+      for(let h=0;h<holes.length;h++){
+        const next = [];
+        for(let r=0;r<rects.length;r++){
+          const parts = cut(rects[r], holes[h].r);
+          for(let t=0;t<parts.length;t++) next.push(parts[t]);
+        }
+        rects = next;
+      }
+      for(let r=0;r<rects.length;r++) put(rects[r][0], rects[r][1], rects[r][2], rects[r][3], sets[i]);
+    }
+    /* a page whose ayah data stops before the printed text ends (a few pages at the end of
+       the mushaf) still hides the rest of the text: everything from the last known line down
+       to the foot of the text block, with its own guide */
+    if(lines.length){
+      const yB = pgCrop(page)[1];
+      const lastLn = lines[lines.length-1];
+      if(yB - lastLn.y1 > 26){
+        const top = lastLn.y1 + 8, bot = yB + 3;
+        const set = { band:[top, bot], els:[] };
+        let rects = [[ink[0]-2, top, ink[1]+2, bot]];
+        for(let r=0;r<rects.length;r++) put(rects[r][0], rects[r][1], rects[r][2], rects[r][3], set);
+        sets.push(set);
+        const rr = document.createElement('div');
+        rr.className = 'ptsm-r';
+        rr.style.left = (iL + 20*k) + 'px';
+        rr.style.width = ((1080-40)*k) + 'px';
+        rr.style.top = (iT + ((top+bot)/2)*k) + 'px';
+        frag.appendChild(rr);
+      }
+    }
+    lineSets = sets;
+    /* the guide itself: the full width of the paper, at the foot of each line where Tarteel
+       draws it, and never heavier than a hairline */
+    for(let i=0;i<lines.length;i++){
+      const r = document.createElement('div');
+      r.className = 'ptsm-r';
+      r.style.left = (iL + 20*k) + 'px';
+      r.style.width = ((1080-40)*k) + 'px';
+      r.style.top = (iT + lines[i].rule*k) + 'px';
+      frag.appendChild(r);
+    }
+    layer.appendChild(frag);
+    layer.classList.add('on');
+    paint();
+  };
+  const off = function(){ on = false; grab = false; minX = null; lineEls = null; clear(); paint(); };
+  window.ptsOff = off;
+  /* after a resize or a redraw the cover is rebuilt on the same page; a different page ends
+     the test, because a page she did not blank herself should never come up hidden */
+  window.ptsLayout = function(){
+    if(!on) return;
+    if(page !== TG.page){ off(); return; }
+    build();
+  };
+  btn.addEventListener('click', function(){ if(on){ off(); } else { on = true; build(); } });
+  const toPage = function(cx, cy){
+    const r = wrap.getBoundingClientRect();
+    return { x:(cx - r.left - TG.imgLeft)/TG.k, y:(cy - r.top - TG.imgTop)/TG.k };
+  };
+  const inInk = function(p){
+    const [yT,yB] = pgCrop(TG.page), [xL,xR] = pgInkX(TG.page);
+    return p.x >= xL-4 && p.x <= xR+4 && p.y >= yT-4 && p.y <= yB+4;
+  };
+  /* the line she touched is the one her finger is nearest to, and only its own covers move */
+  const measure = function(y){
+    let pick = null, bestD = 1e9;
+    for(let i=0;i<lineSets.length;i++){
+      const L = lineSets[i].band;
+      const d = y < L[0] ? L[0]-y : (y > L[1] ? y-L[1] : 0);
+      if(d < bestD){ bestD = d; pick = lineSets[i]; }
+    }
+    lineEls = pick ? pick.els : null;
+    return !!lineEls;
+  };
+  /* reading runs right to left, so everything from her finger to the end of the line is
+     uncovered, and the edge of the cover fades over a few pixels instead of cutting a letter */
+  const wipe = function(el, fx){
+    const x0 = +el.dataset.x0, w = +el.dataset.w, k = TG.k;
+    const covered = Math.max(0, Math.min(w, (fx - x0)*k));
+    if(covered >= w - 3){ el.remove(); return; }
+    if(covered <= 0.5){ el.style.maskImage = 'none'; el.style.webkitMaskImage = 'none'; return; }
+    const g = 'linear-gradient(to right, #000 ' + Math.max(0, covered-9).toFixed(1) + 'px, rgba(0,0,0,0) ' + covered.toFixed(1) + 'px)';
+    el.style.maskImage = g; el.style.webkitMaskImage = g;
+  };
+  const down = function(cx, cy){
+    swallow = false;
+    if(!on) return;
+    const p = toPage(cx, cy);
+    if(!inInk(p)) return;
+    grab = true; swallow = true; minX = p.x;
+    measure(p.y);
+  };
+  const move = function(cx, cy){
+    if(!on || !grab || minX === null) return;
+    const p = toPage(cx, cy);
+    if(p.x < minX) minX = p.x;
+    if(!lineEls) return;
+    /* her finger at the end of the line is the whole line uncovered, exactly as she asked */
+    let lineLeft = 1e9;
+    for(let i=0;i<lineEls.length;i++){
+      const e2 = lineEls[i];
+      if(e2.parentNode && +e2.dataset.x0 < lineLeft) lineLeft = +e2.dataset.x0;
+    }
+    if(lineLeft < 1e8 && (minX - lineLeft)*TG.k <= 4){
+      for(let i=0;i<lineEls.length;i++){ const e3 = lineEls[i]; if(e3.parentNode) e3.remove(); }
+      paint(); return;
+    }
+    for(let i=0;i<lineEls.length;i++){
+      const el = lineEls[i];
+      if(el.parentNode) wipe(el, minX);
+    }
+    paint();
+  };
+  const up = function(){ grab = false; minX = null; lineEls = null; };
+  wrap.addEventListener('pointerdown', function(e){ down(e.clientX, e.clientY); }, {passive:true});
+  wrap.addEventListener('pointermove', function(e){ move(e.clientX, e.clientY); }, {passive:true});
+  wrap.addEventListener('pointerup', function(){ up(); }, {passive:true});
+  wrap.addEventListener('pointercancel', function(){ up(); }, {passive:true});
+  wrap.addEventListener('touchstart', function(e){ const t=e.touches[0]; if(t) down(t.clientX, t.clientY); }, {passive:true});
+  wrap.addEventListener('touchmove', function(e){ const t=e.touches[0]; if(t) move(t.clientX, t.clientY); }, {passive:true});
+  wrap.addEventListener('touchend', function(){ up(); }, {passive:true});
+  paint();
+})();
+
 /* ---------- «متشابهات» wiring ---------- */
 (function(){
   const row = document.getElementById('tsMut');
@@ -5859,6 +6299,7 @@ function tgLayout(){
   img.style.top=(topPad-yT*k)+'px';
   TG.k=k; TG.imgLeft=left; TG.imgTop=(topPad-yT*k);
   if(typeof ayPaint === 'function') ayPaint();
+  if(typeof window.ptsLayout === 'function') window.ptsLayout();
 }
 window.addEventListener('resize', ()=>{ if(TG.open) tgLayout(); });
 
