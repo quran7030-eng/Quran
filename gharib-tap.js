@@ -6,7 +6,8 @@
   'use strict';
 
   var ORN_L = 'data:image/png;base64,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', ORN_R = 'data:image/png;base64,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';
-  var MISSING = 'لا يوجد معنى';
+  var MISSING = 'لا يوجد';
+  var NOENTRY_MS = 1000;   /* a word the book does not gloss: the card goes by itself */
 
   var WB = null, GH = null, wbLoad = null, ghLoad = null;
   var sel = null;            /* {page, ayah, idx, box} */
@@ -66,7 +67,7 @@
         var b = r[i];
         if (x >= b[0] - 5 && x <= b[2] + 5 && y >= b[1] - 6 && y <= b[3] + 6) {
           var d = Math.abs((b[0] + b[2]) / 2 - x) + Math.abs((b[1] + b[3]) / 2 - y) * 2;
-          if (d < bd) { bd = d; best = { ayah: k, idx: i, box: b, gi: (boxes[k].g || [])[i] }; }
+          if (d < bd) { bd = d; best = { ayah: k, idx: i, box: b, gi: (boxes[k].g || [])[i], w: (boxes[k].w || [])[i] }; }
         }
       }
     }
@@ -154,7 +155,7 @@
     return p;
   }
 
-  function wordImage(box) {
+  function wordImage(box, isLast) {
     var img = document.getElementById('tgImg');
     if (!img || !img.naturalWidth) return Promise.resolve(null);
     var src = img.currentSrc || img.src;
@@ -164,7 +165,9 @@
          (a maddah, a tanween, the dot of a ب) can lie outside it. The window is therefore wider
          than the box in every direction, and the keep test below is what decides what is the
          word's own ink and what belongs to the line above or to the word beside it. */
-      var padX = 62, padY = 58;
+      /* the window around the box is narrow on purpose: a wide one reaches into the line above
+         and its word rides along in the tile (a card for وَحَبَّ ٱلْحَصِيدِ showed «مُّبَٰرَكًا»). */
+      var padX = 62, padY = 30;
       var x0 = Math.max(0, Math.floor(box[0] - padX)), y0 = Math.max(0, Math.floor(box[1] - padY));
       var x1 = Math.min(pic.naturalWidth, Math.ceil(box[2] + padX)), y1 = Math.min(pic.naturalHeight, Math.ceil(box[3] + padY));
       var w = x1 - x0, h = y1 - y0;
@@ -174,6 +177,13 @@
       var ctx = c.getContext('2d');
       ctx.drawImage(pic, x0, y0, w, h, 0, 0, w, h);
       var d = ctx.getImageData(0, 0, w, h), p = d.data, i, x, y;
+      /* the ayah's number sits in a medallion just past its last word, and the window above
+         reaches far enough to catch it: for the last word of an ayah everything to its left
+         is wiped before anything is measured, so the card can never show a medallion */
+      if (isLast) {
+        var cut = Math.max(0, Math.floor(box[0]) - x0 - 8);
+        for (y = 0; y < h; y++) for (x = 0; x < cut; x++) p[(y * w + x) * 4 + 3] = 0;
+      }
 
       /* the box is the word's own ink, so any ink outside it belongs to a neighbour:
          drop every blob that does not reach into the box, then trim to what is left.
@@ -185,7 +195,7 @@
       var coreY0 = Math.max(0, Math.floor(box[1]) - y0), coreY1 = Math.min(h, Math.ceil(box[3]) - y0);
       var kx0 = Math.max(0, Math.floor(box[0]) - x0 - 5), kx1 = Math.min(w, Math.ceil(box[2]) - x0 + 5);
       var cyB = ((box[1] + box[3]) / 2) - y0, hB = Math.max(box[3] - box[1], 24);
-      var ky0 = cyB - hB * 0.5 - 28, ky1 = cyB + hB * 0.5 + 28;
+      var ky0 = cyB - hB * 0.5 - 14, ky1 = cyB + hB * 0.5 + 14;
       var seen = new Uint8Array(w * h), stack = [], blobs = [];
       var isInk = function (ix, iy) {
         var k = (iy * w + ix) * 4 + 3;
@@ -258,11 +268,50 @@
     }).catch(function () { return null; });
   }
 
+
+  /* the word as text, in the app's own mushaf font, when the picture of it cannot be trusted */
+  function drawWordAsText(text) {
+    if (!chipWord) return;
+    if (!text) { chipWord.style.display = 'none'; return; }
+    var cv = document.createElement('canvas');
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var fs = WORD_H;                       /* same height as the picture it replaces */
+    var ctx = cv.getContext('2d');
+    var font = '400 ' + (fs * dpr) + 'px AmiriQuran, "Amiri Quran", serif';
+    ctx.font = font;
+    var w = Math.ceil(ctx.measureText(text).width) + 4 * dpr;
+    var h = Math.ceil(fs * 1.6 * dpr);
+    cv.width = w; cv.height = h;
+    ctx = cv.getContext('2d');
+    ctx.font = font;
+    ctx.fillStyle = '#221e1c';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.direction = 'rtl';
+    ctx.fillText(text, w / 2, h / 2);
+    chipWord.dataset.kind = 'text';
+    chipWord.src = cv.toDataURL('image/png');
+    chipWord.width = w / dpr;
+    chipWord.height = h / dpr;
+    chipWord.style.display = 'block';
+    chipWord.style.height = WORD_H + 'px';
+    chipWord.style.width = (WORD_H * w / h) + 'px';
+  }
+
   function hide() {
+    if (ahT) { clearTimeout(ahT); ahT = null; }
     sel = null;
     if (mark) mark.style.display = 'none';
     if (card) card.style.display = 'none';
   }
+
+  var ahT = null;
+  function autoHide() {
+    if (ahT) clearTimeout(ahT);
+    ahT = setTimeout(function () { ahT = null; hide(); }, NOENTRY_MS);
+  }
+
+  try { window.ghWordTile = wordImage; } catch (e) {}
 
   function show(hit, page) {
     build();
@@ -298,26 +347,43 @@
        than the one the reader was opened on */
     var parts = String(hit.ayah).split(':');
     var su = parseInt(parts[0], 10), ay = parseInt(parts[1], 10);
+    var hasEntry = (hit.gi != null && hit.gi >= 0);
     if (!GH) {
       /* the meaning file has not arrived (a slow first load or a failed fetch): say nothing yet
          and fill it in when it lands, rather than telling her the word has no meaning */
       mtxt.textContent = '…';   /* still arriving: not the same as «no meaning» */
       loadGH().then(function () {
         if (sel && sel.page === page && sel.ayah === hit.ayah && sel.idx === hit.idx) {
-          mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
+          var m2 = hasEntry ? (meaningOf(su, ay, hit.gi) || '') : '';
+          mtxt.textContent = m2 || MISSING;
+          if (!m2) autoHide();
         }
       });
     } else {
-      mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
+      var m1 = hasEntry ? (meaningOf(su, ay, hit.gi) || '') : '';
+      mtxt.textContent = m1 || MISSING;
+      /* a card with a meaning stays until she taps it; one that says «لا يوجد» takes itself away */
+      if (!m1) autoHide(); else if (ahT) { clearTimeout(ahT); ahT = null; }
     }
     /* the card is on screen the instant the hold completes: it never waits for a picture or a
        file, and the word's tile and the meaning fill in the moment they arrive */
     card.style.display = 'flex';
     card.style.visibility = 'visible';
 
-    wordImage(b).then(function (im) {
-      if (!im || im.w < 10 || im.h < 10) { chipWord.style.display = 'none'; place(); return; }
+    var lastOfAyah = false;
+    (function () {
+      var lst = (WB[String(page)] || {})[hit.ayah];
+      if (lst && lst.r) lastOfAyah = (hit.idx + (hit.span || 1) - 1) >= lst.r.length - 1;
+    })();
+    wordImage(b, lastOfAyah).then(function (im) {
+      /* a crop that came out as a sliver is worse than no crop: the word is then drawn as text
+         in the mushaf's own font, with its tashkeel, at the same size between the ornaments */
+      /* degenerate: nothing came back, or the tile is far shorter than the printed word's own
+         box, which is what a sliver looks like */
+      var bh = (b[3] - b[1]);
+      if (!im || im.w < 12 || im.h < 16 || im.h < bh * 0.42) { drawWordAsText(hit.w); place(); return; }
       if (im) {
+        chipWord.dataset.kind = 'tile';
         chipWord.src = im.url;
         chipWord.width = im.w;
         chipWord.height = im.h;
@@ -355,12 +421,16 @@
 
   /* ---- the hold ---------------------------------------------------------
      A light tap is the reader's, not ours: it selects the ayah, opens its tafsir or turns the page.
-     The card belongs to a two-second hold on a word, and the copy to a four-second hold on an ayah.
-     A phone cancels the pointer stream for reasons of its own — the callout menu, the start of a
-     scroll, the browser's own long press. None of that is allowed to end a hold: it ends only when
-     the finger lifts or really travels, so one timer started at the touch is what decides. */
-  var HOLD = 2000, COPY_AT = 4000, TRAVEL = 40;
-  var hT = null, cT = null, sx = 0, sy = 0, sAt = 0, swallowUp = false, copied = false, running = false;
+     The card belongs to a two-second hold on a word, the copy to a four-second hold on an ayah.
+     One delegated listener set on the document, nothing lying over the page: the word is hit-tested
+     against the boxes of the page that is on screen at the moment the hold completes, so a page
+     turn during the press cannot produce a card for the wrong word.
+     A phone cancels the pointer stream for reasons of its own (callout menu, a scroll starting,
+     its own long press). None of that ends a hold: it ends when the finger lifts or really
+     travels. */
+  var HOLD = 2000, COPY_AT = 4000, TRAVEL = 40, TAP_MS = 300, SWALLOW_MS = 500;
+  var hT = null, cT = null, sx = 0, sy = 0, sAt = 0, running = false, swallowUntil = 0;
+  var copied = false, cardAtPress = false;
 
   function stopHold() {
     if (hT) { clearTimeout(hT); hT = null; }
@@ -368,8 +438,30 @@
     running = false;
   }
 
+  function swallowNow() { return Date.now() < swallowUntil; }
+  function swallow(e) {
+    swallowUntil = Date.now() + SWALLOW_MS;
+    try { e.stopPropagation(); } catch (x) {}
+    try { e.preventDefault(); } catch (x) {}
+  }
+
+  function cardOpen() { return !!(sel && card && card.style.display !== 'none'); }
+
+  /* the word under a point, measured now */
+  function hitAt(x, y) {
+    if (typeof TG === 'undefined' || !TG.open || !TG.k) return null;
+    var wrap = document.getElementById('pgWrap');
+    if (!wrap) return null;
+    var r = wrap.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+    if (!WB) { loadWB(); return null; }
+    var page = TG.page;
+    var hit = wordAt(page, (x - r.left - TG.imgLeft) / TG.k, (y - r.top - TG.imgTop) / TG.k);
+    if (!hit) return null;
+    return { hit: hit, page: page };
+  }
+
   function toggleCard(hit, page) {
-    var key = page + '|' + hit.ayah + '|' + hit.idx;
     if (sel && sel.page === page && sel.ayah === hit.ayah && sel.idx === hit.idx) { hide(); return; }
     sel = { page: page, ayah: hit.ayah, idx: hit.idx };
     show(hit, page);
@@ -383,52 +475,80 @@
     document.dispatchEvent(new Event('ghcopy'));
   }
 
-  function startHold(x, y) {
+  function beginPress(x, y) {
     var now = Date.now();
     /* one press arrives as pointerdown and again as touchstart: that is the same finger */
-    if (running && now - sAt < 300 && Math.abs(x - sx) + Math.abs(y - sy) < 12) return;
+    if (running && now - sAt < 350 && Math.abs(x - sx) + Math.abs(y - sy) < 16) return;
     stopHold();
-    swallowUp = false; copied = false;
+    copied = false;
     sx = x; sy = y; sAt = now;
-    if (typeof TG === 'undefined' || !TG.open || !TG.k) return;
-    if (window.PTS && (PTS.on || PTS.swallow)) return;      /* تسميع owns the page */
+    cardAtPress = cardOpen();
+    /* a press while a card is open puts the card away and does nothing else: it never falls
+       through to the page, so a tap on the card cannot open the tafsir */
+    swallowUntil = cardAtPress ? Date.now() + 60000 : 0;
+    running = true;
+    if (typeof TG === 'undefined' || !TG.open || !TG.k) { return; }
+    if (window.PTS && window.PTS.on) return;      /* تسميع owns the page */
     var wrap = document.getElementById('pgWrap');
     if (!wrap) return;
     var r = wrap.getBoundingClientRect();
     if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
     if (!WB) { loadWB(); return; }
-    var ix = (x - r.left - TG.imgLeft) / TG.k;
-    var iy = (y - r.top - TG.imgTop) / TG.k;
-    var page = TG.page;
-    var hit = wordAt(page, ix, iy);
-    /* the ayah hit test works in screen coordinates, the word boxes in picture coordinates */
-    var ayah = null;
-    try { if (typeof window.tgHitAyah === 'function') ayah = window.tgHitAyah(x, y); } catch (e) {}
-    running = true;
+    hT = setTimeout(fireHold, HOLD);
+    cT = setTimeout(fireCopy, COPY_AT);
+  }
+
+  function fireHold() {
+    hT = null;
+    if (!running) return;
+    var at = hitAt(sx, sy);
     /* a word the book does not gloss opens nothing: a card that says «لا يوجد معنى» is worse
-       than no card at all, and an empty word tile has no business on the screen */
-    if (hit && hit.gi != null && hit.gi >= 0) {
-      hT = setTimeout(function () { hT = null; swallowUp = true; toggleCard(hit, page); }, HOLD);
-    }
-    if (ayah) cT = setTimeout(function () { cT = null; doCopy(ayah); }, COPY_AT);
+       than no card at all */
+    if (!at) { if (!cardAtPress) swallowUntil = 0; return; }
+    swallowUntil = Date.now() + 60000;            /* the lift belongs to the card, not the page */
+    cardAtPress = false;                          /* the hold consumed this press: the lift must
+                                                     not put away the card the hold just opened */
+    toggleCard(at.hit, at.page);
+  }
+
+  function fireCopy() {
+    cT = null;
+    if (!running) return;
+    var a = null;
+    try { if (typeof window.tgHitAyah === 'function') a = window.tgHitAyah(sx, sy); } catch (e) {}
+    if (!a) return;
+    swallowUntil = Date.now() + 60000;
+    cardAtPress = false;
+    doCopy(a);
+  }
+
+  function endPress() {
+    var held = sAt ? Date.now() - sAt : 0;
+    var was = running;
+    stopHold();
+    if (!was) return;
+    if (cardAtPress) hide();                      /* the card goes away, nothing else happens */
+    if (swallowNow()) swallowUntil = Date.now() + SWALLOW_MS;   /* keep the click from landing */
+    else if (held < TAP_MS) swallowUntil = 0;      /* a quick tap is the app's, exactly as before */
+    cardAtPress = false;
   }
 
   function travel(x, y) {
     if (!running) return;
-    if (Math.abs(x - sx) + Math.abs(y - sy) > TRAVEL) stopHold();   /* a swipe, not a hold */
+    var dx = x - sx, dy = y - sy;
+    if (Math.sqrt(dx * dx + dy * dy) > TRAVEL) stopHold();   /* a swipe, not a hold */
   }
 
   document.addEventListener('pointerdown', function (e) {
     if (e.button && e.button !== 0) return;
-    startHold(e.clientX, e.clientY);
-  }, true);
+    beginPress(e.clientX, e.clientY);
+  }, { capture: true, passive: true });
 
-  if (!window.PointerEvent) {
-    document.addEventListener('touchstart', function (e) {
-      var t = e.touches && e.touches[0];
-      if (t) startHold(t.clientX, t.clientY);
-    }, { capture: true, passive: false });
-  }
+  /* touch fallback always on: some phones deliver a touch stream and never a pointer stream */
+  document.addEventListener('touchstart', function (e) {
+    var t = e.touches && e.touches[0];
+    if (t) beginPress(t.clientX, t.clientY);
+  }, { capture: true, passive: true });
 
   document.addEventListener('pointermove', function (e) { travel(e.clientX, e.clientY); }, true);
   document.addEventListener('touchmove', function (e) {
@@ -437,19 +557,22 @@
   }, { capture: true, passive: true });
 
   document.addEventListener('pointerup', function (e) {
-    if (swallowUp) { swallowUp = false; e.stopPropagation(); e.preventDefault(); }
-    stopHold();
-  }, true);
+    if (swallowNow()) swallow(e);
+    endPress();
+  }, { capture: true, passive: false });
   document.addEventListener('touchend', function (e) {
-    if (swallowUp) { swallowUp = false; e.stopPropagation(); e.preventDefault(); }
-    stopHold();
+    if (swallowNow()) swallow(e);
+    endPress();
+  }, { capture: true, passive: false });
+  document.addEventListener('click', function (e) {
+    if (swallowNow()) swallow(e);
   }, { capture: true, passive: false });
 
   /* a cancel is the browser's, not the finger's: the hold goes on regardless */
   ['pointercancel', 'touchcancel', 'contextmenu'].forEach(function (ev) {
     document.addEventListener(ev, function (e) {
-      var wrap = document.getElementById('pgWrap');
-      if (wrap && wrap.contains(e.target)) e.preventDefault();
+      var w = document.getElementById('pgWrap');
+      if (w && w.contains(e.target)) { try { e.preventDefault(); } catch (x) {} }
     }, { capture: true, passive: false });
   });
 
