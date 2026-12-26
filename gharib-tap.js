@@ -94,6 +94,10 @@
       '.gh-card img,.gh-chip img{position:static !important;max-width:none !important;max-height:none !important}',
       '.gh-chip img.orn{height:20px;width:auto;flex:none;display:block}',
       '.gh-chip img.word{height:24px;width:auto;display:block}',
+      /* a phone's own long-press menu would cancel the pointer stream half a second in and the
+         two-second hold would never complete: the page text neither selects nor calls out */
+      '#pgWrap{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important}',
+      '.gh-card,.gh-card *{-webkit-touch-callout:none;user-select:none}',
       ':root{--gh-word-h:24px}',
       '.gh-m{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:16px;line-height:1.85;',
       'color:#1e1a16;text-align:center;max-height:89px;overflow-y:auto;overscroll-behavior:contain;',
@@ -118,6 +122,19 @@
     chip.appendChild(oR); chip.appendChild(chipWord); chip.appendChild(oL);
     card.appendChild(chip); card.appendChild(mtxt);
     wrap.appendChild(mark); wrap.appendChild(card);
+    /* a tap on the card itself puts it away, and the page under it never sees that tap */
+    ['pointerdown', 'pointerup', 'click'].forEach(function (ev) {
+      card.addEventListener(ev, function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (ev !== 'pointerdown') hide();
+      }, true);
+    });
+    /* the phone's own menu never opens on the page while the reader is showing */
+    document.addEventListener('contextmenu', function (e) {
+      var w = document.getElementById('pgWrap');
+      if (w && w.contains(e.target)) { e.preventDefault(); }
+    }, true);
   }
 
   /* the word itself, cut out of the page image she is looking at. The page images come from
@@ -276,8 +293,19 @@
     /* the surah of the printed ayah, never TG.surah: a page can belong to another surah
        than the one the reader was opened on */
     var parts = String(hit.ayah).split(':');
-    var m = meaningOf(parseInt(parts[0], 10), parseInt(parts[1], 10), hit.gi);
-    mtxt.textContent = m || MISSING;
+    var su = parseInt(parts[0], 10), ay = parseInt(parts[1], 10);
+    if (!GH) {
+      /* the meaning file has not arrived (a slow first load or a failed fetch): say nothing yet
+         and fill it in when it lands, rather than telling her the word has no meaning */
+      mtxt.textContent = '';
+      loadGH().then(function () {
+        if (sel && sel.page === page && sel.ayah === hit.ayah && sel.idx === hit.idx) {
+          mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
+        }
+      });
+    } else {
+      mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
+    }
     card.style.display = 'flex';
     card.style.visibility = 'hidden';
 
@@ -362,7 +390,7 @@
 
   document.addEventListener('pointermove', function (e) {
     if (!hT) return;
-    if (Math.abs(e.clientX - hx) + Math.abs(e.clientY - hy) > 14) clearHold();   /* a swipe, not a hold */
+    if (Math.abs(e.clientX - hx) + Math.abs(e.clientY - hy) > 30) clearHold();   /* a swipe, not a hold */
   }, true);
 
   document.addEventListener('pointerup', function (e) {
@@ -370,7 +398,9 @@
     if (swallowUp) { swallowUp = false; e.stopPropagation(); e.preventDefault(); }
   }, true);
 
-  document.addEventListener('pointercancel', clearHold, true);
+  /* a phone cancels the pointer stream for many reasons of its own; the hold only ends when the
+     finger lifts or really moves, so a cancel alone does not throw the hold away */
+  document.addEventListener('pointercancel', function () {}, true);
 
   /* the reader's four-second copy has happened: the card steps aside */
   document.addEventListener('ghcopy', function () { hide(); }, true);
