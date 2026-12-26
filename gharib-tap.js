@@ -347,15 +347,19 @@
   }
 
   /* ---- the hold ---------------------------------------------------------
-     A light tap is the reader's, not ours: it selects the ayah, opens its tafsir or turns the
-     page exactly as it always did. The card belongs to a two-second hold on a word, and the
-     reader's own four-second hold still copies the ayah — when that happens the card steps
-     out of the way. */
-  var HOLD = 2000;
-  var WORD_H = 24;
-  var hT = null, hx = 0, hy = 0, swallowUp = false;
+     A light tap is the reader's, not ours: it selects the ayah, opens its tafsir or turns the page.
+     The card belongs to a two-second hold on a word, and the copy to a four-second hold on an ayah.
+     A phone cancels the pointer stream for reasons of its own — the callout menu, the start of a
+     scroll, the browser's own long press. None of that is allowed to end a hold: it ends only when
+     the finger lifts or really travels, so one timer started at the touch is what decides. */
+  var HOLD = 2000, COPY_AT = 4000, TRAVEL = 40;
+  var hT = null, cT = null, sx = 0, sy = 0, sAt = 0, swallowUp = false, copied = false, running = false;
 
-  function clearHold() { if (hT) { clearTimeout(hT); hT = null; } }
+  function stopHold() {
+    if (hT) { clearTimeout(hT); hT = null; }
+    if (cT) { clearTimeout(cT); cT = null; }
+    running = false;
+  }
 
   function toggleCard(hit, page) {
     var key = page + '|' + hit.ayah + '|' + hit.idx;
@@ -364,46 +368,82 @@
     show(hit, page);
   }
 
-  document.addEventListener('pointerdown', function (e) {
-    clearHold();
-    swallowUp = false;
-    if (e.button && e.button !== 0) return;
+  function doCopy(a) {
+    if (copied) return;
+    if (typeof TG !== 'undefined' && TG.playing) return;   /* nothing copies while the voice runs */
+    copied = true;
+    try { if (typeof window.copyAyah === 'function') window.copyAyah(a.s, a.a); } catch (e) {}
+    document.dispatchEvent(new Event('ghcopy'));
+  }
+
+  function startHold(x, y) {
+    var now = Date.now();
+    /* one press arrives as pointerdown and again as touchstart: that is the same finger */
+    if (running && now - sAt < 300 && Math.abs(x - sx) + Math.abs(y - sy) < 12) return;
+    stopHold();
+    swallowUp = false; copied = false;
+    sx = x; sy = y; sAt = now;
     if (typeof TG === 'undefined' || !TG.open || !TG.k) return;
-    if (window.PTS && (PTS.on || PTS.swallow)) return;   /* تسميع owns the page */
+    if (window.PTS && (PTS.on || PTS.swallow)) return;      /* تسميع owns the page */
     var wrap = document.getElementById('pgWrap');
     if (!wrap) return;
     var r = wrap.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    if (!WB) { loadWB(); return; }                       /* boxes not read yet: nothing to hold */
-    var x = (e.clientX - r.left - TG.imgLeft) / TG.k;
-    var y = (e.clientY - r.top - TG.imgTop) / TG.k;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+    if (!WB) { loadWB(); return; }
+    var ix = (x - r.left - TG.imgLeft) / TG.k;
+    var iy = (y - r.top - TG.imgTop) / TG.k;
     var page = TG.page;
-    hx = e.clientX; hy = e.clientY;
-    var hit = wordAt(page, x, y);
-    if (!hit) return;
-    hT = setTimeout(function () {
-      hT = null;
-      swallowUp = true;                                  /* the lift belongs to the card, not to the tafsir */
-      toggleCard(hit, page);
-    }, HOLD);
+    var hit = wordAt(page, ix, iy);
+    /* the ayah hit test works in screen coordinates, the word boxes in picture coordinates */
+    var ayah = null;
+    try { if (typeof window.tgHitAyah === 'function') ayah = window.tgHitAyah(x, y); } catch (e) {}
+    running = true;
+    if (hit) hT = setTimeout(function () { hT = null; swallowUp = true; toggleCard(hit, page); }, HOLD);
+    if (ayah) cT = setTimeout(function () { cT = null; doCopy(ayah); }, COPY_AT);
+  }
+
+  function travel(x, y) {
+    if (!running) return;
+    if (Math.abs(x - sx) + Math.abs(y - sy) > TRAVEL) stopHold();   /* a swipe, not a hold */
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    startHold(e.clientX, e.clientY);
   }, true);
 
-  document.addEventListener('pointermove', function (e) {
-    if (!hT) return;
-    if (Math.abs(e.clientX - hx) + Math.abs(e.clientY - hy) > 30) clearHold();   /* a swipe, not a hold */
-  }, true);
+  if (!window.PointerEvent) {
+    document.addEventListener('touchstart', function (e) {
+      var t = e.touches && e.touches[0];
+      if (t) startHold(t.clientX, t.clientY);
+    }, { capture: true, passive: false });
+  }
+
+  document.addEventListener('pointermove', function (e) { travel(e.clientX, e.clientY); }, true);
+  document.addEventListener('touchmove', function (e) {
+    var t = e.touches && e.touches[0];
+    if (t) travel(t.clientX, t.clientY);
+  }, { capture: true, passive: true });
 
   document.addEventListener('pointerup', function (e) {
-    clearHold();
     if (swallowUp) { swallowUp = false; e.stopPropagation(); e.preventDefault(); }
+    stopHold();
   }, true);
+  document.addEventListener('touchend', function (e) {
+    if (swallowUp) { swallowUp = false; e.stopPropagation(); e.preventDefault(); }
+    stopHold();
+  }, { capture: true, passive: false });
 
-  /* a phone cancels the pointer stream for many reasons of its own; the hold only ends when the
-     finger lifts or really moves, so a cancel alone does not throw the hold away */
-  document.addEventListener('pointercancel', function () {}, true);
+  /* a cancel is the browser's, not the finger's: the hold goes on regardless */
+  ['pointercancel', 'touchcancel', 'contextmenu'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      var wrap = document.getElementById('pgWrap');
+      if (wrap && wrap.contains(e.target)) e.preventDefault();
+    }, { capture: true, passive: false });
+  });
 
-  /* the reader's four-second copy has happened: the card steps aside */
-  document.addEventListener('ghcopy', function () { hide(); }, true);
+  /* the copy has happened: the card steps aside */
+  document.addEventListener('ghcopy', function () { copied = true; hide(); }, true);
 
   /* a new page or leaving the reader puts the card away */
   setInterval(function () {
