@@ -1017,6 +1017,21 @@ body.reading #tgTafsirTop{display:flex}
 /* ---------- «متشابهات»: الآية والآيات اللي بتتشابه معاها ---------- */
 #mutSheet{z-index:78}
 .mut-sheet{max-height:86vh;display:flex;flex-direction:column;padding-bottom:16px}
+/* زرار الألوان: أيقونة لوحدها جنب «متشابهات» — دايرتين جوه حلقة واحدة.
+   الحلقة دهبية وهو مولّع وبيضا وهو مطفي، والدايرتين بتغمق وهو مولّع وتبهت وهو مطفي */
+.ts-mutrow{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 8px}
+.ts-mutrow>#tsMut.ts-chipx{margin:0}
+.ts-colx{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
+  border:0;background:none;box-shadow:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.ts-colx .ts-ic{display:block;width:24px;height:24px;border-radius:50%;
+  box-shadow:inset 0 0 0 1.4px #FFFFFF;transition:box-shadow .18s}
+.ts-colx .ts-ic svg{display:block;width:24px;height:24px}
+.ts-colx .ts-ic circle{transition:fill .18s}
+.ts-colx .ts-ic .c1{fill:#F2E5CA}
+.ts-colx .ts-ic .c2{fill:#BDC2AD}
+.ts-colx.on .ts-ic{box-shadow:inset 0 0 0 1.4px #D8B563}
+.ts-colx.on .ts-ic .c1{fill:#E9D19F}
+.ts-colx.on .ts-ic .c2{fill:#808B67}
 #tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
   border-radius:999px;font-size:12px;line-height:1;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
@@ -1153,7 +1168,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .ts-grip,.ts-seg{touch-action:none}
 .ts-seg{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 14px 8px;flex:0 0 auto;position:relative}
 .seg-break{flex-basis:100%;height:0}
-.ts-close{position:absolute;left:2px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;
+.ts-close{position:absolute;left:2px;top:50%;transform:translateY(calc(-50% - 14px)) scale(.72);transform-origin:center center;width:40px;height:40px;border-radius:50%;
   display:flex;align-items:center;justify-content:center;padding:0;line-height:0;
   border:0;background:none;box-shadow:none;-webkit-tap-highlight-color:transparent;
   color:color-mix(in srgb,var(--gold) 88%,var(--ink))}
@@ -1586,7 +1601,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.44</div>
+      <div class="foot">v2.45</div>
     </div>
   </div>
 
@@ -1761,7 +1776,10 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
     <div class="ts-body" id="tsBody"></div>
     <div class="ts-foot" id="tsFoot">
       <div class="ts-attr" id="tsAttr"></div>
+      <div class="ts-mutrow">
       <button class="ts-chipx" id="tsMut" data-m="mut">متشابهات</button>
+      <button class="ts-colx" id="tsCol" aria-label="ألوان المتشابهات" aria-pressed="false"><span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle class="c1" cx="9.56" cy="10.37" r="5.13"/><circle class="c2" cx="14.28" cy="13.47" r="5.13"/></svg></span></button>
+      </div>
       <button class="ts-chipx" id="tsTsm" data-m="tsm" aria-label="أخف الآيات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
       <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
@@ -7950,5 +7968,10 @@ function paintAyahProgress(){
 </script>
 <script src="./gharib-tap.js" defer></script>
 <script src="./wakelock.js" defer></script>
+<script>
+/* زرار الألوان (معاينة): توجل لوحده، بيغيّر الأيقونة بس */
+(function(){var b=document.getElementById('tsCol');if(!b)return;
+ b.addEventListener('click',function(){var on=b.classList.toggle('on');b.setAttribute('aria-pressed',on?'true':'false');});})();
+</script>
 </body>
 </html>
