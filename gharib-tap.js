@@ -95,6 +95,7 @@
       '.gh-card img,.gh-chip img{position:static !important;max-width:none !important;max-height:none !important}',
       '.gh-chip img.orn{height:20px;width:auto;flex:none;display:block}',
       '.gh-chip img.word{height:24px;width:auto;display:block}',
+      '.gh-chip span.gh-wt{font-family:AmiriQuran,"Amiri Quran","Noto Naskh Arabic",serif;font-size:24px;line-height:1.5;color:#221e1c;padding:0 3px;direction:rtl;white-space:nowrap}',
       /* a phone's own long-press menu would cancel the pointer stream half a second in and the
          two-second hold would never complete: the page text neither selects nor calls out */
       '#pgWrap{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important}',
@@ -120,7 +121,8 @@
     oL.width = 17; oL.height = 22;
     chipWord = document.createElement('img'); chipWord.className = 'word'; chipWord.alt = '';
     mtxt = document.createElement('div'); mtxt.className = 'gh-m';
-    chip.appendChild(oR); chip.appendChild(chipWord); chip.appendChild(oL);
+    chipWordText = document.createElement('span'); chipWordText.className = 'gh-wt'; chipWordText.style.display = 'none';
+    chip.appendChild(oR); chip.appendChild(chipWord); chip.appendChild(chipWordText); chip.appendChild(oL);
     card.appendChild(chip); card.appendChild(mtxt);
     wrap.appendChild(mark); wrap.appendChild(card);
     /* a tap on the card itself puts it away, and the page under it never sees that tap */
@@ -167,7 +169,7 @@
          word's own ink and what belongs to the line above or to the word beside it. */
       /* the window around the box is narrow on purpose: a wide one reaches into the line above
          and its word rides along in the tile (a card for وَحَبَّ ٱلْحَصِيدِ showed «مُّبَٰرَكًا»). */
-      var padX = 62, padY = 30;
+      var padX = 10, padY = 14;
       var x0 = Math.max(0, Math.floor(box[0] - padX)), y0 = Math.max(0, Math.floor(box[1] - padY));
       var x1 = Math.min(pic.naturalWidth, Math.ceil(box[2] + padX)), y1 = Math.min(pic.naturalHeight, Math.ceil(box[3] + padY));
       var w = x1 - x0, h = y1 - y0;
@@ -193,6 +195,14 @@
          when it sits in the word's columns and near the word's own height. */
       var coreX0 = Math.max(0, Math.floor(box[0]) - x0), coreX1 = Math.min(w, Math.ceil(box[2]) - x0);
       var coreY0 = Math.max(0, Math.floor(box[1]) - y0), coreY1 = Math.min(h, Math.ceil(box[3]) - y0);
+      /* nothing outside the word's own box may survive: the window is only a hair wider than the
+         box, and any ink outside that hair is wiped before anything is measured, so neither the
+         line above nor an ayah medallion beside the word can ride into the tile */
+      var wx0 = Math.max(0, Math.floor(box[0]) - x0 - 6), wx1 = Math.min(w, Math.ceil(box[2]) - x0 + 6);
+      var wy0 = Math.max(0, Math.floor(box[1]) - y0 - 10), wy1 = Math.min(h, Math.ceil(box[3]) - y0 + 10);
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        if (x < wx0 || x > wx1 || y < wy0 || y > wy1) p[(y * w + x) * 4 + 3] = 0;
+      }
       var kx0 = Math.max(0, Math.floor(box[0]) - x0 - 5), kx1 = Math.min(w, Math.ceil(box[2]) - x0 + 5);
       var cyB = ((box[1] + box[3]) / 2) - y0, hB = Math.max(box[3] - box[1], 24);
       var ky0 = cyB - hB * 0.5 - 14, ky1 = cyB + hB * 0.5 + 14;
@@ -269,33 +279,15 @@
   }
 
 
-  /* the word as text, in the app's own mushaf font, when the picture of it cannot be trusted */
+  /* the word as text, in the app's own mushaf font, with its tashkeel: no picture to cut, so no
+     neighbour's ink and no medallion can ever appear in the card */
   function drawWordAsText(text) {
-    if (!chipWord) return;
-    if (!text) { chipWord.style.display = 'none'; return; }
-    var cv = document.createElement('canvas');
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var fs = WORD_H;                       /* same height as the picture it replaces */
-    var ctx = cv.getContext('2d');
-    var font = '400 ' + (fs * dpr) + 'px AmiriQuran, "Amiri Quran", serif';
-    ctx.font = font;
-    var w = Math.ceil(ctx.measureText(text).width) + 4 * dpr;
-    var h = Math.ceil(fs * 1.6 * dpr);
-    cv.width = w; cv.height = h;
-    ctx = cv.getContext('2d');
-    ctx.font = font;
-    ctx.fillStyle = '#221e1c';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.direction = 'rtl';
-    ctx.fillText(text, w / 2, h / 2);
-    chipWord.dataset.kind = 'text';
-    chipWord.src = cv.toDataURL('image/png');
-    chipWord.width = w / dpr;
-    chipWord.height = h / dpr;
-    chipWord.style.display = 'block';
-    chipWord.style.height = WORD_H + 'px';
-    chipWord.style.width = (WORD_H * w / h) + 'px';
+    if (!chipWord || !chipWordText) return;
+    chipWord.style.display = 'none';
+    chipWord.dataset.kind = '';
+    if (!text) { chipWordText.style.display = 'none'; return; }
+    chipWordText.textContent = text;
+    chipWordText.style.display = 'inline-block';
   }
 
   function hide() {
@@ -370,11 +362,34 @@
     card.style.display = 'flex';
     card.style.visibility = 'visible';
 
+    /* the tile of the previous card must never stand in for this one while the new crop is made */
+    try { chipWord.removeAttribute('src'); chipWord.style.display = 'none'; chipWord.dataset.kind = ''; } catch (e) {}
+    /* the audit could not confirm this box: the word is drawn as text rather than risk a wrong crop */
+    var untrusted = false;
+    try {
+      var lst0 = (WB[String(page)] || {})[hit.ayah];
+      untrusted = !!(lst0 && lst0.x);
+    } catch (e) {}
+    var wordText = hit.w || '';
+    if (sp > 1) {
+      /* a phrase entry: the card carries the whole printed phrase */
+      var lstp = (WB[String(page)] || {})[hit.ayah];
+      if (lstp && lstp.w) {
+        var parts2 = [];
+        for (var q2 = 0; q2 < sp && hit.idx + q2 < lstp.w.length; q2++) parts2.push(lstp.w[hit.idx + q2]);
+        if (parts2.length) wordText = parts2.join(' ');
+      }
+    }
+    if (WORD_AS_TEXT || untrusted) { drawWordAsText(wordText); place(); }
     var lastOfAyah = false;
     (function () {
       var lst = (WB[String(page)] || {})[hit.ayah];
       if (lst && lst.r) lastOfAyah = (hit.idx + (hit.span || 1) - 1) >= lst.r.length - 1;
     })();
+    /* tonight the card draws the word as text in the mushaf's own font, with its tashkeel: no crop
+       can then show a neighbour's ink, a medallion, or a sliver. The picture path stays behind this
+       switch for the day the per-page line table is finished. */
+    if (WORD_AS_TEXT) { place(); return; }
     wordImage(b, lastOfAyah).then(function (im) {
       /* a crop that came out as a sliver is worse than no crop: the word is then drawn as text
          in the mushaf's own font, with its tashkeel, at the same size between the ornaments */
@@ -428,7 +443,9 @@
      A phone cancels the pointer stream for reasons of its own (callout menu, a scroll starting,
      its own long press). None of that ends a hold: it ends when the finger lifts or really
      travels. */
-  var HOLD = 2000, COPY_AT = 4000, TRAVEL = 40, TAP_MS = 300, SWALLOW_MS = 500;
+  var WORD_AS_TEXT = true;   /* the word is drawn as text, not cut out of the page picture */
+  var HOLD = 1200, COPY_AT = 2000, TRAVEL = 12, TAP_MS = 300, SWALLOW_MS = 500;
+  var chipWordText = null;
   var hT = null, cT = null, sx = 0, sy = 0, sAt = 0, running = false, swallowUntil = 0;
   var copied = false, cardAtPress = false;
 
@@ -556,15 +573,15 @@
     if (t) travel(t.clientX, t.clientY);
   }, { capture: true, passive: true });
 
-  document.addEventListener('pointerup', function (e) {
+  window.addEventListener('pointerup', function (e) {
     if (swallowNow()) swallow(e);
     endPress();
   }, { capture: true, passive: false });
-  document.addEventListener('touchend', function (e) {
+  window.addEventListener('touchend', function (e) {
     if (swallowNow()) swallow(e);
     endPress();
   }, { capture: true, passive: false });
-  document.addEventListener('click', function (e) {
+  window.addEventListener('click', function (e) {
     if (swallowNow()) swallow(e);
   }, { capture: true, passive: false });
 
