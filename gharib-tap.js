@@ -243,10 +243,14 @@
       }
       ctx.putImageData(d, 0, 0);
 
-      /* a tight tile: the whole word and its marks, the same margin on every side */
+      /* a tight tile: the whole word and its marks, the same margin on every side.
+         It never reaches past the word's own columns, so a neighbour's tail can never ride
+         along — a tile that read «مر مريج» was the neighbouring word bleeding in. */
       var mg = 5;
-      var tx = Math.max(0, minX - mg), ty = Math.max(0, minY - mg);
-      var tw = Math.min(w, maxX + 1 + mg) - tx, th = Math.min(h, maxY + 1 + mg) - ty;
+      var lx = Math.max(0, Math.floor(box[0]) - x0 - 8), rx = Math.min(w, Math.ceil(box[2]) - x0 + 8);
+      var tx = Math.max(lx, minX - mg), ty = Math.max(0, minY - mg);
+      var tw = Math.min(rx, maxX + 1 + mg) - tx, th = Math.min(h, maxY + 1 + mg) - ty;
+      if (tw <= 0 || th <= 0) return null;
       var out = document.createElement('canvas');
       out.width = tw; out.height = th;
       out.getContext('2d').drawImage(c, tx, ty, tw, th, 0, 0, tw, th);
@@ -297,7 +301,7 @@
     if (!GH) {
       /* the meaning file has not arrived (a slow first load or a failed fetch): say nothing yet
          and fill it in when it lands, rather than telling her the word has no meaning */
-      mtxt.textContent = '';
+      mtxt.textContent = '…';   /* still arriving: not the same as «no meaning» */
       loadGH().then(function () {
         if (sel && sel.page === page && sel.ayah === hit.ayah && sel.idx === hit.idx) {
           mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
@@ -306,10 +310,13 @@
     } else {
       mtxt.textContent = meaningOf(su, ay, hit.gi) || MISSING;
     }
+    /* the card is on screen the instant the hold completes: it never waits for a picture or a
+       file, and the word's tile and the meaning fill in the moment they arrive */
     card.style.display = 'flex';
-    card.style.visibility = 'hidden';
+    card.style.visibility = 'visible';
 
     wordImage(b).then(function (im) {
+      if (!im || im.w < 10 || im.h < 10) { chipWord.style.display = 'none'; place(); return; }
       if (im) {
         chipWord.src = im.url;
         chipWord.width = im.w;
@@ -398,7 +405,11 @@
     var ayah = null;
     try { if (typeof window.tgHitAyah === 'function') ayah = window.tgHitAyah(x, y); } catch (e) {}
     running = true;
-    if (hit) hT = setTimeout(function () { hT = null; swallowUp = true; toggleCard(hit, page); }, HOLD);
+    /* a word the book does not gloss opens nothing: a card that says «لا يوجد معنى» is worse
+       than no card at all, and an empty word tile has no business on the screen */
+    if (hit && hit.gi != null && hit.gi >= 0) {
+      hT = setTimeout(function () { hT = null; swallowUp = true; toggleCard(hit, page); }, HOLD);
+    }
     if (ayah) cT = setTimeout(function () { cT = null; doCopy(ayah); }, COPY_AT);
   }
 

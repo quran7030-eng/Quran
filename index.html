@@ -1586,7 +1586,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.37</div>
+      <div class="foot">v2.39</div>
     </div>
   </div>
 
@@ -6014,6 +6014,13 @@ function tgJumpAyah(s,a){
 }
 window.tgJumpAyah = tgJumpAyah;
 function tgTapAyah(s,a){
+  /* the same ayah tapped again is an undo: the mark comes off and the sheet closes */
+  if(TG.surah === s && TG.hlAyah === a){
+    TG.hlAyah = null;
+    try{ if(typeof tsClose === 'function') tsClose(); }catch(e){}
+    tgRender();
+    return;
+  }
   TG.surah = s;
   TG.from = a; TG.to = a;
   TG.hlAyah = a;
