@@ -1586,7 +1586,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.33</div>
+      <div class="foot">v2.35</div>
     </div>
   </div>
 
@@ -5896,26 +5896,28 @@ function tgLeaf(dir){
   let sx=0, sy=0, down=false, t0=0;
   /* a long press on a word marks it: half a second, and only while the finger stays put.
      A plain tap still opens the ayah's tafsir, and a swipe still turns the page. */
-  let lpT=null, lpHit=false, lpx=0, lpy=0;
-  const lpDrop = ()=>{ if(lpT){ clearTimeout(lpT); lpT=null; } };
+  let lpT=null, lpC=null, lpHit=false, lpx=0, lpy=0;
+  const lpDrop = ()=>{ if(lpT){ clearTimeout(lpT); lpT=null; } if(lpC){ clearTimeout(lpC); lpC=null; } };
   const lpStart = (x,y)=>{
     lpDrop(); lpHit=false; lpx=x; lpy=y;
     if(typeof TG==='undefined' || !TG.open) return;
     if(window.PTS && PTS.on) return;      /* a long press during the test marks nothing */
     if(document.querySelector('.sheet-wrap.open')) return;
     lpT=setTimeout(function(){
-      lpT=null; lpHit=true;
-      /* A long press does one thing: it copies that single ayah. It never jumps, never turns a
-         page and never touches the player, so a recitation that is running carries on while it
-         happens — the press used to move the recitation and that is what she found annoying. */
+      lpT=null;
+      /* A long press does one thing. With the voice running it moves playback to that ayah's
+         beginning and copies nothing. With the voice off it copies nothing either until the
+         finger has stayed a full four seconds: a shorter hold is a press that meant nothing. */
       try{
         const hit = tgHitAyah(lpx, lpy);
-        /* her rule: with the sound running the press only moves playback to that ayah's
-           beginning and copies nothing; with the sound off it copies that one ayah and starts
-           nothing. Never both at once. */
         if(hit){
-          if(typeof TG !== 'undefined' && TG.playing) playFromAyah(hit.s, hit.a);
-          else copyAyah(hit.s, hit.a);
+          if(typeof TG !== 'undefined' && TG.playing){ lpHit=true; playFromAyah(hit.s, hit.a); }
+          else {
+            lpC=setTimeout(function(){
+              lpC=null; lpHit=true;
+              try{ if(!(typeof TG !== 'undefined' && TG.playing)){ copyAyah(hit.s, hit.a); document.dispatchEvent(new Event('ghcopy')); } }catch(e){}
+            }, 4000-480);
+          }
         }
       }catch(e){}
     }, 480);
