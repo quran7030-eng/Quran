@@ -1074,10 +1074,13 @@ html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
 .mut-one .mut-line{display:block;margin:2px 0}
 /* the ayah's name sits on its own line above the card, and how many similars it has sits on its
    own line under it - the card itself carries nothing but the ayah */
-.mut-stk .mut-above{margin:12px 6px 0}
-.mut-stk .mut-above span{font-size:14px;font-weight:600;color:color-mix(in srgb,var(--ink) 70%,var(--muted))}
-.mut-stk .mut-below{margin:3px 6px 2px;text-align:center;font-family:'UH9',serif;font-size:12.5px;
-  line-height:1.5;color:color-mix(in srgb,var(--gold) 88%,var(--ink));letter-spacing:.2px}
+/* the two cards sit close together: the name is a quiet line, not a heading */
+.mut-stk .mut-above{margin:7px 6px 0}
+.mut-stk .mut-above span{font-size:12.5px;font-weight:500;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
+.mut-stk .mut-above i{opacity:.5}
+.mut-stk .mut-card{margin:2px 0}
+.mut-stk .mut-below{margin:1px 6px 0;text-align:center;font-family:'UH9',serif;font-size:12px;
+  line-height:1.4;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
 html[data-layout="night"] .mut-stk .mut-below{color:color-mix(in srgb,var(--gold) 86%,#f0e6cf)}
 .mut-sep{height:1px;margin:8px 2px;background:color-mix(in srgb,var(--gold) 34%,transparent)}
 /* the ayah's own label: the UI font, not the mushaf font - the mushaf font draws a digit as an
@@ -1628,7 +1631,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.53</div>
+      <div class="foot">v2.55</div>
     </div>
   </div>
 
@@ -4977,7 +4980,7 @@ function tsPaint(){
   if(TS.mode === 'mut'){
     body.style.minHeight = '38vh';
     if(!body.querySelector('.mut-card') && !body.querySelector('.ts-msg'))
-      body.innerHTML = '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+      body.innerHTML = '';
     /* with no cards the answer sits in the middle of the space, not as a caption at the top */
     body.classList.toggle('mut-empty', !body.querySelector('.mut-card'));
   } else {
@@ -5240,9 +5243,11 @@ function mutMap(){
   groups.sort(function(a, b){ return (b.cited ? 1 : 0) - (a.cited ? 1 : 0); });
   groups.forEach(function(item){
     const g = item.g, cited = item.cited;
-    if(!cited) return;   /* documented books only: a computed w-group never reaches the list */
-    /* documented books only, and only when at least one member really reads like the anchor */
-    if(!g.slice(1).some(function(mp){ return mutSim(mutPassageText(g[0]), mutPassageText(mp)) > 0; })) return;
+    /* documented books only: a computed w-group never reaches the list. Every member of a
+       documented group gets its card, whether or not its words clear any similarity threshold -
+       the same rule the colours follow, so a coloured ayah always has a card to open */
+    if(!cited) return;
+    if(g.length < 2) return;
     const key = g.map(function(p){ return p.join('+'); }).sort().join('|');
     if(done[key]) return;
     done[key] = 1;
@@ -5250,13 +5255,8 @@ function mutMap(){
     const surahs = g.map(function(p){ return p.map(function(r){ return +String(r).split(':')[0]; }); });
     const first = Math.min.apply(null, [].concat.apply([], surahs));
     g.forEach(function(p, i){
-      const kept = g.filter(function(x, j){
-        if(j === i) return false;
-        /* a passage that says exactly what the ayah already says is not a متشابهة: it would put
-           a second copy of the same ayah under the toggle */
-        if(mutToks(texts[j]).join(' ') === mutToks(texts[i]).join(' ')) return false;
-        return mutSim(texts[i], texts[j]) > 0;
-      });
+      /* every other member of the documented group, exactly as the book lists it */
+      const kept = g.filter(function(x, j){ return j !== i; });
       if(!kept.length) return;
       /* the similars are listed in mushaf order under their toggle, however many there are */
       const ord = function(mp){
@@ -5339,7 +5339,8 @@ function mutColHtml(e, ref){
   const anchorText = mutText(ref);
   const sims = [];
   e.kept.forEach(function(mp){ mp.forEach(function(r){ sims.push(r); }); });
-  const real = sims.filter(function(r){ return mutSim(anchorText, mutText(r)) > 0; });
+  /* every member of the documented group, the same set the colour was painted for */
+  const real = sims.filter(function(r, i){ return sims.indexOf(r) === i; });
   /* her format: the surah and ayah number on a line of its own above the card, the ayah alone
      inside the card, and the number of its similars on a line under it */
   const one = function(r2, inner, count){
@@ -5430,7 +5431,7 @@ function mutListHtml(){
   if(MUT.colLink){
     MUT.listQueue = [];
     const e = mutColEntry(MUT.colLink);
-    if(!e) return '<div class="ts-msg">مفيش متشابهات للآية دي في كتب المتشابهات</div>';
+    if(!e) return '';
     return mutColHtml(e, MUT.colLink);
   }
   const src = mutListSrc();
@@ -5444,7 +5445,7 @@ function mutListHtml(){
     const su = MUT.listQueue.shift();
     html += mutListSection(su, src[su]);
   }
-  if(!html) html = '<div class="ts-msg">مفيش متشابهات في السورة دي في كتب المتشابهات</div>';
+  if(!html) html = '';
   return html;
 }
 function mutToggleBlock(block, anchor, open){
@@ -5567,9 +5568,9 @@ function mutListLazy(body){
 function mutCards(){
   if(!MUT.data) return '<div class="ts-msg mut-retry" id="mutRetry">مش قادرين نحمّل ملف المتشابهات — دوس هنا تاني</div>';
   const g = MUT.group || [];
-  if(!g.length) return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+  if(!g.length) return '';
   if(!g.some(function(p){ return p.some(function(r){ return mutText(r); }); }))
-    return '<div class="ts-msg">ما فيش متشابهات محفوظة للآية دي</div>';
+    return '';
   const shown = Math.max(2, Math.min(MUT.shown, g.length));
   const toks = function(t){ return t.split(/\s+/).filter(Boolean).map(w=>({w:w, mark:false})); };
   const card = function(list){
@@ -6183,6 +6184,9 @@ function tgJumpAyah(s,a){
 }
 window.tgJumpAyah = tgJumpAyah;
 function tgTapAyah(s,a){
+  /* with the colours running, an ayah the books give no similar has no card: the tap does
+     nothing at all and the page is left exactly as it is */
+  if(typeof MT !== 'undefined' && MT.on && typeof mutColEntry === 'function' && !mutColEntry(s + ':' + a)) return;
   /* the same ayah tapped again is an undo: the mark comes off and the sheet closes, and no
      tafsir opens — the surah is not compared, because a page turn or a bookmark can leave
      TG.surah on another surah and the tap would then fall through to the sheet */
@@ -8176,6 +8180,27 @@ function paintAyahProgress(){
     MT.pairs = m; return m;
   }
 
+  /* the ayahs the sheet gives a card to, and the ayahs each one was coloured for: the same
+     computation the list itself runs, so the two can never disagree */
+  function colourSims(){
+    var hasText = !!(typeof SR !== 'undefined' && SR && SR.data);
+    if(MT.colMap && MT.colMapOf === MUT.data && MT.colMapText === hasText) return MT.colMap;
+    var out = {}, m = mutMap();
+    [m.byS, m.onceS].forEach(function(d){
+      Object.keys(d || {}).forEach(function(su){
+        (d[su] || []).forEach(function(e){
+          var sims = [];
+          (e.kept || []).forEach(function(mp){ mp.forEach(function(r){ sims.push(String(r)); }); });
+          e.refs.forEach(function(r){
+            var k = String(r), a = out[k] || (out[k] = []);
+            sims.forEach(function(s){ if(s !== k && a.indexOf(s) < 0) a.push(s); });
+          });
+        });
+      });
+    });
+    MT.colMap = out; MT.colMapOf = MUT.data; MT.colMapText = hasText;
+    return out;
+  }
   function citedIndex(){
     if(MT.idx && MT.idxOf === MUT.data) return MT.idx;
     var ix = {}, gs = (MUT.data && MUT.data.g) || [], srcs = (MUT.data && MUT.data.s) || [];
@@ -8271,14 +8296,14 @@ function paintAyahProgress(){
 
     var shade = {}, match = {};
     if(MUT.data){
+      /* one source for the colours and for the sheet: the documented books. Every member of a
+         documented group is coloured - wherever it sits in the mushaf - and the words it shows
+         are the ones the book pairs it with, so the colour and the card always come together */
       var ix = citedIndex(), pr = pairs(), counts = {};
       keys.forEach(function(k2){ (ix[k2]||[]).forEach(function(gi){ (counts[gi] = counts[gi]||[]).push(k2); }); });
       Object.keys(counts).forEach(function(gi){
         var mem = counts[gi];
         var g = (MUT.data.g && MUT.data.g[gi]) || [];
-        /* every member of the group, wherever it sits in the mushaf. An ayah whose similar is on
-           another page still shows its mark: the words it shares with that similar are painted
-           from the pair data, so no ayah with a similar is left blank */
         var all = [];
         g.forEach(function(p){ p.forEach(function(r){ if(all.indexOf(r) < 0) all.push(r); }); });
         if(all.length < 2) return;

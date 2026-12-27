@@ -55,6 +55,46 @@
 
   function pageBoxes(page) { return (WB && WB[String(page)]) || null; }
 
+  /* where each of the ayah's entries really sits in the printed words: the book writes an entry
+     as a phrase («بغلام عليم»), while the page writes it as two words. The stored index only
+     carries the first word of such a phrase, so the phrase is matched to the words here, once
+     per ayah, and every word of it points at the same entry */
+  var PMAP = {};
+  function phraseMap(page, ayah) {
+    var key = page + '|' + ayah;
+    if (PMAP[key]) return PMAP[key];
+    var boxes = pageBoxes(page);
+    var list = boxes && boxes[ayah];
+    var sp = String(ayah).split(':');
+    var su = +sp[0], ay = +sp[1];
+    var entries = GH && GH.surahs && GH.surahs[String(su)] && GH.surahs[String(su)][String(ay)];
+    var out = null;
+    if (list && list.w && list.r && entries) {
+      out = new Array(list.w.length);
+      var nw = list.w.map(norm);
+      for (var gi = 0; gi < entries.length; gi++) {
+        var toks = norm(entries[gi].w || '').split(' ').filter(Boolean);
+        if (!toks.length) continue;
+        var hitAt = -1;
+        for (var i = 0; i + toks.length <= nw.length; i++) {
+          var ok = true;
+          for (var j = 0; j < toks.length; j++) if (nw[i + j] !== toks[j]) { ok = false; break; }
+          if (ok) { hitAt = i; break; }
+        }
+        /* the phrase is written differently from the entry (a joined word, a dropped particle):
+           the entry still belongs to its first word rather than to nothing */
+        if (hitAt < 0) for (var i2 = 0; i2 < nw.length; i2++) if (nw[i2] === toks[0]) { hitAt = i2; break; }
+        if (hitAt < 0) continue;
+        var len = toks.length;
+        for (var q = 0; q < len && hitAt + q < nw.length; q++) {
+          if (!out[hitAt + q]) out[hitAt + q] = { gi: gi, start: hitAt, len: Math.min(len, nw.length - hitAt) };
+        }
+      }
+    }
+    PMAP[key] = out;
+    return out;
+  }
+
   /* the word under a point, in page-image pixels */
   function wordAt(page, x, y) {
     var boxes = pageBoxes(page);
@@ -71,6 +111,27 @@
         }
       }
     }
+    if (best) {
+      /* a phrase entry owns every word of the phrase: the highlight and the card take the whole
+         of it, and a tap on any word of it opens the same entry */
+      var pm = phraseMap(page, best.ayah);
+      var pe = pm && pm[best.idx];
+      if (pe) {
+        var rs = boxes[best.ayah].r;
+        var u = rs[pe.start].slice();
+        for (var q = 1; q < pe.len && pe.start + q < rs.length; q++) {
+          u[0] = Math.min(u[0], rs[pe.start + q][0]);
+          u[1] = Math.min(u[1], rs[pe.start + q][1]);
+          u[2] = Math.max(u[2], rs[pe.start + q][2]);
+          u[3] = Math.max(u[3], rs[pe.start + q][3]);
+        }
+        best.idx = pe.start;
+        best.span = pe.len;
+        best.gi = pe.gi;
+        best.box = u;
+        best.w = (boxes[best.ayah].w || []).slice(pe.start, pe.start + pe.len).join(' ');
+      }
+    }
     return best;
   }
 
@@ -80,8 +141,8 @@
     var st = document.createElement('style');
     st.textContent = [
       /* a quiet pointer: a soft tint exactly on the word's own ink box, nothing else */
-      '.gh-mark{position:absolute;border-radius:8px;pointer-events:none;display:none;z-index:4;',
-      'background:rgba(201,154,63,.22);mix-blend-mode:multiply}',
+      '.gh-mark{position:absolute;border-radius:5px;pointer-events:none;display:none;z-index:4;',
+      'padding:0;margin:0;box-shadow:none;background:rgba(201,154,63,.20);mix-blend-mode:multiply}',
       /* the framed option: a thin gold frame on the word's bounds, no fill, so the ink
          stays exactly as printed */
       '.gh-mark.box{background:transparent;border:1.5px solid #c99a3f;mix-blend-mode:normal}',
@@ -331,7 +392,9 @@
     mark.className = 'gh-mark' + (framed ? ' box' : '');
     mark.style.display = 'block';
     /* the frame is drawn a hair outside the ink so its line never crosses a mark */
-    var o = framed ? 1.5 : 0;
+    /* the highlight sits exactly on the word's own ink: no growth, no padding, so it can never
+       reach past the letters and touch the card */
+    var o = 0;
     mark.style.left = (mx - o) + 'px'; mark.style.top = (my - o) + 'px';
     mark.style.width = (mw + o * 2) + 'px'; mark.style.height = (mh + o * 2) + 'px';
 
@@ -417,15 +480,27 @@
     function place() {
       var wrap = document.getElementById('pgWrap');
       if (!wrap) return;
-      /* the card must never hang over the page frame, so it is capped to the page width
-         before it is measured */
-      card.style.maxWidth = Math.min(276, wrap.clientWidth - 12) + 'px';
+      /* the card is capped to the page width before it is measured, so it can never be wider
+         than the page it has to sit inside */
+      card.style.maxWidth = Math.min(276, wrap.clientWidth - 24) + 'px';
       var cw = card.offsetWidth, ch = card.offsetHeight;
-      var L = Math.max(4, Math.min(wrap.clientWidth - cw - 4, mx + mw / 2 - cw / 2));
-      var T = my + mh + 6;
-      if (T + ch > wrap.clientHeight - 4) {
-        var up = my - ch - 6;
-        T = up >= 4 ? up : Math.max(4, wrap.clientHeight - ch - 4);
+      var W = wrap.clientWidth, H = wrap.clientHeight, pad = 8;
+      /* sideways: centred on the word. When that would cross the page edge the card moves to
+         the other side of the word instead of hanging outside and being cut */
+      var L = mx + mw / 2 - cw / 2;
+      if (L < pad) L = mx + mw - cw;
+      else if (L + cw > W - pad) L = mx;
+      L = Math.max(pad, Math.min(W - cw - pad, L));
+      /* upright: the card clears the whole printed line the word sits in, not just the word, so
+         the word and its highlight stay visible together. Above the line first, below it when
+         there is no room above, and inside the page when neither side fits whole */
+      var lineTop = my - mh * 0.5, lineH = mh * 2.0;
+      var T = lineTop - ch - 12;
+      if (T < pad) T = lineTop + lineH + 12;
+      if (T + ch > H - pad) T = Math.max(pad, lineTop - ch - 4);
+      if (T < lineTop + lineH && T + ch > lineTop) {
+        var below = lineTop + lineH + 12;
+        T = (below + ch <= H - pad) ? below : Math.max(pad, Math.min(H - ch - pad, lineTop - ch - 4));
       }
       card.style.left = L + 'px';
       card.style.top = T + 'px';
