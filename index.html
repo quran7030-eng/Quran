@@ -1050,7 +1050,7 @@ html[data-layout="night"] #tsMut.ts-chipx.on{color:#2b2109;border-color:rgba(255
 .mut-head{font-family:"Amiri Quran",serif;font-size:19px;text-align:center;margin:0 0 2px}
 .mut-sub{font-family:'UH9',serif;font-size:11.5px;color:var(--muted);text-align:center;margin:0 0 8px}
 .mut-body{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 2px}
-.mut-ref{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;font-size:13px;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}
+.mut-ref{display:flex;align-items:center;gap:8px;margin:10px 4px 0;font-family:'UH9',serif;font-size:11.5px;color:var(--muted)}
 .mut-ref i{flex:1 1 auto;height:1px;background:var(--line)}
 .mut-card{border-radius:30px;padding:11px 18px;margin:6px 0;border:3px solid transparent;
   font-family:"Amiri Quran",serif;font-size:19px;line-height:2;color:#2c2410;text-align:center;
@@ -1078,16 +1078,12 @@ html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
 /* the ayah's name sits on its own line above the card, and how many similars it has sits on its
    own line under it - the card itself carries nothing but the ayah */
 /* the two cards sit close together: the name is a quiet line, not a heading */
-.mut-stk .mut-above{margin:2px 6px 0;line-height:1.05}
-.mut-stk .mut-above span{font-size:12px;font-weight:500;line-height:1.05;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
+.mut-stk .mut-above{margin:7px 6px 0}
+.mut-stk .mut-above span{font-size:12.5px;font-weight:500;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
 .mut-stk .mut-above i{opacity:.5}
-.mut-stk .mut-card{margin:1px 0}
-.mut-stk .mut-below{margin:0 6px;text-align:center;font-family:'UH9',serif;font-size:11.5px;
-  line-height:1.1;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
-/* the rest of the documented group: a quiet line under the cards, opened when she asks */
-.mut-morex{margin:5px auto 2px;padding:2px 10px;text-align:center;font-family:'UH9',serif;font-size:11.5px;
-  line-height:1.3;color:color-mix(in srgb,var(--ink) 44%,var(--muted));letter-spacing:.2px;cursor:pointer}
-.mut-xbody .mut-stk .mut-above{margin:5px 6px 0}
+.mut-stk .mut-card{margin:2px 0}
+.mut-stk .mut-below{margin:1px 6px 0;text-align:center;font-family:'UH9',serif;font-size:12px;
+  line-height:1.4;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
 html[data-layout="night"] .mut-stk .mut-below{color:color-mix(in srgb,var(--gold) 86%,#f0e6cf)}
 .mut-sep{height:1px;margin:8px 2px;background:color-mix(in srgb,var(--gold) 34%,transparent)}
 /* the ayah's own label: the UI font, not the mushaf font - the mushaf font draws a digit as an
@@ -1108,7 +1104,7 @@ html[data-layout="night"] .mut-card em::before{background:linear-gradient(180deg
 .mut-more2{display:block;margin:4px auto 2px;padding:4px 10px;border:0;background:none;
   color:var(--gold);font-family:'UH9',serif;font-size:12.5px;line-height:1.4}
 .mut-sims{margin:0}
-.mut-sims .mut-ref{margin:3px 6px 0;font-size:14px;opacity:1;font-weight:600;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}
+.mut-sims .mut-ref{margin:1px 6px 0;font-size:10.5px;opacity:.8}
 .mut-sims .mut-ref i{display:none}
 .mut-sims .mut-card{margin:3px 0}
 .mut-div{display:flex;align-items:center;gap:10px;margin:12px 6px 4px;color:var(--gold)}
@@ -1638,7 +1634,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.58د</div>
+      <div class="foot">v2.58هـ</div>
     </div>
   </div>
 
@@ -5088,9 +5084,6 @@ function tsOpen(){
 /* ---------- «متشابهات»: نفس الآية والآيات اللي بتتشابه معاها ----------
    البيانات من مجموعة Quran_Mutashabihat_Data (CC0)، ملف في هيكل التطبيق زي gharib.json،
    والفرق بيتحسب من نص المصحف اللي في التطبيق نفسه، فمفيش نص تاني للقرآن بيتحمّل. */
-/* قسم «متشابهة في المعنى»: لو اتقفل، المتشابه يبقى لفظي بس — الأعضاء اللي مش متشابهين لفظياً
-   بيتشالوا من الكروت ومن القايمة، والتلوين يفضل على مجموعات الكتب الموثقة زي ما هو */
-const MEAN_SIM = true;
 const MUT = {data:null, loading:false, idx:null, idxOf:null, p:null, group:null, shown:2, s:0, a:0,
   listMode:'surah', map:null, mapOf:null, listQueue:[], colLink:null};
 /* One attempt at a time, and everyone who asks while it runs waits for that same attempt -
@@ -5349,13 +5342,8 @@ function mutColHtml(e, ref){
   const anchorText = mutText(ref);
   const sims = [];
   e.kept.forEach(function(mp){ mp.forEach(function(r){ sims.push(r); }); });
-  /* the group as the book lists it, split in two: the members that really read like this ayah,
-     and the rest of the documented group behind a small line she can open */
-  const uniq = sims.filter(function(r, i){ return sims.indexOf(r) === i && String(r) !== String(ref); });
-  const ord = function(r){ const q = String(r).split(':'); return (+q[0]) * 1000 + (+q[1] || 0); };
-  uniq.sort(function(a, b){ return ord(a) - ord(b); });
-  const strong = uniq.filter(function(r){ return mutSim(anchorText, mutText(r)) > 0; });
-  const weak = uniq.filter(function(r){ return strong.indexOf(r) < 0; });
+  /* every member of the documented group, the same set the colour was painted for */
+  const real = sims.filter(function(r, i){ return sims.indexOf(r) === i; });
   /* her format: the surah and ayah number on a line of its own above the card, the ayah alone
      inside the card, and the number of its similars on a line under it */
   const fit = function(inner){
@@ -5370,15 +5358,8 @@ function mutColHtml(e, ref){
            (count ? '<div class="mut-below">+' + arDigits(count) + ' متشابهة</div>' : '') +
            '</div>';
   };
-  let h = one(ref, mutAnchorMarked(ref, strong.length ? strong : weak), strong.length);
-  strong.forEach(function(r){ h += one(r, mutSimMarked(anchorText, r), 0); });
-  if(MEAN_SIM && weak.length){
-    h += '<div class="mut-block mut-extra">' +
-         '<div class="mut-morex" role="button" tabindex="0">+' + arDigits(weak.length) + ' متشابهة في المعنى</div>' +
-         '<div class="mut-xbody" style="display:none">' +
-         weak.map(function(r){ return one(r, mutSimMarked(anchorText, r), 0); }).join('') +
-         '</div></div>';
-  }
+  let h = one(ref, mutAnchorMarked(ref, real), real.length);
+  real.forEach(function(r){ h += one(r, mutSimMarked(anchorText, r), 0); });
   return h;
 }
 function mutBlockHtml(e, shown, open){
@@ -5393,41 +5374,53 @@ function mutBlockHtml(e, shown, open){
       const q = String(r).split(':'); return (+q[0]) * 1000 + (+q[1] || 0);
     }));
   };
-  const vis = e.kept.slice().sort(function(a, b){ return ord(a) - ord(b); }).slice(0, open ? e.kept.length : 0);
+  /* the toggle's number is the number of cards it opens: a passage of two ayahs draws two */
+  const simRefs = [];
+  e.kept.forEach(function(mp){ mp.forEach(function(r){ if(simRefs.indexOf(r) < 0) simRefs.push(r); }); });
+  const ordR = function(r){ const q = String(r).split(':'); return (+q[0]) * 1000 + (+q[1] || 0); };
+  simRefs.sort(function(a, b){ return ordR(a) - ordR(b); });
   /* a word is marked on the reference side only when it differs from every passage listed under
      it: if one of them carries the same word, it is not a difference and stays plain */
-  /* every similar ayah is compared on its own, never against a passage joined out of two ayahs */
-  const simRefs = [];
-  e.kept.forEach(function(mp){ mp.forEach(function(r){ simRefs.push(r); }); });
-  const refSide = function(ref){ return mutAnchorMarked(ref, simRefs); };
+  const refSide = function(ref){
+    const t = toks(mutText(ref)); let hit = false;
+    const count = t.map(function(){ return 0; });
+    let compared = 0;
+    /* the ayah is marked against every passage it is compared with, not only the ones on screen,
+       so a block keeps its marks whether it is open or closed */
+    e.kept.forEach(function(mp){
+      const d = mutDiff(mutText(ref), mutPassageText(mp));
+      if(d.shared === 0) return;
+      compared++;
+      d.A.forEach(function(tk, j){ if(tk.mark && count[j] !== undefined) count[j]++; });
+    });
+    if(!compared) return mutText(ref);
+    t.forEach(function(tk, j){ if(count[j] === compared){ tk.mark = true; hit = true; } });
+    const c = t.filter(function(x){ return x.mark; }).length;
+    return hit ? card(t) : mutText(ref);   /* every difference is drawn, however many */
+  };
   /* the member card is compared against the ayah it is listed under, so a word that differs
      carries its mark on whichever side it falls */
   const anchorText = mutPassageText(e.refs);
-  const simSide = function(ref){ return mutSimMarked(anchorText, ref); };
-  /* one card: the base ayah on top, its similar ayahs under the same card */
-  /* one card: the base ayah on top, then its similar ayahs under it. Only the first few are
-     printed; when there are more, a small «+N» under them opens the rest inside the same card */
-  let inner = '';
-  e.refs.forEach(function(r){ inner += '<div class="mut-line">' + refSide(r) + '</div>'; });
-  let allSims = [];
-  e.kept.forEach(function(mp){ mp.forEach(function(r){ allSims.push(r); }); });
-  if(!MEAN_SIM) allSims = allSims.filter(function(r){ return mutSim(anchorText, mutText(r)) > 0; });
-  const cap = open ? allSims.length : Math.max(1, shown || 2);
-  const shownSims = allSims.slice(0, cap);
-  const rest = allSims.length - shownSims.length;
-  if(shownSims.length){
-    inner += '<div class="mut-sep"></div>';
-    shownSims.forEach(function(r){
-      inner += '<div class="mut-line mut-sim">' + simSide(r) +
-               '<b class="mut-who">' + mutRefLabel(r) + '</b></div>';
-    });
+  const simSide = function(ref){
+    const d = mutDiff(anchorText, mutText(ref));
+    return d.shared === 0 ? mutText(ref) : card(d.B);
+  };
+  let html = '';
+  e.refs.forEach(function(r){ html += refBlock(r, refSide(r)); });
+  /* the toggle sits directly under the ayah, and the similars sit under the toggle */
+  const total = simRefs.length;
+  if(total >= 1)
+    html += '<button class="mut-more2' + (open ? ' mut-less' : '') + '" data-anchor="' + e.refs[0] + '">' +
+      (open ? 'إخفاء' : '+' + arDigits(total) + ' متشابهة') + '</button>';
+  if(open && simRefs.length){
+    html += '<div class="mut-sims">';
+    simRefs.forEach(function(r){ html += refBlock(r, simSide(r)); });
+    html += '</div>';
   }
-  let out = '<div class="mut-card mut-one">' + inner;
-  if(rest > 0) out += '<button class="mut-more2 mut-plus" data-anchor="' + e.refs[0] + '">+' + arDigits(rest) + '</button>';
-  return out + '</div>';
+  return html;
 }
 function mutListSection(su, entries){
-  let h = '';
+  let h = '<div class="ts-div mut-suradv"><span class="ts-div-p">سورة ' + (SURAHS[su-1] || '') + '</span></div>';
   entries.forEach(function(e){
     h += '<div class="mut-block" data-a="' + e.a + '">' + mutBlockHtml(e, MUT.shown, false) + '</div>';
   });
@@ -5568,20 +5561,6 @@ function mutFitMarks(root){
 }
 function mutListWire(root){
   if(!root) return;
-  root.querySelectorAll('.mut-morex').forEach(function(b){
-    if(b.dataset.wired) return;
-    b.dataset.wired = '1';
-    const flip = function(){
-      const box = b.parentNode.querySelector('.mut-xbody');
-      if(!box) return;
-      const open = box.style.display === 'none';
-      box.style.display = open ? '' : 'none';
-      b.textContent = open ? 'إخفاء' : ('+' + arDigits(box.querySelectorAll('.mut-block').length) + ' متشابهة في المعنى');
-      if(open) mutFitMarks(box);
-    };
-    b.addEventListener('click', flip);
-    b.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
-  });
   root.querySelectorAll('.mut-more2').forEach(function(b){
     if(b.dataset.wired) return;
     b.dataset.wired = '1';
