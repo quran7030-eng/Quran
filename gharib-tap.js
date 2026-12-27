@@ -519,7 +519,8 @@
      its own long press). None of that ends a hold: it ends when the finger lifts or really
      travels. */
   var WORD_AS_TEXT = true;   /* the word is drawn as text, not cut out of the page picture */
-  var HOLD = 1200, COPY_AT = 2000, TRAVEL = 12, TAP_MS = 300, SWALLOW_MS = 500;
+  /* the card opens at 1.2s; the copy waits 3s so a hold that opens a card never copies the ayah */
+  var HOLD = 1200, COPY_AT = 3000, TRAVEL = 12, TAP_MS = 300, SWALLOW_MS = 500;
   var chipWordText = null;
   var hT = null, cT = null, sx = 0, sy = 0, sAt = 0, running = false, swallowUntil = 0;
   var copied = false, cardAtPress = false;

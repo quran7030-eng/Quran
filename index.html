@@ -1071,16 +1071,23 @@ html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
    above or below, so the ayah keeps the exact line spacing it has */
 /* the mark is only a background behind the word: the letters keep the card's own colour and the
    card's own size, so a boxed word reads exactly like its neighbours */
-.mut-one .mut-line{display:block;margin:2px 0}
+.mut-one .mut-line{display:block;margin:2px 0;text-wrap:balance}
+/* a long ayah is set a size smaller so its lines stay even and no word is left alone on a line */
+.mut-card.mut-long{font-size:17.5px;line-height:1.9}
+.mut-card.mut-xlong{font-size:16px;line-height:1.85}
 /* the ayah's name sits on its own line above the card, and how many similars it has sits on its
    own line under it - the card itself carries nothing but the ayah */
 /* the two cards sit close together: the name is a quiet line, not a heading */
-.mut-stk .mut-above{margin:7px 6px 0}
-.mut-stk .mut-above span{font-size:12.5px;font-weight:500;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
+.mut-stk .mut-above{margin:2px 6px 0;line-height:1.05}
+.mut-stk .mut-above span{font-size:12px;font-weight:500;line-height:1.05;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
 .mut-stk .mut-above i{opacity:.5}
-.mut-stk .mut-card{margin:2px 0}
-.mut-stk .mut-below{margin:1px 6px 0;text-align:center;font-family:'UH9',serif;font-size:12px;
-  line-height:1.4;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
+.mut-stk .mut-card{margin:1px 0}
+.mut-stk .mut-below{margin:0 6px;text-align:center;font-family:'UH9',serif;font-size:11.5px;
+  line-height:1.1;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
+/* the rest of the documented group: a quiet line under the cards, opened when she asks */
+.mut-morex{margin:5px auto 2px;padding:2px 10px;text-align:center;font-family:'UH9',serif;font-size:11.5px;
+  line-height:1.3;color:color-mix(in srgb,var(--ink) 44%,var(--muted));letter-spacing:.2px;cursor:pointer}
+.mut-xbody .mut-stk .mut-above{margin:5px 6px 0}
 html[data-layout="night"] .mut-stk .mut-below{color:color-mix(in srgb,var(--gold) 86%,#f0e6cf)}
 .mut-sep{height:1px;margin:8px 2px;background:color-mix(in srgb,var(--gold) 34%,transparent)}
 /* the ayah's own label: the UI font, not the mushaf font - the mushaf font draws a digit as an
@@ -1631,7 +1638,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.55</div>
+      <div class="foot">v2.57</div>
     </div>
   </div>
 
@@ -5339,20 +5346,36 @@ function mutColHtml(e, ref){
   const anchorText = mutText(ref);
   const sims = [];
   e.kept.forEach(function(mp){ mp.forEach(function(r){ sims.push(r); }); });
-  /* every member of the documented group, the same set the colour was painted for */
-  const real = sims.filter(function(r, i){ return sims.indexOf(r) === i; });
+  /* the group as the book lists it, split in two: the members that really read like this ayah,
+     and the rest of the documented group behind a small line she can open */
+  const uniq = sims.filter(function(r, i){ return sims.indexOf(r) === i && String(r) !== String(ref); });
+  const ord = function(r){ const q = String(r).split(':'); return (+q[0]) * 1000 + (+q[1] || 0); };
+  uniq.sort(function(a, b){ return ord(a) - ord(b); });
+  const strong = uniq.filter(function(r){ return mutSim(anchorText, mutText(r)) > 0; });
+  const weak = uniq.filter(function(r){ return strong.indexOf(r) < 0; });
   /* her format: the surah and ayah number on a line of its own above the card, the ayah alone
      inside the card, and the number of its similars on a line under it */
+  const fit = function(inner){
+    const n = inner.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length;
+    return n > 26 ? ' mut-xlong' : (n > 15 ? ' mut-long' : '');
+  };
   const one = function(r2, inner, count){
     const a = +String(r2).split(':')[1];
     return '<div class="mut-block mut-stk" data-a="' + a + '">' +
            '<div class="mut-ref mut-above"><span>' + mutRefLabel(r2) + '</span><i></i></div>' +
-           '<div class="mut-card mut-one"><div class="mut-line">' + inner + '</div></div>' +
+           '<div class="mut-card mut-one' + fit(inner) + '"><div class="mut-line">' + inner + '</div></div>' +
            (count ? '<div class="mut-below">+' + arDigits(count) + ' متشابهة</div>' : '') +
            '</div>';
   };
-  let h = one(ref, mutAnchorMarked(ref, real), real.length);
-  real.forEach(function(r){ h += one(r, mutSimMarked(anchorText, r), 0); });
+  let h = one(ref, mutAnchorMarked(ref, strong.length ? strong : weak), strong.length);
+  strong.forEach(function(r){ h += one(r, mutSimMarked(anchorText, r), 0); });
+  if(weak.length){
+    h += '<div class="mut-block mut-extra">' +
+         '<div class="mut-morex" role="button" tabindex="0">+' + arDigits(weak.length) + ' متشابهة في المعنى</div>' +
+         '<div class="mut-xbody" style="display:none">' +
+         weak.map(function(r){ return one(r, mutSimMarked(anchorText, r), 0); }).join('') +
+         '</div></div>';
+  }
   return h;
 }
 function mutBlockHtml(e, shown, open){
@@ -5541,6 +5564,20 @@ function mutFitMarks(root){
 }
 function mutListWire(root){
   if(!root) return;
+  root.querySelectorAll('.mut-morex').forEach(function(b){
+    if(b.dataset.wired) return;
+    b.dataset.wired = '1';
+    const flip = function(){
+      const box = b.parentNode.querySelector('.mut-xbody');
+      if(!box) return;
+      const open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      b.textContent = open ? 'إخفاء' : ('+' + arDigits(box.querySelectorAll('.mut-block').length) + ' متشابهة في المعنى');
+      if(open) mutFitMarks(box);
+    };
+    b.addEventListener('click', flip);
+    b.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+  });
   root.querySelectorAll('.mut-more2').forEach(function(b){
     if(b.dataset.wired) return;
     b.dataset.wired = '1';
