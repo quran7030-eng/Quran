@@ -135,6 +135,50 @@
     return best;
   }
 
+
+  /* the printed lines of a page, and the page's line pitch, taken from the word boxes themselves */
+  var lineCache = {};
+  function pageLines(page) {
+    var key = String(page);
+    if (lineCache[key]) return lineCache[key];
+    var d = (WB && WB[key]) || {}, cs = [];
+    Object.keys(d).forEach(function (ay) {
+      ((d[ay] || {}).r || []).forEach(function (q) { cs.push((q[1] + q[3]) / 2); });
+    });
+    cs.sort(function (a, b) { return a - b; });
+    var rows = [];
+    cs.forEach(function (c) {
+      var last = rows.length ? rows[rows.length - 1] : null;
+      if (last && Math.abs(c - last.c) < 12) last.c = last.c * 0.6 + c * 0.4;
+      else rows.push({ c: c });
+    });
+    var diffs = [];
+    for (var i = 1; i < rows.length; i++) diffs.push(rows[i].c - rows[i - 1].c);
+    diffs.sort(function (a, b) { return a - b; });
+    var out = { pitch: diffs.length ? diffs[Math.floor(diffs.length / 2)] : 0 };
+    lineCache[key] = out;
+    return out;
+  }
+
+  /* how much of the page's ink a card would lie on: another ayah's word counts three times
+     this ayah's own, and the card's own word is never counted (it is never under the card) */
+  function coverScore(page, selfAyah, L, T, cw, ch) {
+    var d = (WB && WB[String(page)]) || {}, s = 0;
+    var x0 = L, x1 = L + cw, y0 = T, y1 = T + ch;
+    Object.keys(d).forEach(function (ay) {
+      var rs = (d[ay] || {}).r;
+      if (!rs) return;
+      var wgt = (String(ay) === String(selfAyah)) ? 1 : 3;
+      for (var j = 0; j < rs.length; j++) {
+        var q = rs[j];
+        var ax0 = TG.imgLeft + q[0] * TG.k, ax1 = TG.imgLeft + q[2] * TG.k;
+        var ay0 = TG.imgTop + q[1] * TG.k, ay1 = TG.imgTop + q[3] * TG.k;
+        if (ax0 < x1 - 1 && ax1 > x0 + 1 && ay0 < y1 - 1 && ay1 > y0 + 1) s += wgt;
+      }
+    });
+    return s;
+  }
+
   function build() {
     var wrap = document.getElementById('pgWrap');
     if (!wrap || mark) return;
@@ -146,8 +190,8 @@
       /* the framed option: a thin gold frame on the word's bounds, no fill, so the ink
          stays exactly as printed */
       '.gh-mark.box{background:transparent;border:1.5px solid #c99a3f;mix-blend-mode:normal}',
-      '.gh-card{position:absolute;display:none;flex-direction:column;align-items:center;gap:5px;',
-      'padding:9px 14px 11px;border-radius:14px;z-index:6;max-width:276px;',
+      '.gh-card{position:absolute;display:none;flex-direction:column;align-items:center;gap:3px;',
+      'padding:6px 11px 7px;border-radius:12px;z-index:6;max-width:240px;',
       'background:linear-gradient(#fffdf6,#fbf6e9);border:1.5px solid #c99a3f;',
       'box-shadow:0 10px 24px rgba(60,44,18,.24)}',
       '.gh-chip{display:flex;align-items:center;gap:4px}',
@@ -156,15 +200,15 @@
       '.gh-card img,.gh-chip img{position:static !important;max-width:none !important;max-height:none !important}',
       '.gh-chip img.orn{height:20px;width:auto;flex:none;display:block}',
       '.gh-chip img.word{height:24px;width:auto;display:block}',
-      '.gh-chip span.gh-wt{font-family:AmiriQuran,"Amiri Quran","Noto Naskh Arabic",serif;font-size:24px;line-height:1.5;color:#221e1c;padding:0 3px;direction:rtl;white-space:nowrap}',
+      '.gh-chip span.gh-wt{font-family:AmiriQuran,"Amiri Quran","Noto Naskh Arabic",serif;font-size:20px;line-height:1.35;color:#221e1c;padding:0 2px;direction:rtl;white-space:nowrap}',
       /* a phone's own long-press menu would cancel the pointer stream half a second in and the
          two-second hold would never complete: the page text neither selects nor calls out */
       '#pgWrap{-webkit-touch-callout:none !important;-webkit-user-select:none !important;user-select:none !important}',
       '.gh-card,.gh-card *{-webkit-touch-callout:none;user-select:none}',
-      ':root{--gh-word-h:24px}',
-      '.gh-m{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:16px;line-height:1.85;',
-      'color:#1e1a16;text-align:center;max-height:89px;overflow-y:auto;overscroll-behavior:contain;',
-      '-webkit-overflow-scrolling:touch;padding:1px 2px 3px}',
+      ':root{--gh-word-h:22px}',
+      '.gh-m{font-family:"Amiri Quran","Noto Naskh Arabic",serif;font-size:14.5px;line-height:1.6;',
+      'color:#1e1a16;text-align:center;max-height:46px;overflow-y:auto;overscroll-behavior:contain;',
+      '-webkit-overflow-scrolling:touch;padding:0 1px 1px}',
       '.gh-m::-webkit-scrollbar{width:3px}',
       '.gh-m::-webkit-scrollbar-thumb{background:rgba(168,128,47,.45);border-radius:3px}'
     ].join('');
@@ -480,30 +524,30 @@
     function place() {
       var wrap = document.getElementById('pgWrap');
       if (!wrap) return;
-      /* the card is capped to the page width before it is measured, so it can never be wider
-         than the page it has to sit inside */
-      card.style.maxWidth = Math.min(276, wrap.clientWidth - 24) + 'px';
+      /* the card is capped before it is measured, so it can never be wider than the page */
+      card.style.maxWidth = Math.min(240, wrap.clientWidth - 20) + 'px';
       var cw = card.offsetWidth, ch = card.offsetHeight;
-      var W = wrap.clientWidth, H = wrap.clientHeight, pad = 8;
-      /* sideways: centred on the word. When that would cross the page edge the card moves to
-         the other side of the word instead of hanging outside and being cut */
-      var L = mx + mw / 2 - cw / 2;
-      if (L < pad) L = mx + mw - cw;
-      else if (L + cw > W - pad) L = mx;
-      L = Math.max(pad, Math.min(W - cw - pad, L));
-      /* upright: the card clears the whole printed line the word sits in, not just the word, so
-         the word and its highlight stay visible together. Above the line first, below it when
-         there is no room above, and inside the page when neither side fits whole */
-      var lineTop = my - mh * 0.5, lineH = mh * 2.0;
-      var T = lineTop - ch - 12;
-      if (T < pad) T = lineTop + lineH + 12;
-      if (T + ch > H - pad) T = Math.max(pad, lineTop - ch - 4);
-      if (T < lineTop + lineH && T + ch > lineTop) {
-        var below = lineTop + lineH + 12;
-        T = (below + ch <= H - pad) ? below : Math.max(pad, Math.min(H - ch - pad, lineTop - ch - 4));
+      var W = wrap.clientWidth, H = wrap.clientHeight, pad = 6, gap = 6;
+      /* the printed line the word sits in: its height is the page's own line pitch, read from
+         the word boxes of this page, not guessed from one word's ink */
+      var pg2 = pageLines(page);
+      var pitch = pg2.pitch || (mh * 1.6);
+      var cyI = (b[1] + b[3]) / 2;
+      var lineTop = iT + (cyI - pitch * 0.5) * k;
+      var lineBot = iT + (cyI + pitch * 0.5) * k;
+      /* the card clears that whole line, then goes wherever it covers the least of the page:
+         another ayah's words weigh three times this ayah's own, because a card lying over a
+         neighbouring ayah reads as that ayah's meaning */
+      /* تحت الكلمة: الكارت بيقعد تحتها على طول، ومتزقّم معاها على اليمين (اتجاه القراءة).
+         لو مفيش مكان تحتها (آخر سطور الصفحة) يطلع فوقها، وفي الحالتين جوه الصفحة. */
+      var L2 = Math.min(Math.max(pad, mx + mw - cw), Math.max(pad, W - cw - pad));
+      var T2 = lineBot + gap;
+      if (T2 + ch > H - pad) {
+        T2 = lineTop - gap - ch;
+        if (T2 < pad) T2 = Math.max(pad, H - ch - pad);
       }
-      card.style.left = L + 'px';
-      card.style.top = T + 'px';
+      card.style.left = L2 + 'px';
+      card.style.top = T2 + 'px';
       card.style.visibility = 'visible';
       if (!placed) { placed = true; requestAnimationFrame(place); }
     }
@@ -518,7 +562,8 @@
      A phone cancels the pointer stream for reasons of its own (callout menu, a scroll starting,
      its own long press). None of that ends a hold: it ends when the finger lifts or really
      travels. */
-  var WORD_AS_TEXT = true;   /* the word is drawn as text, not cut out of the page picture */
+  var WORD_AS_TEXT = true;
+  var WORD_H = 22;   /* the word is drawn as text, not cut out of the page picture */
   /* the card opens at 1.2s; the copy waits 3s so a hold that opens a card never copies the ayah */
   var HOLD = 1200, COPY_AT = 3000, TRAVEL = 12, TAP_MS = 300, SWALLOW_MS = 500;
   var chipWordText = null;
