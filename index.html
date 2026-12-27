@@ -281,7 +281,7 @@ ul.surahs{list-style:none;margin:0;padding:0 0 8px}
   direction:rtl;display:none;align-items:center;overflow:hidden;padding:0 20px;position:relative;border:3.2px solid transparent;
   background:radial-gradient(130% 78% at 26% -14%, rgba(255,252,240,.72), rgba(255,255,255,0) 58%) padding-box,
     linear-gradient(158deg,#f6e2ac 0%,#e6c683 18%,#cfa247 38%,#e9d193 56%,#c1902f 74%,#dcbe77 88%,#c99a3e 100%) padding-box,
-    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+    linear-gradient(150deg,#5d3f0b 0%,#cdbc90 16%,#86611a 34%,#523507 50%,#c9b480 68%,#6a470f 84%,#523507 100%) border-box;
   box-shadow:0 16px 30px rgba(96,66,22,.30),0 3px 9px rgba(96,66,22,.16),inset 0 0 0 1px rgba(255,255,255,.55),inset 0 1px 0 rgba(255,255,255,.95)}
 .aycard.on{display:flex}
 html[data-layout="night"] .aycard{border-width:2.8px;
@@ -1059,7 +1059,7 @@ html[data-layout="night"] #tsMut.ts-chipx.on{color:#2b2109;border-color:rgba(255
   font-family:"Amiri Quran",serif;font-size:19px;line-height:2;color:#2c2410;text-align:center;
   background:radial-gradient(130% 78% at 26% -14%, rgba(255,252,240,.72), rgba(255,255,255,0) 58%) padding-box,
     linear-gradient(158deg,#f6e2ac 0%,#e6c683 18%,#cfa247 38%,#e9d193 56%,#c1902f 74%,#dcbe77 88%,#c99a3e 100%) padding-box,
-    linear-gradient(150deg,#7a5410 0%,#f6e6b8 16%,#a87c22 34%,#6f4a0e 50%,#f2dda4 68%,#8a5f14 84%,#6f4a0e 100%) border-box;
+    linear-gradient(150deg,#5d3f0b 0%,#cdbc90 16%,#86611a 34%,#523507 50%,#c9b480 68%,#6a470f 84%,#523507 100%) border-box;
   box-shadow:0 14px 26px rgba(96,66,22,.26),inset 0 0 0 1px rgba(255,255,255,.55)}
 html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
   background:radial-gradient(125% 160% at 50% 40%, #201d14 0%, #191711 46%, #14130e 100%) padding-box,
@@ -1084,7 +1084,7 @@ html[data-layout="night"] .mut-card{border-width:2.6px;color:#f0e6cf;
 .mut-stk .mut-above{margin:7px 6px 0}
 .mut-stk .mut-above span{font-size:12.5px;font-weight:500;color:color-mix(in srgb,var(--ink) 46%,var(--muted))}
 .mut-stk .mut-above i{opacity:.5}
-.mut-stk .mut-card{margin:2px 0}
+.mut-stk .mut-card{margin:3px 0}
 .mut-stk .mut-below{margin:1px 6px 0;text-align:center;font-family:'UH9',serif;font-size:12px;
   line-height:1.4;color:color-mix(in srgb,var(--gold) 62%,var(--muted));letter-spacing:.2px}
 html[data-layout="night"] .mut-stk .mut-below{color:color-mix(in srgb,var(--gold) 86%,#f0e6cf)}
@@ -1093,19 +1093,30 @@ html[data-layout="night"] .mut-stk .mut-below{color:color-mix(in srgb,var(--gold
    ornament, so «الشعراء ٨» was reading as a dot and two similars looked like one line twice */
 .mut-one .mut-who{font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
   font-size:14px;color:color-mix(in srgb,var(--ink) 86%,var(--muted));margin-inline-start:10px;font-weight:600;opacity:1;white-space:nowrap}
-/* الكلمة المختلفة بقت مربّع بنفسه: نفس المقاس ونفس الحشو في كل الكلمات وفي الكارتين،
-   الكلمة وتشكيلها جوّه بالكامل، وفراغ ثابت بين المربّع واللي جنبه فمفيش تراكب ولا خروج للتشكيل */
-.mut-card em{font-style:normal;position:relative;z-index:0;margin:0 .07em;color:#fff7e6;background:none}
-.mut-card em::before{content:"";position:absolute;z-index:-1;left:50%;transform:translateX(-50%);
-  width:max(calc(100% + .40em), var(--mk-h,1.24em));
-  top:var(--mk-top,.34em);height:var(--mk-h,1.24em);border-radius:.24em;
-  background:linear-gradient(180deg,#b0812a 0%,#946a1b 52%,#7d5510 100%);
-  box-shadow:inset 0 0 0 1.3px rgba(255,238,196,.46)}
-html[data-layout="night"] .mut-card em{color:#ffeecb}
-html[data-layout="night"] .mut-card em::before{
+/* الكلمة المختلفة مربّع على الكلمة نفسها: الارتفاع والعرض بالـem من غير أي قياس على الجهاز،
+   فما بيتغيّرش من تليفون لتليفون، والكلمة وتشكيلها جوّه بالكامل ومتوسّطة في المربّع */
+.mut-card em{font-style:normal;position:relative;z-index:0;
+  display:inline-block;vertical-align:baseline;
+  /* الصندوق أعلى من سطر الكلمة شوية وبطانه .10em من فوق ومن تحت، لأن الخط ده بيرفع الحركات
+     عالي وينزّل الكسرة تحت الكلمة: بـ2.06em كان التنوين والكسرة بيتقطعوا على حد الصندوق
+     (طلبها: الكلمة كلها وحركاتها جوه الصندوق وبطانه حقيقي على كل ناحية) */
+  height:auto;line-height:1.75em;
+  padding:.02em .16em .28em;margin:0 -.065em;
+  border-radius:.17em;color:#fff7e6;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(180deg,#c08e3a 0%,#a97b2b 55%,#9d701f 100%);
+  box-shadow:0 0 0 1px rgba(88,58,10,.60)}
+.mut-card em::before{content:none}
+/* الكلمة اللي جنبها صندوق بتاخد شوية هواء، فتبان عادية على الكارت ومش جوه صندوق */
+.mut-card .mut-p{padding:0 .10em}
+/* الكارت بيفضل بنفس حجمه وخطه وارتفاع سطره المعتمد (٣٨px) - التصغير في الصندوق نفسه بس */
+/* صندوق الجملة الطويلة بيلف على أكتر من سطر: بيتحوّل لسطر واحد متصل (inline) بيتقطّع مع
+   السطور، فكل سطر بياخد صندوقه لوحده بدل مستطيل كبير بيغطّي الكلام اللي تحته */
+.mut-card em.mut-ph{display:inline;height:auto;line-height:inherit;padding:.10em .32em;
+  border-radius:.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-layout="night"] .mut-card em{color:#ffeecb;
   background:linear-gradient(180deg,#8a5f16 0%,#6d4910 52%,#553809 100%);
-  box-shadow:inset 0 0 0 1.2px rgba(255,231,172,.32)}.mut-pairsep{height:1px;margin:15px 12px;background:linear-gradient(to left,rgba(0,0,0,0),var(--line),rgba(0,0,0,0))}
-/* the toggle hangs off the ayah and its similars hang off the toggle: no rule and no gap between
+  box-shadow:inset 0 0 0 1.2px rgba(255,231,172,.32)}/* the toggle hangs off the ayah and its similars hang off the toggle: no rule and no gap between
    them, so the passages read as one run under the ayah they belong to */
 .mut-more2{display:block;margin:4px auto 2px;padding:4px 10px;border:0;background:none;
   color:var(--gold);font-family:'UH9',serif;font-size:12.5px;line-height:1.4}
@@ -1649,7 +1660,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.58ز</div>
+      <div class="foot">v2.58ر</div>
     </div>
   </div>
 
@@ -2684,6 +2695,17 @@ function applyBrand(mode){
       TG.rangeByHand = false;
     }, SWING);
   }
+  /* one touch on the cover opens the section at once: the dwell exists for a flip that
+     lands here, so a tap must never wait out the beat. A sideways step or an edge tap is
+     eaten by the section flip before it ever reaches this handler. */
+  function coverTap(e){
+    const f = el(); if(!f) return;
+    if(!app().classList.contains('faceOn')) return;
+    if(e.target && e.target.closest && e.target.closest('button, a, input')) return;
+    if(opening) return;
+    open();
+  }
+  (function(){ const f = el(); if(f) f.addEventListener('click', coverTap); })();
   window.faceArrive = function(which){
     sec = (which === 'together') ? 'together' : 'read';
     /* a flip (or an edge tap that flips) goes through go(), which stamps _sideFlipAt a
@@ -5160,6 +5182,9 @@ function mutText(ref){
    mushaf has them - only the matching is normalised. */
 function mutNorm(w){
   return String(w)
+    /* الحرف الصغير (ۦ ۥ) حرف مش علامة: إِبْرَٰهِۦمُ في ٢:١٢٦ هي إِبْرَٰهِيمُ نفسها في ١٤:٣٥،
+       فلو اتشال من المقارنة تبقى الكلمتين مختلفتين والكارت يعلّمها وهي زي بعضها */
+    .replace(/\u06e6/g, '\u064a').replace(/\u06e5/g, '\u0648')
     .replace(/[\u0640\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff]/g, '')
     .replace(/[\u0622\u0623\u0625\u0671-\u0673]/g, '\u0627')
     .replace(/\u0649/g, '\u064a')
@@ -5388,7 +5413,53 @@ function mutMap(){
 }
 /* the words of one ayah, marked where they differ: the same marking the cards have always used,
    lifted out so a single-ayah card can draw it too */
-function mutMarkLine(list){ return list.map(function(tk){ return tk.mark ? '<em>' + tk.w + '</em>' : tk.w; }).join(' '); }
+/* الصندوق بياخد الجملة كلها: الكلمات المتعلّمة اللي ورا بعض بتبقى صندوق واحد، والكلمة اللي
+   اتحركت من مكانها (زي عَدْل و شَفَاعَة في ٢:٤٨/١٢٣) بيفضل ليها صندوقها لوحدها. والواو والف في
+   أول الكلمة جزء من الفرق، فالكلمة اللي قبل الجملة وبتبدأ بـ«و» أو «ف» بتدخل جوه الصندوق
+   («وَلَا يُؤْخَذُ مِنْهَا» في ٢:٤٨، «وَلَا تَنفَعُهَا» في ١٢٣) */
+function mutMarkLine(list){
+  const n = list.length, gid = new Array(n).fill(0);
+  let g = 0, prevPhrase = false;
+  for(let i = 0; i < n; i++){
+    const m = list[i].mark;
+    /* علامة الوقف اللي واقفة لوحدها (ۖ ۗ ۚ) مش كلمة: لو هي جوه جملة متعلّمة بتدخل معاها في
+       نفس الصندوق، وما بتقطعش الجملة نصين */
+    if(!m && !mutKey(list[i].w)){ if(prevPhrase) gid[i] = g; continue; }
+    if(!m){ prevPhrase = false; continue; }
+    if(m === 2){ gid[i] = ++g; prevPhrase = false; continue; }
+    if(prevPhrase) gid[i] = g; else gid[i] = ++g;
+    prevPhrase = true;
+  }
+  /* الواو والفاء اللي قبل الكلمة المتعلّمة مابيتعلّموش معاها: الصندوق بقى على الكلمة نفسها،
+     والكلمة اللي هي هي في نفس المكان بتفضل عادية على الجانبين - وإلا «وَلَا» اللي قبل
+     «يُؤْخَذُ» في ٢:٤٨ كانت هتاخد صندوق وهي نفسها في ١٢٣ (طلبها ٢٧/١٢) */
+  /* الجملة بتكمّل لحد الكلمة اللي اتحركت من مكانها: في ٢:٤٨ «وَلَا يُؤْخَذُ» وبعدها «مِنْهَا»
+     (مشتركة) وبعدها «عَدْلٌ» اللي اتحركت - فـ«مِنْهَا» جزء من الجملة اللي اتغيّرت، والصندوق
+     بيكمل لحد «مِنْهَا»: «وَلَا يُؤْخَذُ مِنْهَا» */
+  for(let i = 0; i < n; i++){
+    const id = gid[i];
+    if(!id) continue;
+    let end = i;
+    while(end + 1 < n && gid[end+1] === id) end++;
+    while(end + 2 < n && !gid[end+1] && list[end+2].mark === 2){ gid[end+1] = id; end++; }
+    i = end;
+  }
+  /* كل كلمة متعلّمة ليها صندوقها لوحدها - جنب بعض لكن منفصلين، بنفس الارتفاع وبنفس المسافة
+     بينهم - زي كارت ق ٢. مفيش صندوق على أكتر من كلمة */
+  const box = new Array(n).fill(false);
+  for(let i = 0; i < n; i++) box[i] = !!(gid[i] && mutKey(list[i].w));
+  let out = '';
+  for(let i = 0; i < n; i++){
+    let w = list[i].w;
+    if(box[i]) w = '<em>' + w + '</em>';
+    /* الكلمة العادية اللي جنبها صندوق بتاخد شوية هواء، عشان تبان عادية مش جوه صندوق -
+       وإلا الصندوقين اللي حواليها بيلزقوا فيها وتبان متعلّمة وهي لأ */
+    else if(mutKey(w) && ((i > 0 && box[i-1]) || (i + 1 < n && box[i+1])))
+      w = '<span class="mut-p">' + w + '</span>';
+    out += (out ? ' ' : '') + w;
+  }
+  return out;
+}
 /* ---------- what counts as a difference ----------
    Two ayahs are similar when they carry a run of at least three words in the same order. A
    scattering of single common words («الله», «الذين», «من») is not similarity: it made the green
@@ -5430,36 +5501,102 @@ function mutDiffMarks(a, b, pos){
   const r = mutRuns(a, b);
   const A = {}, B = {};
   if(!r.runs.length) return {A: A, B: B};
-  const markA = function(from, to){ for(let i = from; i < to; i++) if(r.ai[i] !== undefined) A[r.ai[i]] = 1; };
-  const markB = function(from, to){ for(let j = from; j < to; j++) if(r.bi[j] !== undefined) B[r.bi[j]] = 1; };
-  /* الكلمات اللي قبل أول مقطع مشترك، واللي بين مقطع ومقطع: هي دي اللي بتختلف فعلاً */
-  markA(0, r.runs[0].i); markB(0, r.runs[0].j);
+  const rawA = (a||'').split(/\s+/).filter(Boolean), rawB = (b||'').split(/\s+/).filter(Boolean);
+  const kA = rawA.map(mutKey), kB = rawB.map(mutKey);
+  /* المقاطع بتحسب على الكلمات اللي ليها حرف واحد (علامة الوقف لوحدها مش كلمة)، فكل الترتيب
+     هنا بيتكلم على نفس الفهرسة، والرجوع للكلمة الحقيقية بالـ ai/bi */
+  const kAf = r.ai.map(function(i){ return kA[i]; });
+  const kBf = r.bi.map(function(j){ return kB[j]; });
+  let cov = 0; for(let q = 0; q < r.runs.length; q++) cov += r.runs[q].len;
+  const mn = Math.min(r.n, r.m);
+  const parallel = mn >= 4 && cov * 10 >= mn * 7;
+  /* كل فجوة بين مقطعين: كلمات الآية الأولى جنب كلمات الآية التانية */
+  const gaps = [];
+  gaps.push([0, r.runs[0].i, 0, r.runs[0].j]);
   for(let q = 1; q < r.runs.length; q++){
     const prev = r.runs[q - 1], cur = r.runs[q];
-    markA(prev.i + prev.len, cur.i);
-    markB(prev.j + prev.len, cur.j);
+    gaps.push([prev.i + prev.len, cur.i, prev.j + prev.len, cur.j]);
   }
-  /* وبعد آخر مقطع: الباقي كله فرق. من أول ما الآيتين يفترقوا مفيش مقطع مشترك تاني، فكل كلمة
-     بعد كده بتختلف - مش أول كلمة مختلفة بس (طلبها: «هنكمل ع المختلف») */
   const last = r.runs[r.runs.length - 1];
-  markA(last.i + last.len, r.n); markB(last.j + last.len, r.m);
+  gaps.push([last.i + last.len, r.n, last.j + last.len, r.m]);
+  /* الفجوة بتتفصل على مرحلتين: الأول الكلمات اللي هي هي بنفسها في الآيتين بتتقابل وتفضل نص
+     عادي (إِنِّى خَٰلِقٌۢ بَشَرًۭا مِّن زي ما هي في ١٥:٢٨ و٣٨:٧١، ومِّن في آخر الفجوة كذلك)،
+     وبعدين الباقي: لو قصير (تلات كلمات أو أقل على كل جانب) بيتعلّم كله - ده الفرق نفسه زي
+     بَلْ، فَقَالَ/وَقَالَ، شَىْءٌ/سَٰحِرٌ. ولو الباقي طويل - يعني الآيتين سابوا بعض - بنعلّم
+     النظير القريب بس (بَلَدًا / الْبَلَدَ)، وإلا أول كلمة في اللي باقي على الجانبين */
+  gaps.forEach(function(g){
+    const aIdx = [], bIdx = [];
+    for(let i = g[0]; i < g[1]; i++) aIdx.push(i);
+    for(let j = g[2]; j < g[3]; j++) bIdx.push(j);
+    /* الكلمة اللي هي هي بالحرف في الآيتين بتتقابل وتفضل نص عادي. المقارنة هنا بالكلمة نفسها
+       مش بجذرها: «وَكَانَ» في ٢:٣٤ مش «كَانَ» في ١٨:٥٠، فهي جزء من الكلام اللي اتغيّر */
+    const usedA = {}, usedB = {};
+    const nAf = r.ai.map(function(i){ return mutNorm(rawA[i] || ''); });
+    const nBf = r.bi.map(function(j){ return mutNorm(rawB[j] || ''); });
+    bIdx.forEach(function(j){
+      for(let q = 0; q < aIdx.length; q++){
+        const i = aIdx[q];
+        if(usedA[i] || !nAf[i] || nAf[i] !== nBf[j]) continue;
+        usedA[i] = 1; usedB[j] = 1; return;
+      }
+    });
+    let remA = aIdx.filter(function(i){ return !usedA[i] && kAf[i]; });
+    let remB = bIdx.filter(function(j){ return !usedB[j] && kBf[j]; });
+    /* نظير قريب (صَلْصَٰلٍ مقابل طِينٍ) بياخد صندوقه، واللي بيفضل بعده على كل ناحية هو جزء
+       موجود في آية ومش موجود في التانية، فبياخد صندوق لوحده كمان - بشرط يفضل جزء صغير
+       (أربع كلمات أو أقل). الآية اللي بتكمّل في كلام طويل مالوش مقابل (٢:١٢٦ بعد «هَٰذَا»)
+       بتفضل نص عادي، وده اللي كانت بتشتكي منه */
+    let any = false;
+    const n = Math.min(remA.length, remB.length);
+    for(let q = 0; q < n; q++){
+      const i = remA[q], j = remB[q];
+      if(mutClose(kAf[i], kBf[j])){
+        A[r.ai[i]] = 1; B[r.bi[j]] = 1; any = true;
+        remA = remA.filter(function(x){ return x !== i; });
+        remB = remB.filter(function(x){ return x !== j; });
+      }
+    }
+    /* اللي بيفضل مالوش مقابل في الآية التانية، فبياخد صندوق - سواء كلمة أو جملة طويلة
+       (١٨:٥٠ بعد «إِلَّا إِبْلِيسَ» كله بيتعلّم) */
+    if(remA.length){ remA.forEach(function(i){ A[r.ai[i]] = 1; }); any = true; }
+    if(remB.length){ remB.forEach(function(j){ B[r.bi[j]] = 1; }); any = true; }
+    if(!any && remA.length && remB.length && kAf[remA[0]] !== kBf[remB[0]]){
+      A[r.ai[remA[0]]] = 1; B[r.bi[remB[0]]] = 1;
+    }
+  });
+  /* و/ف في أول الكلمة فرق زي أي حرف (طلبها ٢١:٤١): فَقَالَ ووَقَالَ بيتعلّموا الاتنين، مع إن
+     المقطع المشترك بيعتبرهم كلمة واحدة */
+  r.runs.forEach(function(run){
+    for(let q = 0; q < run.len; q++){
+      const i = r.ai[run.i + q], j = r.bi[run.j + q];
+      const ra = mutNorm(rawA[i] || ''), rb = mutNorm(rawB[j] || '');
+      if(!ra || !rb || ra === rb) continue;
+      const bare = function(t){ return t.replace(/^[\u0648\u0641]/, '').replace(/^\u0627\u0644/, ''); };
+      if(bare(ra) === bare(rb)){ A[i] = 1; B[j] = 1; }
+    }
+  });
   /* كلمتين على التوالي موجودين في الآيتين بنفس الشكل مش فرق، حتى لو المقطع أقصر من ٣:
-     «بَلَغْنَ أَجَلَهُنَّ» في ٦٥:٢ هي نفسها في ٢٣١، فما تتلوّنش */
-  const rawA = (a||'').split(/\s+/).filter(Boolean), rawB = (b||'').split(/\s+/).filter(Boolean);
-  const kA = rawA.map(mutKey), kB = rawB.map(mutKey), twin = {};
+     «بَلَغْنَ أَجَلَهُنَّ» في ٦٥:٢ هي نفسها في ٢٣١، فما تتلوّنش. التوأم لازم يكون نفس الكلمة
+     بالحرف، فَفَقَالَ ووَقَالَ مش توأم - الحرف اللي في أولها فرق */
+  const twin = {};
+  const nA = rawA.map(mutNorm), nB = rawB.map(mutNorm);
   for(let x = 0; x < kA.length - 1; x++){
     for(let y = 0; y < kB.length - 1; y++){
-      if(kA[x] === kB[y] && kA[x+1] === kB[y+1]){
+      /* نفس الكلمتين ورا بعض ونفس المكان: دي مش فرق. لكن لو الكلمتين متطابقتين في مكان
+         مختلف (زي «مِنْهَا عَدْلٌ» اللي في أول ١٢٣ و«مِنْهَا ... عَدْلٌ» اللي في نص ٤٨) فهم
+         جزء من الكلام اللي اتغيّر، وما ينفعش يتشالوا من الصندوق */
+      const relT = Math.abs(x / Math.max(1, kA.length - 1) - y / Math.max(1, kB.length - 1));
+      if(relT <= 0.12 && kA[x] === kB[y] && kA[x+1] === kB[y+1] && nA[x] === nB[y] && nA[x+1] === nB[y+1]){
         twin['A'+x] = 1; twin['A'+(x+1)] = 1; twin['B'+y] = 1; twin['B'+(y+1)] = 1;
       }
     }
   }
   Object.keys(A).forEach(function(i){ if(twin['A'+i]) delete A[i]; });
   Object.keys(B).forEach(function(j){ if(twin['B'+j]) delete B[j]; });
-  /* و/ف في أول الكلمة فرق زي أي حرف: فَقَالَ ووَقَالَ بيتعلّموا الاتنين (طلبها ٢١:٤١) */
   /* كلمة موجودة في الآيتين بس في مكان مختلف (زي عَدْل و شَفَاعَة في ٢:٤٨ و ١٢٣) هي فرق في المكان
-     فبتتعلّم في الكارتين. بالظبط هي بس: بنقارن ترتيبها في الآيتين، فالكلمة اللي جنبها ما بتتعلّمش */
-  if(pos){
+     فبتتعلّم في الكارتين. القاعدة دي للآيتين اللي بيمشوا مع بعض بس: آية طويلة مع آية قصيرة
+     بتطلع كل كلمة «في مكان مختلف»، وده اللي كان بيلوّن الآية كلها */
+  if(pos && parallel){
     const posA = {}, posB = {};
     kA.forEach(function(k,i){ if(k) (posA[k] = posA[k] || []).push(i); });
     kB.forEach(function(k,j){ if(k) (posB[k] = posB[k] || []).push(j); });
@@ -5468,29 +5605,84 @@ function mutDiffMarks(a, b, pos){
       if(!lb || k.length < 2 || MUT_MUQ[k]) return;
       for(let q = 0; q < Math.min(la.length, lb.length); q++){
         const i = la[q], j = lb[q];
+        /* الكلمة اللي مكانها اتغيّر فعلاً: لازم تكون اتحركت كذا كلمة، مش بس النسبة اختلفت
+           لأن الآية التانية أطول أو أقصر. من غير الشرط ده إِنِّى خَٰلِقٌۢ بَشَرًۭا مِّن في
+           ١٥:٢٨ تتعلّم وهي زي نفسها في ٣٨:٧١، لأن الآية أطول منها بتلات كلمات */
         const rel = Math.abs(i / Math.max(1, kA.length - 1) - j / Math.max(1, kB.length - 1));
-        if(rel > 0.12){ A[i] = 1; B[j] = 1; }
+        /* «اتحركت» يعني اتحركت كام كلمة لجوه، مش إن نظيرها في آخر آية تانية: كلمة زي «قَالَ»
+           في ٢:١٢٦ ونظيرها في أول ١٤:٣٥ مش «مكان مختلف»، هي جزء من كلام الآيتين اللي افترق.
+           الحد ده بيمنع القاعدة إنها تقطّع صندوق الجزء اللي مالوش مقابل */
+        if(rel > 0.12 && Math.abs(i - j) > 2 && Math.abs(i - j) <= 6){ A[i] = 2; B[j] = 2; }
       }
     });
   }
   return {A: A, B: B};
 }
-/* the words of `text` that no shared run covers are the words that really differ */
-function mutMarkedText(text, others, side){
-  const t = (text||'').split(/\s+/).filter(Boolean).map(function(w){ return {w: w, mark: false}; });
-  others.forEach(function(other){
-    const d = mutDiffMarks(text, other, true);
-    /* العلامات بتتحسب على النص اللي بنعلّمه (أول وسيط)، فالمجموعة الصح هي A في الحالتين */
-    const set = d.A;
-    Object.keys(set).forEach(function(i){ if(t[i]) t[i].mark = true; });
-  });
-  return mutMarkLine(t);
+/* الكلمة اللي ليها نظير قريب في الآية التانية: نفس الهيكل بعد ما نشيل حرف الجر وال التعريف،
+   أو نفس أول حروفها كلها إلا حرف. بَلَدًا / الْبَلَدَ = فرق، وَارْزُقْ / آمِنًا = مش نظير */
+function mutSkel(k){
+  return (k||'').replace(/^[وفبلك]/, '').replace(/^ال/, '');
+}
+function mutClose(x, y){
+  if(!x || !y || x === y) return false;
+  const a = mutSkel(x), b = mutSkel(y);
+  if(!a || !b) return false;
+  if(a === b) return true;
+  const mn = Math.min(a.length, b.length);
+  if(mn < 3) return false;
+  let p = 0;
+  while(p < mn && a[p] === b[p]) p++;
+  return p >= mn - 1 && p >= 3;
+}
+/* ---------- علامات الكارت: قاعدة واحدة للزوج كله ----------
+   الكلمة اللي هي هي بالحرف في الآيتين تفضل عادية في الاتنين، والكلمة اللي الآية التانية مش
+   فيها زيها بتاخد صندوق على الجانبين. العلامات بتتحسب مرة واحدة للزوج، فمستحيل كلمة تتعلّم على
+   ناحية وتفضل عادية على التانية - وده اللي كانت بتشتكي منه (مِنَ في الكهف ٥٠ والبقرة ٣٤).
+   الكلمات اللي اتكررت بتتقابل بالترتيب وبالأقرب مكانًا، والزيادة بتفضل لوحدها. */
+function mutCardMarks(aText, bText){
+  const A = (aText||'').split(/\s+/).filter(Boolean);
+  const B = (bText||'').split(/\s+/).filter(Boolean);
+  const kA = A.map(mutNorm), kB = B.map(mutNorm);
+  /* محاذاة كلمة بكلمة: كل كلمة بتتقابل مع الكلمة اللي في نفس مكانها في الآية التانية.
+     - الكلمة اللي قصادها نفس الكلمة → عادية في الاتنين.
+     - الكلمة اللي قصادها كلمة تانية → متعلّمة في الاتنين (ده الفرق).
+     - الكلمة اللي مفيش قصادها حاجة → متعلّمة.
+     المحاذاة بتتحسب مرة واحدة للزوج، فمستحيل كلمة تتعلّم على ناحية وتفضل عادية على التانية. */
+  const ai = [], bi = [];
+  kA.forEach(function(k, i){ if(k) ai.push(i); });
+  kB.forEach(function(k, j){ if(k) bi.push(j); });
+  const n = ai.length, m = bi.length;
+  const dp = [], ch = [];
+  for(let i = 0; i <= n; i++){ dp.push(new Array(m + 1).fill(0)); ch.push(new Array(m + 1).fill(0)); }
+  for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--){
+    const eq = kA[ai[i]] === kB[bi[j]];
+    const pair = (eq ? 2 : -1) + dp[i+1][j+1];
+    const onlyA = -1 + dp[i+1][j];
+    const onlyB = -1 + dp[i][j+1];
+    let best = pair, c = 0;
+    if(onlyA > best){ best = onlyA; c = 1; }
+    if(onlyB > best){ best = onlyB; c = 2; }
+    dp[i][j] = best; ch[i][j] = c;
+  }
+  const sameA = A.map(function(){ return false; }), sameB = B.map(function(){ return false; });
+  let i = 0, j = 0;
+  while(i < n && j < m){
+    const c = ch[i][j];
+    if(c === 0){
+      if(kA[ai[i]] === kB[bi[j]]){ sameA[ai[i]] = true; sameB[bi[j]] = true; }
+      i++; j++;
+    } else if(c === 1){ i++; } else { j++; }
+  }
+  /* علامة الوقوف اللي واقفة لوحدها مش كلمة: ما بتاخدش صندوق */
+  const listA = A.map(function(w, i2){ return {w: w, mark: (!sameA[i2] && kA[i2]) ? 1 : 0}; });
+  const listB = B.map(function(w, j2){ return {w: w, mark: (!sameB[j2] && kB[j2]) ? 1 : 0}; });
+  return {a: mutMarkLine(listA), b: mutMarkLine(listB)};
 }
 function mutAnchorMarked(ref, simRefs){
-  return mutMarkedText(mutText(ref), simRefs.map(mutText), 'A');
+  return mutCardMarks(mutText(ref), simRefs.length ? mutText(simRefs[0]) : '').a;
 }
 function mutSimMarked(anchorText, ref){
-  return mutMarkedText(mutText(ref), [anchorText], 'B');
+  return mutCardMarks(anchorText, mutText(ref)).b;
 }
 /* the colour-linked view: the ayah in its own card and every similar in its own card, one under
    the other, each drawn exactly like an ordinary متشابهات card */
@@ -5512,19 +5704,26 @@ function mutColHtml(e, ref){
     const a = +String(r2).split(':')[1];
     return '<div class="mut-block mut-stk" data-a="' + a + '">' +
            '<div class="mut-ref mut-above"><span>' + mutRefLabel(r2) + '</span><i></i></div>' +
-           '<div class="mut-card mut-one' + fit(inner) + '"><div class="mut-line">' + inner + '</div></div>' +
+           '<div class="mut-card mut-one' + fit(inner) + (inner.indexOf('<em') >= 0 ? ' mut-wrap' : '') + '"><div class="mut-line">' + inner + '</div></div>' +
            (count ? '<div class="mut-below">+' + arDigits(count) + ' متشابهة</div>' : '') +
            '</div>';
   };
-  let h = one(ref, mutAnchorMarked(ref, real), real.length);
-  real.forEach(function(r){ h += one(r, mutSimMarked(anchorText, r), 0); });
+  /* نفس القاعدة: الكارت العلوي بيتقارن بأول متشابه معروض تحته، وكل متشابه بعده بيتقارن
+     بالكارت العلوي لوحده */
+  /* الاتنين من حساب واحد: الكارت العلوي من a والمتشابه اللي تحته من b، فالعلامات متطابقة */
+  const pair0 = mutCardMarks(anchorText, real.length ? mutText(real[0]) : '');
+  let h = one(ref, pair0.a, real.length);
+  real.forEach(function(r, k){
+    h += one(r, k === 0 ? pair0.b : mutSimMarked(anchorText, r), 0);
+  });
   return h;
 }
 function mutBlockHtml(e, shown, open){
   const toks = function(t){ return t.split(/\s+/).filter(Boolean).map(function(w){ return {w:w, mark:false}; }); };
   const card = function(list){ return list.map(function(tk){ return tk.mark ? '<em>' + tk.w + '</em>' : tk.w; }).join(' '); };
   const refBlock = function(ref, inner){
-    return '<div class="mut-ref"><span>' + mutRefLabel(ref) + '</span><i></i></div><div class="mut-card">' + inner + '</div>';
+    const wrap = inner.indexOf('<em') >= 0 ? ' mut-wrap' : '';
+    return '<div class="mut-ref"><span>' + mutRefLabel(ref) + '</span><i></i></div><div class="mut-card' + wrap + '">' + inner + '</div>';
   };
   /* the similars are listed in mushaf order under their toggle, however many there are */
   const ord = function(mp){
@@ -5542,14 +5741,17 @@ function mutBlockHtml(e, shown, open){
   /* a word is boxed only when no shared run covers it: the differences are the words that
      really differ, never a whole ayah */
   const refSide = function(ref){
-    const others = [];
-    e.kept.forEach(function(mp){ others.push(mutPassageText(mp)); });
-    return mutMarkedText(mutText(ref), others, 'A');
+    /* الكارت العلوي بيتقارن بالمتشابه اللي تحته مباشرة. لو اتقارن بكل المتشابهات مع بعض،
+       كلمة زي إِنِّى خَٰلِقٌۢ بَشَرًۭا مِّن تتعلّم في ١٥:٢٨ لأن آية تانية في المجموعة مش فيها
+       الكلام ده، وهي زي نفسها في ٣٨:٧١ اللي معروضة - وده اللي كانت بتشتكي منه */
+    let first = null;
+    e.kept.forEach(function(mp){ if(!first) first = mp; });
+    return mutCardMarks(mutText(ref), first ? mutPassageText(first) : '').a;
   };
   /* the member card is compared against the ayah it is listed under, so a word that differs
      carries its mark on whichever side it falls */
   const anchorText = mutPassageText(e.refs);
-  const simSide = function(ref){ return mutMarkedText(mutText(ref), [anchorText], 'B'); };
+  const simSide = function(ref){ return mutCardMarks(anchorText, mutText(ref)).b; };
   let html = '';
   e.refs.forEach(function(r){ html += refBlock(r, refSide(r)); });
   /* the toggle sits directly under the ayah, and the similars sit under the toggle */
@@ -5632,6 +5834,7 @@ function mutFitMarks(root){
   if(!root || !root.querySelectorAll) return;
   const cards = root.querySelectorAll('.mut-card');
   if(!cards.length) return;
+
   const first = root.querySelector('.mut-card em');
   if(!first) return;
   const cs = getComputedStyle(first);
@@ -5681,28 +5884,10 @@ function mutFitMarks(root){
     return r;
   };
   const ref = ink('بِسْمِ') || {asc: 18, desc: 6, ovL: 0, ovR: 0};
-  cards.forEach(function(card){
-    const list = card.querySelectorAll('em');
-    if(!list.length) return;
-    let base = 0, maxAsc = 0, maxDesc = 0;
-    list.forEach(function(em, i){
-      if(i === 0){
-        const p = document.createElement('span');
-        p.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-        em.appendChild(p);
-        base = p.getBoundingClientRect().top - em.getBoundingClientRect().top;
-        em.removeChild(p);
-      }
-      const r = ink(em.textContent) || ref;
-      if(r.asc > maxAsc) maxAsc = r.asc;
-      if(r.desc > maxDesc) maxDesc = r.desc;
-    });
-    if(!maxAsc){ maxAsc = ref.asc; maxDesc = ref.desc; }
-    /* مربّع واحد لكل الكلمات في الكارت: نفس الطول بالظبط ونفس الحشو فوق وتحت، فالكل يتساوى */
-    const PADV = 2;
-    card.style.setProperty('--mk-top', (base - maxAsc - PADV).toFixed(1) + 'px');
-    card.style.setProperty('--mk-h', (maxAsc + maxDesc + PADV * 2).toFixed(1) + 'px');
-  });
+  /* الصندوق زي المرجع اللي بعتته: ارتفاع واحد لكل الكلمات، والعرض على قد الكلمة نفسها
+     (مفيش عرض ثابت)، وبطانه صغير من الجناب، والمسافة بينه وبين اللي جنبه هي مسافة الكلمة
+     الطبيعية في الآية. مفيش أي قياس بيتغير مع الجهاز */
+  void ink; void ref;
 }
 function mutListWire(root){
   if(!root) return;
@@ -5749,17 +5934,20 @@ function mutCards(){
     return list.map(function(tk){ return tk.mark ? ('<em>' + tk.w + '</em>') : tk.w; }).join(' ');
   };
   const refBlock = function(ref, inner){
+    /* الكارت اللي فيه صناديق بيدّي سطوره مساحة أكبر من الصندوق، عشان الصناديق ما تغطّيش الكلام
+       اللي فوقها وتحت */
+    const wrap = inner.indexOf('<em') >= 0 ? ' mut-wrap' : '';
     return '<div class="mut-ref"><span>' + mutRefLabel(ref) + '</span><i></i></div>' +
-           '<div class="mut-card">' + inner + '</div>';
+           '<div class="mut-card' + wrap + '">' + inner + '</div>';
   };
   const div = '<div class="mut-div"><i></i><b>ومتشابهتها</b><i></i></div>';
   /* marks on the reference side: a word is marked there when it differs from the passage it is
      being shown against, so «قال» against «قال ربّ» carries a mark in each card */
   const refSide = function(ref, cmpTexts){
-    return mutMarkedText(mutText(ref), cmpTexts, 'A');
+    return mutCardMarks(mutText(ref), (cmpTexts && cmpTexts[0]) || '').a;
   };
   const simSide = function(cmpText, t){
-    return mutMarkedText(t, [cmpText], 'B');
+    return mutCardMarks(cmpText, t).b;
   };
   let html = '<div class="mut-sub">' + g.map(function(p){ return mutRefLabel(p[0]); }).join(' · ') + '</div>';
   /* لو للآية أكتر من شبيه، دي أزرار تختار واحد منهم والمقارنة تتلوّن معاه من أول وجديد */
@@ -7189,6 +7377,69 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
       try{ tsSetMode('mut'); }catch(err){}
     }
   }, {passive:true, capture:true});
+})();
+/* ---------- a side tap flips between «متشابهات» and «ألوان» ----------
+   The two controls in the reader's bottom row never run together, and the sideways swipe on
+   the row already swaps them. She asked for the same swap from the edge of the screen: while
+   one of the two is open, a tap on the left or right edge puts the other one up. A tap in the
+   middle of the page, a scroll, a page turn and a press on any control are all left alone. */
+(function mutColEdge(){
+  const EDGE = 26, MOVE = 12, MAXT = 800;
+  let on = false, x0 = 0, y0 = 0, t0 = 0;
+  function mutOpen(){ return (typeof TS !== 'undefined' && TS.open && TS.mode === 'mut'); }
+  function colOn(){ return (typeof MT !== 'undefined' && MT.on); }
+  function busy(){ return mutOpen() || colOn(); }
+  function flip(){
+    if(mutOpen()){
+      /* the same work the colours control does when she presses it: the list goes away, the
+         sheet is left on تفسير, and the page colouring comes on and stays on */
+      try{ MT.resume = false; }catch(e){}
+      try{ tsClose(); }catch(e){}
+      try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(e){}
+      try{ window.mtForce(true); }catch(e){}
+      try{ localStorage.setItem('hifzi.mtcol', '1'); }catch(e){}
+      return;
+    }
+    if(colOn()){
+      /* and the other way: the list comes up and the colouring stands down by itself */
+      try{ if(typeof MUT !== 'undefined') MUT.listMode = 'surah'; }catch(e){}
+      try{ tsOpen(); }catch(e){}
+      try{ tsSetMode('mut'); }catch(e){}
+    }
+  }
+  function own(e){
+    if(!e.target || !e.target.closest) return false;
+    return !!e.target.closest('button, a, input, .ts-mutrow, .swatches, .sty, .rec-chip');
+  }
+  document.addEventListener('pointerdown', function(e){
+    on = false;
+    if(!busy()) return;
+    if(own(e)) return;
+    const w = window.innerWidth || document.documentElement.clientWidth || 0;
+    if(!(e.clientX < EDGE || e.clientX > w - EDGE)) return;
+    on = true; x0 = e.clientX; y0 = e.clientY; t0 = Date.now();
+    /* the page's own tap handler sits on the stage below this one: stopping the press here
+       keeps that tap from also turning the page under the flip */
+    e.stopPropagation();
+  }, {passive:true, capture:true});
+  document.addEventListener('pointerup', function(e){
+    if(!on) return; on = false;
+    const dx = e.clientX - x0, dy = e.clientY - y0, dt = Date.now() - t0;
+    if(Math.abs(dx) > MOVE || Math.abs(dy) > MOVE || dt > MAXT) return;
+    if(!busy()) return;
+    e.stopPropagation();
+    /* the click that follows this tap belongs to the flip, not to anything underneath */
+    const stop = ev=>{ ev.stopPropagation(); ev.preventDefault(); window.removeEventListener('click', stop, true); };
+    window.addEventListener('click', stop, true);
+    setTimeout(()=>window.removeEventListener('click', stop, true), 450);
+    flip();
+  }, {passive:true, capture:true});
+  document.addEventListener('pointercancel', function(){ on = false; }, {passive:true});
+  /* the page's own tap runs on the touch stream as well as the pointer one, so the same tap
+     must be stopped there too - otherwise the edge tap would flip the controls and turn the
+     page under them */
+  document.addEventListener('touchstart', function(e){ if(on) e.stopPropagation(); }, {passive:true, capture:true});
+  document.addEventListener('touchend', function(e){ if(on) e.stopPropagation(); }, {passive:true, capture:true});
 })();
 (function(){
   const row = document.getElementById('tsMut');
