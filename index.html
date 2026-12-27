@@ -1029,7 +1029,7 @@ body.reading #tgTafsirTop{display:flex}
 .ts-colx .ts-ic circle{transition:fill .18s}
 .ts-colx .ts-ic .c1{fill:#F2E5CA}
 .ts-colx .ts-ic .c2{fill:#BDC2AD}
-.ts-colx.on .ts-ic{box-shadow:inset 0 0 0 1.4px #D8B563}
+.ts-colx.on .ts-ic{box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
 .ts-colx.on .ts-ic .c1{fill:#E9D19F}
 .ts-colx.on .ts-ic .c2{fill:#808B67}
 #tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
@@ -1660,7 +1660,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.58ر</div>
+      <div class="foot">v2.58ش</div>
     </div>
   </div>
 
@@ -5643,35 +5643,39 @@ function mutCardMarks(aText, bText){
   const A = (aText||'').split(/\s+/).filter(Boolean);
   const B = (bText||'').split(/\s+/).filter(Boolean);
   const kA = A.map(mutNorm), kB = B.map(mutNorm);
-  /* محاذاة كلمة بكلمة: كل كلمة بتتقابل مع الكلمة اللي في نفس مكانها في الآية التانية.
-     - الكلمة اللي قصادها نفس الكلمة → عادية في الاتنين.
-     - الكلمة اللي قصادها كلمة تانية → متعلّمة في الاتنين (ده الفرق).
-     - الكلمة اللي مفيش قصادها حاجة → متعلّمة.
-     المحاذاة بتتحسب مرة واحدة للزوج، فمستحيل كلمة تتعلّم على ناحية وتفضل عادية على التانية. */
+  /* ---------- محاذاة بالتتابع المشترك الأطول (LCS) ----------
+     الكلمتين بيتقابلوا لو هما نفس الكلمة (بعد شيل التشكيل) وبيجوا بنفس الترتيب في الآيتين.
+     اللي بيفضل بره التتابع هو اللي بيتعلّم. يعني: أي مقطع متطابق بيفضل نص عادي مهما كانت
+     الآيتين طوال ومهما كانوا بدؤوا يختلفوا من بدري - مش مهم المكان، المهم الترتيب. */
   const ai = [], bi = [];
   kA.forEach(function(k, i){ if(k) ai.push(i); });
   kB.forEach(function(k, j){ if(k) bi.push(j); });
   const n = ai.length, m = bi.length;
-  const dp = [], ch = [];
-  for(let i = 0; i <= n; i++){ dp.push(new Array(m + 1).fill(0)); ch.push(new Array(m + 1).fill(0)); }
+  /* كل تقابل بياخد ١٠٠٠ ناقص فرق المكان بين الكلمتين: الأولوية لعدد الكلمات اللي بتتقابل،
+     وبعدها للكلمة اللي قصادها أقرب واحدة ليها - فالكلمة المتكررة زي «وَلَا» بتتقابل مع
+     اللي في نفس مكانها، مش مع واحدة بعيدة */
+  const W = 1000;
+  const dp = [];
+  for(let i = 0; i <= n; i++) dp.push(new Array(m + 1).fill(0));
   for(let i = n - 1; i >= 0; i--) for(let j = m - 1; j >= 0; j--){
-    const eq = kA[ai[i]] === kB[bi[j]];
-    const pair = (eq ? 2 : -1) + dp[i+1][j+1];
-    const onlyA = -1 + dp[i+1][j];
-    const onlyB = -1 + dp[i][j+1];
-    let best = pair, c = 0;
-    if(onlyA > best){ best = onlyA; c = 1; }
-    if(onlyB > best){ best = onlyB; c = 2; }
-    dp[i][j] = best; ch[i][j] = c;
+    const skip = Math.max(dp[i+1][j], dp[i][j+1]);
+    const take = (kA[ai[i]] === kB[bi[j]])
+      ? (W - Math.abs(ai[i] - bi[j]) + dp[i+1][j+1])
+      : -1;
+    dp[i][j] = Math.max(skip, take);
   }
   const sameA = A.map(function(){ return false; }), sameB = B.map(function(){ return false; });
   let i = 0, j = 0;
   while(i < n && j < m){
-    const c = ch[i][j];
-    if(c === 0){
-      if(kA[ai[i]] === kB[bi[j]]){ sameA[ai[i]] = true; sameB[bi[j]] = true; }
-      i++; j++;
-    } else if(c === 1){ i++; } else { j++; }
+    const eq = kA[ai[i]] === kB[bi[j]];
+    const take = eq ? (W - Math.abs(ai[i] - bi[j]) + dp[i+1][j+1]) : -1;
+    if(take >= dp[i+1][j] && take >= dp[i][j+1]){
+      sameA[ai[i]] = true; sameB[bi[j]] = true; i++; j++;
+    } else if(dp[i+1][j] >= dp[i][j+1]){
+      i++;
+    } else {
+      j++;
+    }
   }
   /* علامة الوقوف اللي واقفة لوحدها مش كلمة: ما بتاخدش صندوق */
   const listA = A.map(function(w, i2){ return {w: w, mark: (!sameA[i2] && kA[i2]) ? 1 : 0}; });
