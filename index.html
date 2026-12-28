@@ -1533,6 +1533,8 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 /* استماع: الزر جزء من عمود الشاشة، تحت سطر التنزيل على نفس الهامش الجانبي (١٨px)
    اللي باقي العناصر عليه — مش ملزوق في الحرف ومش طالع برّه السطر */
 #mnDock[data-mode="listen"]{position:fixed;left:18px;bottom:var(--lb,24px);z-index:7}
+/* v2.75ش: زر الإضافات مش ظاهر في شاشة التشغيل (باقي الشاشات زي ما هي) */
+#mnDock[data-mode="listen"]{display:none}
 /* وحدة الجديد: تلات اختيارات صغيرة في صف الإعدادات */
 .sunit{display:inline-flex;gap:6px}
 .sunit-b{border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-family:inherit;
@@ -1546,11 +1548,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   transition:transform .16s ease,box-shadow .16s ease}
 #mnBtn svg{width:18px;height:18px;display:block}
 #mnBtn:active{transform:scale(.94)}
-html[data-layout="night"] #mnBtn{background:radial-gradient(circle at 34% 24%,#4a4330,#2a271c 60%,#1b1a12 100%);
-  border-color:rgba(200,170,90,.45);color:#e9d7a8;
-  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.18)}
-/* v2.70ش: أيقونة زر الإضافات دهبي في الليلي زي باقي الأيقونات (النهاري زي ما هو) */
-html[data-layout="night"] #mnBtn{color:#d0ac6d}
+/* v2.75ش: زر الإضافات في الليلي بقى بنفس شكل النهار بالحرف (دايرة دهبي متدرّج، نفس الظل، نفس الحرف الغامق) */
 #mnDock[data-mode="read"] #mnBtn,#mnDock[data-mode="tog"] #mnBtn{width:36px;height:36px}
 #mnDock[data-mode="read"] #mnBtn svg,#mnDock[data-mode="tog"] #mnBtn svg{width:16px;height:16px}
 /* الخيط الدهبي الرفيع ورا الدواير، والدواير نفسها بنفس شفافية «فاذكروني» الحقيقية */
@@ -1779,6 +1777,9 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 #wirdCard .wc-card{position:absolute;left:12px;right:12px;bottom:14px;border-radius:26px;
   background:var(--bg2);border:1px solid var(--line);box-shadow:0 18px 44px rgba(40,28,10,.26);
   padding:18px 15px 15px;color:var(--ink);text-align:center}
+/* v2.75ش: الكارت المختصر بينزل ويختفي بالسحب لتحت — نفس إحساس ومدة شيت التفسير */
+#wirdCard .wc-card{touch-action:none;transition:transform .27s cubic-bezier(.22,.61,.36,1),opacity .27s ease}
+#wirdCard .wc-card.wc-out{transform:translateY(112%);opacity:0}
 #wirdCard .wc-t{font-size:15.5px;margin-bottom:5px}
 #wirdCard .wc-d{font-size:11px;color:var(--muted);margin-bottom:15px}
 #wirdCard .wc-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:13px}
@@ -1961,7 +1962,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.70ش</div>
+      <div class="foot">v2.75ش</div>
     </div>
   </div>
 
@@ -3455,6 +3456,11 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
 (function upBack(){
   let last = 0;
   function stepBack(){
+    const wr = document.getElementById('wird');
+    if(wr && wr.classList.contains('open')){
+      if(window.__wird && window.__wird.close) window.__wird.close(); else wr.classList.remove('open');
+      return 'wird';
+    }
     const ts = document.getElementById('tsWrap');
     if(ts && ts.classList.contains('open')){ if(typeof tsClose === 'function') tsClose(); return 'tafsir'; }
     if(typeof SR !== 'undefined' && SR.open){ if(typeof closeSearch === 'function') closeSearch(); return 'search'; }
@@ -3495,6 +3501,32 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
   const SKIP = 'button, .sty, .tg-play, .sr-tab, input, .rec-chip';
   /* the bottom band belongs to the tafsir opener, never to this gesture */
   const notBand = (x,y)=> !!(window.__tsBand && window.__tsBand(x,y));
+  /* v2.75ش: سحب لفوق خفيف على صفحة الورد الكبيرة يرجع خطوة واحدة (نفس قاعدة باقي التطبيق).
+     جوّه المحتوى اللي بيتسكرول، الفليك السريع بس هو اللي بيرجّع، عشان السحب العادي يفضل سكرول. */
+  {
+    const wrEl = document.getElementById('wird');
+    if(wrEl){
+      const SKIPW = 'button, .sty, input, .rec-chip';
+      let sx=0, sy=0, t0=0, down=false;
+      const begin=(x,y,target)=>{
+        if(notBand(x,y)){ down=false; return; }
+        if(target && target.closest && target.closest(SKIPW)){ down=false; return; }
+        sx=x; sy=y; t0=Date.now(); down=true;
+      };
+      const end=(x,y)=>{
+        if(!down) return; down=false;
+        const dy=y-sy, dx=x-sx, ms=Date.now()-t0;
+        const at = document.elementFromPoint(sx,sy);
+        const inScroller = !!(at && at.closest && at.closest('.wr-scroll'));
+        const up = dy < -45 && Math.abs(dy) > Math.abs(dx)*1.2;
+        if(up && ms < 1200 && (!inScroller || (ms < 350 && dy < -60))) onUp();
+      };
+      wrEl.addEventListener('pointerdown', e=>begin(e.clientX,e.clientY,e.target), {passive:true});
+      wrEl.addEventListener('pointerup', e=>end(e.clientX,e.clientY), {passive:true});
+      wrEl.addEventListener('touchstart', e=>{ const t=e.touches[0]; if(t) begin(t.clientX,t.clientY,e.target); }, {passive:true});
+      wrEl.addEventListener('touchend', e=>{ const t=e.changedTouches[0]; if(t) end(t.clientX,t.clientY); }, {passive:true});
+    }
+  }
   ['header.top', '.tg-stage', '#search .sr-head'].forEach(sel=>{
     const el = document.querySelector(sel);
     if(el) upFlick(el, onUp, {ignore:SKIP, skip:notBand});
@@ -9852,7 +9884,7 @@ function paintAyahProgress(){
     if(k==='bm'){ var bb=document.getElementById('bmBtn'); if(bb) bb.click(); else if(typeof bmJump==='function') bmJump(); }
     if(k==='wird') open();
     if(k==='eye') eyeTap();
-    if(k==='mut') mutTap();
+    if(k==='mut') colTap();
   });
   /* العين: نفس زر التسميع اللي على الصفحة، بيفتح قراءة لو الصفحة مش مفتوحة */
   function eyeTap(){
@@ -9863,6 +9895,12 @@ function paintAyahProgress(){
       try{ tgOpenPage(p); document.body.classList.add('reading'); if(window.setSectionActive) window.setSectionActive('read'); }catch(err){}
       setTimeout(function(){ try{ e.click(); }catch(err){} },260);
     } else { try{ e.click(); }catch(err){} }
+  }
+  /* زر الألوان في المنيو: نفس زر الألوان اللي جوه كارت التفسير بالحرف — ضغطة تشغّل وضغطة تفصل */
+  function colTap(){
+    var cb=document.getElementById('tsCol');
+    if(cb){ try{ cb.click(); }catch(err){} }
+    setTimeout(paintChips,80);
   }
   /* متشابهات: نفس اللي بيحصل من زرها تحت كروت التفسير بالظبط */
   function mutTap(){
@@ -9886,8 +9924,7 @@ function paintAyahProgress(){
     var bk=document.querySelector('.mn-chip[data-k="bm"]'), bmb=document.getElementById('bmBtn');
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
-    var mb=document.getElementById('tsMut'), tw=document.getElementById('tsWrap');
-    if(mu&&mb) mu.classList.toggle('sel',mb.classList.contains('on') && !!(tw&&tw.classList.contains('open')));
+    if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
   }
   function watchChips(){
     paintChips();
@@ -10036,6 +10073,35 @@ function paintAyahProgress(){
     el.addEventListener('touchend',function(e){ var t=e.changedTouches[0]; if(t) swEnd(t.clientX,t.clientY); },{passive:true});
     el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch') swStart(e.clientX,e.clientY); });
     el.addEventListener('pointerup',function(e){ if(e.pointerType!=='touch') swEnd(e.clientX,e.clientY); });
+    /* v2.75ش: سحب من أعلى الكارت لتحت يقفله بنفس حركة شيت التفسير (نزول واختفاء) */
+    var card=el.querySelector('.wc-card');
+    var gy0=null, gdy=0, gdrag=false;
+    function gGrab(y,target){
+      if(!card) return;
+      var t=(target&&target.closest)?target:null;
+      if(t && t.closest('button, .wc-tab, #wcSec, #wcCta, .wc-days, .wc-khatma')) return;
+      var box=card.getBoundingClientRect();
+      if((y - box.top) > 64) return;
+      gdrag=true; gy0=y; gdy=0; card.style.transition='none';
+    }
+    function gMove(y){ if(!gdrag||!card) return; gdy=Math.max(0,y-gy0); card.style.transform='translateY('+gdy+'px)'; }
+    function gEnd(){
+      if(!gdrag||!card) return; gdrag=false;
+      card.style.transition=''; card.style.transform='';
+      if(gdy>44){
+        card.classList.add('wc-out');
+        setTimeout(function(){ card.classList.remove('wc-out'); close(); },270);
+      }
+      gy0=null; gdy=0;
+    }
+    el.addEventListener('pointerdown',function(e){ gGrab(e.clientY,e.target); });
+    el.addEventListener('pointermove',function(e){ gMove(e.clientY); });
+    el.addEventListener('pointerup',gEnd);
+    el.addEventListener('pointercancel',gEnd);
+    el.addEventListener('touchstart',function(e){ var t=e.touches[0]; if(t) gGrab(t.clientY,e.target); },{passive:true});
+    el.addEventListener('touchmove',function(e){ var t=e.touches[0]; if(t) gMove(t.clientY); },{passive:true});
+    el.addEventListener('touchend',gEnd,{passive:true});
+    el.addEventListener('touchcancel',gEnd,{passive:true});
     el.addEventListener('click',function(e){
       var t=e.target;
       if(t.closest('.wc-back')){ close(); return; }
