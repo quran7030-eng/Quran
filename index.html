@@ -1549,6 +1549,8 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 html[data-layout="night"] #mnBtn{background:radial-gradient(circle at 34% 24%,#4a4330,#2a271c 60%,#1b1a12 100%);
   border-color:rgba(200,170,90,.45);color:#e9d7a8;
   box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.18)}
+/* v2.70ش: أيقونة زر الإضافات دهبي في الليلي زي باقي الأيقونات (النهاري زي ما هو) */
+html[data-layout="night"] #mnBtn{color:#d0ac6d}
 #mnDock[data-mode="read"] #mnBtn,#mnDock[data-mode="tog"] #mnBtn{width:36px;height:36px}
 #mnDock[data-mode="read"] #mnBtn svg,#mnDock[data-mode="tog"] #mnBtn svg{width:16px;height:16px}
 /* الخيط الدهبي الرفيع ورا الدواير، والدواير نفسها بنفس شفافية «فاذكروني» الحقيقية */
@@ -1959,7 +1961,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.69ش</div>
+      <div class="foot">v2.70ش</div>
     </div>
   </div>
 
@@ -9384,7 +9386,7 @@ function paintAyahProgress(){
     eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
     mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
   };
-  var ITEMS=[['bm','العلامة'],['mut','متشابهات'],['wird','ورد الحفظ'],['eye','تسميع']];
+  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mut','متشابهات'],['bm','العلامة']];
   rail.innerHTML=ITEMS.map(function(it){
     var mc=(it[0]==='mut')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
