@@ -1533,7 +1533,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 /* استماع: الزر جزء من عمود الشاشة، تحت سطر التنزيل على نفس الهامش الجانبي (١٨px)
    اللي باقي العناصر عليه — مش ملزوق في الحرف ومش طالع برّه السطر */
 #mnDock[data-mode="listen"]{position:fixed;left:18px;bottom:var(--lb,24px);z-index:7}
-/* v2.78ش: زر الإضافات مش ظاهر في شاشة التشغيل (باقي الشاشات زي ما هي) */
+/* v2.80ش: زر الإضافات مش ظاهر في شاشة التشغيل (باقي الشاشات زي ما هي) */
 #mnDock[data-mode="listen"]{display:none}
 /* وحدة الجديد: تلات اختيارات صغيرة في صف الإعدادات */
 .sunit{display:inline-flex;gap:6px}
@@ -1548,7 +1548,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   transition:transform .16s ease,box-shadow .16s ease}
 #mnBtn svg{width:18px;height:18px;display:block}
 #mnBtn:active{transform:scale(.94)}
-/* v2.78ش: زر الإضافات في الليلي بقى بنفس شكل النهار بالحرف (دايرة دهبي متدرّج، نفس الظل، نفس الحرف الغامق) */
+/* v2.80ش: زر الإضافات في الليلي بقى بنفس شكل النهار بالحرف (دايرة دهبي متدرّج، نفس الظل، نفس الحرف الغامق) */
 #mnDock[data-mode="read"] #mnBtn,#mnDock[data-mode="tog"] #mnBtn{width:36px;height:36px}
 #mnDock[data-mode="read"] #mnBtn svg,#mnDock[data-mode="tog"] #mnBtn svg{width:16px;height:16px}
 /* الخيط الدهبي الرفيع ورا الدواير، والدواير نفسها بنفس شفافية «فاذكروني» الحقيقية */
@@ -1777,7 +1777,7 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 #wirdCard .wc-card{position:absolute;left:12px;right:12px;bottom:14px;border-radius:26px;
   background:var(--bg2);border:1px solid var(--line);box-shadow:0 18px 44px rgba(40,28,10,.26);
   padding:18px 15px 15px;color:var(--ink);text-align:center}
-/* v2.78ش: الكارت المختصر بينزل ويختفي بالسحب لتحت — نفس إحساس ومدة شيت التفسير */
+/* v2.80ش: الكارت المختصر بينزل ويختفي بالسحب لتحت — نفس إحساس ومدة شيت التفسير */
 #wirdCard .wc-card{touch-action:none;transition:transform .27s cubic-bezier(.22,.61,.36,1),opacity .27s ease}
 #wirdCard .wc-card.wc-out{transform:translateY(112%);opacity:0}
 #wirdCard .wc-t{font-size:15.5px;margin-bottom:5px}
@@ -1962,7 +1962,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.78ش</div>
+      <div class="foot">v2.80ش</div>
     </div>
   </div>
 
@@ -3501,7 +3501,7 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
   const SKIP = 'button, .sty, .tg-play, .sr-tab, input, .rec-chip';
   /* the bottom band belongs to the tafsir opener, never to this gesture */
   const notBand = (x,y)=> !!(window.__tsBand && window.__tsBand(x,y));
-  /* v2.78ش: سحب لفوق خفيف على صفحة الورد الكبيرة يرجع خطوة واحدة (نفس قاعدة باقي التطبيق).
+  /* v2.80ش: سحب لفوق خفيف على صفحة الورد الكبيرة يرجع خطوة واحدة (نفس قاعدة باقي التطبيق).
      جوّه المحتوى اللي بيتسكرول، الفليك السريع بس هو اللي بيرجّع، عشان السحب العادي يفضل سكرول. */
   {
     const wrEl = document.getElementById('wird');
@@ -8970,7 +8970,7 @@ function paintAyahProgress(){
   });
 })();
 </script>
-<!-- v2.78ش: معنى الكلمة محقون جوه الصفحة بدل ملف خارجي، عشان الزيب يفضل ملفين -->
+<!-- v2.80ش: معنى الكلمة محقون جوه الصفحة بدل ملف خارجي، عشان الزيب يفضل ملفين -->
 <script>
 /* معنى الكلمة بالضغط عليها — a layer on top of the reader.
    A tap on a printed word shows a small gold card: the word itself, cut from the page
@@ -8998,6 +8998,15 @@ function paintAyahProgress(){
       .replace(/[\u200C-\u200F]/g, '')
       .replace(/\s+/g, ' ')
       .trim();
+  }
+
+  /* v2.80ش: المقارنة بين الكلمة المطبوعة والمدخل بتتغاضى عن الحروف اللي المصحف بيوصلها
+     والكتاب بيكتبها لوحدها (و ف ب ك ل ا) وعن كراسي الهمزة، عشان الكلمة تاخد معناها هي */
+  function ghCore(t) {
+    var s2 = norm(t).replace(/[\u0621\u0624\u0626]/g, '');
+    var i2 = 0;
+    while (i2 < s2.length - 2 && 'وفبكلا'.indexOf(s2.charAt(i2)) >= 0) i2++;
+    return s2.slice(i2);
   }
 
   function loadWB() {
@@ -9045,23 +9054,27 @@ function paintAyahProgress(){
     var out = null;
     if (list && list.w && list.r && entries) {
       out = new Array(list.w.length);
-      var nw = list.w.map(norm);
+      /* v2.80ش: العبارة كتسلسل كامل بعد التطبيع. ولو العبارة مش مطبوعة كاملة، المدخل بيخص
+         كلمة واحدة بس اللي نواتها زي أول كلمة فيه — مش الجيران اللي تحت أو فوق */
+      var nw = list.w.map(ghCore);
       for (var gi = 0; gi < entries.length; gi++) {
         var toks = norm(entries[gi].w || '').split(' ').filter(Boolean);
         if (!toks.length) continue;
-        var hitAt = -1;
-        for (var i = 0; i + toks.length <= nw.length; i++) {
+        var tc = toks.map(ghCore);
+        var hitAt = -1, len = tc.length;
+        for (var i = 0; i + tc.length <= nw.length; i++) {
           var ok = true;
-          for (var j = 0; j < toks.length; j++) if (nw[i + j] !== toks[j]) { ok = false; break; }
+          for (var j = 0; j < tc.length; j++) if (!tc[j] || nw[i + j] !== tc[j]) { ok = false; break; }
           if (ok) { hitAt = i; break; }
         }
-        /* the phrase is written differently from the entry (a joined word, a dropped particle):
-           the entry still belongs to its first word rather than to nothing */
-        if (hitAt < 0) for (var i2 = 0; i2 < nw.length; i2++) if (nw[i2] === toks[0]) { hitAt = i2; break; }
-        if (hitAt < 0) continue;
-        var len = toks.length;
+        if (hitAt < 0) {
+          if (!tc[0]) continue;
+          for (var i2 = 0; i2 < nw.length; i2++) if (nw[i2] === tc[0]) { hitAt = i2; break; }
+          if (hitAt < 0) continue;
+          len = 1;
+        }
         for (var q = 0; q < len && hitAt + q < nw.length; q++) {
-          if (!out[hitAt + q]) out[hitAt + q] = { gi: gi, start: hitAt, len: Math.min(len, nw.length - hitAt) };
+          if (!out[hitAt + q]) out[hitAt + q] = { gi: gi, start: hitAt, len: len };
         }
       }
     }
@@ -9091,9 +9104,21 @@ function paintAyahProgress(){
       var pm = phraseMap(page, best.ayah);
       var pe = pm && pm[best.idx];
       if (pe) {
-        /* v2.78ش: الكتاب بيشرح عبارة، لكن الكارت والشريط على الكلمة اللي اتلمست لوحدها.
-           بناخد من العبارة المعنى بس — الكلمة وشكلها وتظليلها بيفضلوا على الكلمة نفسها. */
+        /* v2.80ش: الكتاب بيشرح عبارة، لكن الكارت والتظليل على الكلمة اللي اتلمست لوحدها:
+           بناخد من العبارة المعنى بس، والمدى بيفضل كلمة واحدة عشان ما تتظللش ولا تظهر
+           كلمة جنبها */
         best.gi = pe.gi;
+        best.span = 1;
+      } else if (best.gi != null && best.gi >= 0) {
+        /* v2.80ش: الربط المخزّن مايتقبلش غير لو الكلمة الملموسة نفسها هي كلمة المدخل —
+           عشان ما تظهرش بمعنى كلمة قريبة منها فوق أو تحت أو جنبها */
+        var sp3 = String(best.ayah).split(':');
+        var su3 = +sp3[0], ay3 = +sp3[1];
+        var ent3 = GH && GH.surahs && GH.surahs[String(su3)] && GH.surahs[String(su3)][String(ay3)];
+        var e3 = ent3 && ent3[best.gi];
+        var t3 = e3 ? (norm(e3.w || '').split(' ').filter(Boolean)[0] || '') : '';
+        if (t3 && ghCore(best.w) && ghCore(t3) === ghCore(best.w)) best.span = 1;
+        else best.gi = -1;
       }
     }
     return best;
@@ -9504,12 +9529,35 @@ function paintAyahProgress(){
          neighbouring ayah reads as that ayah's meaning */
       /* تحت الكلمة: الكارت بيقعد تحتها على طول، ومتزقّم معاها على اليمين (اتجاه القراءة).
          لو مفيش مكان تحتها (آخر سطور الصفحة) يطلع فوقها، وفي الحالتين جوه الصفحة. */
-      var L2 = Math.min(Math.max(pad, mx + mw - cw), Math.max(pad, W - cw - pad));
-      var T2 = lineBot + gap;
-      if (T2 + ch > H - pad) {
-        T2 = lineTop - gap - ch;
-        if (T2 < pad) T2 = Math.max(pad, H - ch - pad);
+      /* v2.80ش: المكان محسوب على إطار الصفحة المطبوعة نفسه مش على مسرح الصفحة.
+         تحت سطر الكلمة بمسافة ثابتة، ولو مفيش مكان يطلع فوق السطر، ولو مفيش فوق ولا تحت
+         يقف جنبها على نفس السطر — وفي كل الحالات جوّه الإطار ومش على الكلمة اللي اتلمست */
+      var imgEl = document.getElementById('tgImg');
+      var wr = wrap.getBoundingClientRect();
+      var F = 11, gapX = 6;
+      var fl = pad, ft = pad, fr = W - pad, fb = H - pad;
+      if (imgEl) {
+        var ir = imgEl.getBoundingClientRect();
+        if (ir.width > 40) {
+          fl = Math.max(pad, ir.left - wr.left + F);
+          ft = Math.max(pad, ir.top - wr.top + F);
+          fr = Math.min(W - pad, ir.right - wr.left - F);
+          fb = Math.min(H - pad, ir.bottom - wr.top - F);
+        }
       }
+      var L2 = Math.min(mx + mw - cw, fr - cw - gapX);
+      if (L2 < fl + pad) L2 = fl + pad;
+      var T2 = lineBot + gap;
+      if (T2 + ch > fb - pad) {
+        T2 = lineTop - gap - ch;
+        if (T2 < ft + pad) {
+          T2 = Math.min(Math.max(ft + pad, my + mh / 2 - ch / 2), fb - pad - ch);
+          L2 = mx - gap - cw;
+          if (L2 < fl + pad) L2 = Math.max(fl + pad, Math.min(mx + mw + gap, fr - cw - gapX));
+        }
+      }
+      if (T2 + ch > fb - pad) T2 = Math.max(ft + pad, fb - pad - ch);
+      if (T2 < ft + pad) T2 = ft + pad;
       card.style.left = L2 + 'px';
       card.style.top = T2 + 'px';
       card.style.visibility = 'visible';
@@ -10796,7 +10844,7 @@ function paintAyahProgress(){
     el.addEventListener('touchend',function(e){ var t=e.changedTouches[0]; if(t) swEnd(t.clientX,t.clientY); },{passive:true});
     el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch') swStart(e.clientX,e.clientY); });
     el.addEventListener('pointerup',function(e){ if(e.pointerType!=='touch') swEnd(e.clientX,e.clientY); });
-    /* v2.78ش: سحب من أعلى الكارت لتحت يقفله بنفس حركة شيت التفسير (نزول واختفاء) */
+    /* v2.80ش: سحب من أعلى الكارت لتحت يقفله بنفس حركة شيت التفسير (نزول واختفاء) */
     var card=el.querySelector('.wc-card');
     var gy0=null, gdy=0, gdrag=false;
     function gGrab(y,target){
@@ -10911,9 +10959,9 @@ function paintAyahProgress(){
 })();
 </script>
 
-<!-- v2.78ش: تسميع بالصوت -->
+<!-- v2.80ش: تسميع بالصوت -->
 <style>
-/* v2.78ش: تسميع بالصوت. الطبقة دي بتغطي الصفحة بنفس غطاء «تسميع» بالصباع، والكلمة اللي
+/* v2.80ش: تسميع بالصوت. الطبقة دي بتغطي الصفحة بنفس غطاء «تسميع» بالصباع، والكلمة اللي
    عليها الدور تفضل مخفية ومكانها ينوّر إضاءة ناعمة (من غير حدود ولا مستطيل). */
 #pgVsm{position:absolute;inset:0;pointer-events:none;z-index:3;display:none}
 #pgVsm .vsm-covers,#pgVsm .vsm-rules{position:absolute;inset:0}
@@ -10933,7 +10981,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   box-shadow:0 10px 26px rgba(0,0,0,.5)}
 </style>
 <script>
-/* v2.78ش: تسميع بالصوت — المايك في منيو الإضافات تحت العين.
+/* v2.80ش: تسميع بالصوت — المايك في منيو الإضافات تحت العين.
    الصفحة تختفي بنفس شكل «تسميع» بالصباع، والكلمات تظهر واحدة واحدة بالترتيب وهي بتقولها،
    والكلمة اللي عليها الدور تفضل مخفية ومكانها هو اللي ينوّر لحد ما تقولها صح.
    مفيش تسجيل ولا حفظ للصوت: المتصفح بيحوّل الكلام لكلام في اللحظة، والمايك بيتقفل أول ما تقف. */
