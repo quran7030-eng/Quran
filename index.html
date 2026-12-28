@@ -1533,7 +1533,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 /* استماع: الزر جزء من عمود الشاشة، تحت سطر التنزيل على نفس الهامش الجانبي (١٨px)
    اللي باقي العناصر عليه — مش ملزوق في الحرف ومش طالع برّه السطر */
 #mnDock[data-mode="listen"]{position:fixed;left:18px;bottom:var(--lb,24px);z-index:7}
-/* v2.81ش: زر الإضافات مش ظاهر في شاشة التشغيل (باقي الشاشات زي ما هي) */
+/* v2.82ش: زر الإضافات مش ظاهر في شاشة التشغيل (باقي الشاشات زي ما هي) */
 #mnDock[data-mode="listen"]{display:none}
 /* وحدة الجديد: تلات اختيارات صغيرة في صف الإعدادات */
 .sunit{display:inline-flex;gap:6px}
@@ -1548,7 +1548,7 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
   transition:transform .16s ease,box-shadow .16s ease}
 #mnBtn svg{width:18px;height:18px;display:block}
 #mnBtn:active{transform:scale(.94)}
-/* v2.81ش: زر الإضافات في الليلي بقى بنفس شكل النهار بالحرف (دايرة دهبي متدرّج، نفس الظل، نفس الحرف الغامق) */
+/* v2.82ش: زر الإضافات في الليلي بقى بنفس شكل النهار بالحرف (دايرة دهبي متدرّج، نفس الظل، نفس الحرف الغامق) */
 #mnDock[data-mode="read"] #mnBtn,#mnDock[data-mode="tog"] #mnBtn{width:36px;height:36px}
 #mnDock[data-mode="read"] #mnBtn svg,#mnDock[data-mode="tog"] #mnBtn svg{width:16px;height:16px}
 /* الخيط الدهبي الرفيع ورا الدواير، والدواير نفسها بنفس شفافية «فاذكروني» الحقيقية */
@@ -1777,7 +1777,7 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 #wirdCard .wc-card{position:absolute;left:12px;right:12px;bottom:14px;border-radius:26px;
   background:var(--bg2);border:1px solid var(--line);box-shadow:0 18px 44px rgba(40,28,10,.26);
   padding:18px 15px 15px;color:var(--ink);text-align:center}
-/* v2.81ش: الكارت المختصر بينزل ويختفي بالسحب لتحت — نفس إحساس ومدة شيت التفسير */
+/* v2.82ش: الكارت المختصر بينزل ويختفي بالسحب لتحت — نفس إحساس ومدة شيت التفسير */
 #wirdCard .wc-card{touch-action:none;transition:transform .27s cubic-bezier(.22,.61,.36,1),opacity .27s ease}
 #wirdCard .wc-card.wc-out{transform:translateY(112%);opacity:0}
 #wirdCard .wc-t{font-size:15.5px;margin-bottom:5px}
@@ -1962,7 +1962,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.81ش</div>
+      <div class="foot">v2.82ش</div>
     </div>
   </div>
 
@@ -3501,7 +3501,7 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
   const SKIP = 'button, .sty, .tg-play, .sr-tab, input, .rec-chip';
   /* the bottom band belongs to the tafsir opener, never to this gesture */
   const notBand = (x,y)=> !!(window.__tsBand && window.__tsBand(x,y));
-  /* v2.81ش: سحب لفوق خفيف على صفحة الورد الكبيرة يرجع خطوة واحدة (نفس قاعدة باقي التطبيق).
+  /* v2.82ش: سحب لفوق خفيف على صفحة الورد الكبيرة يرجع خطوة واحدة (نفس قاعدة باقي التطبيق).
      جوّه المحتوى اللي بيتسكرول، الفليك السريع بس هو اللي بيرجّع، عشان السحب العادي يفضل سكرول. */
   {
     const wrEl = document.getElementById('wird');
@@ -8832,7 +8832,7 @@ function paintAyahProgress(){
 <script>
 /* the thin bar, for every list in the app */
 (function thinBars(){
-  var HIDE = 850, PAD = 10;
+  var HIDE = 7000, PAD = 10;   /* v2.82ش: شريط القوائم بيفضل ٧ ثواني بعد آخر استخدام، وبيرجع مع أي سحب أو تمرير */
   function minLen(){
     var v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sb-min'));
     return v > 0 ? v : 8;
@@ -8912,9 +8912,11 @@ function paintAyahProgress(){
     sc.addEventListener('touchstart', function(){ wake(rec, 1e9); }, {passive:true});
     var release = function(){
       if(rec.drag) return;
-      rec.muted = true; clearTimeout(rec.timer); clearTimeout(rec.muteT);
-      rec.muteT = setTimeout(function(){ rec.muted = false; }, 240);
-      rec.bar.classList.remove('on'); rec.hit.classList.remove('on');
+      /* v2.82ش: الشريط مابيختفيش لحظة ما تشيل صباعها — بيفضل ٧ ثواني وبيختفي، وأي تمرير
+         أو سحب بيرجّعه ويبدأ العد من أول وجديد */
+      clearTimeout(rec.timer); clearTimeout(rec.muteT);
+      rec.muted = false;
+      wake(rec);
     };
     /* pointercancel is not a lift: the browser sends it the moment her finger starts
        scrolling the list, so treating it as a release would blink the thumb out mid-drag */
@@ -8941,7 +8943,7 @@ function paintAyahProgress(){
       if(!rec.drag) return;
       rec.drag = false; bar.classList.remove('drag');
       clearTimeout(rec.timer);
-      rec.bar.classList.remove('on'); rec.hit.classList.remove('on');
+      wake(rec);          /* v2.82ش: بعد سحب الشريط بيفضل ٧ ثواني زي التمرير */
     };
     hit.addEventListener('pointerup', stop);
     hit.addEventListener('pointercancel', stop);
@@ -8970,7 +8972,7 @@ function paintAyahProgress(){
   });
 })();
 </script>
-<!-- v2.81ش: معنى الكلمة محقون جوه الصفحة بدل ملف خارجي، عشان الزيب يفضل ملفين -->
+<!-- v2.82ش: معنى الكلمة محقون جوه الصفحة بدل ملف خارجي، عشان الزيب يفضل ملفين -->
 <script>
 /* معنى الكلمة بالضغط عليها — a layer on top of the reader.
    A tap on a printed word shows a small gold card: the word itself, cut from the page
@@ -8982,7 +8984,7 @@ function paintAyahProgress(){
   var ORN_L = 'data:image/png;base64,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', ORN_R = 'data:image/png;base64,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';
   var MISSING = 'لا يوجد';
   var NOENTRY_MS = 1000;   /* a word the book does not gloss: the card goes by itself */
-  var CARD_MS = 3000;      /* v2.81ش: كارت المعنى بيقعد ٣ ثواني ويختفي لوحده، وبلمسة عليه يختفي فورًا */
+  var CARD_MS = 7000;      /* v2.82ش: كارت المعنى بيقعد ٧ ثواني ويختفي لوحده (المعاني الطويلة محتاجة وقت)، وبلمسة عليه يختفي فورًا */
 
   var WB = null, GH = null, wbLoad = null, ghLoad = null;
   var sel = null;            /* {page, ayah, idx, box} */
@@ -9001,7 +9003,7 @@ function paintAyahProgress(){
       .trim();
   }
 
-  /* v2.81ش: المقارنة بين الكلمة المطبوعة والمدخل بتتغاضى عن الحروف اللي المصحف بيوصلها
+  /* v2.82ش: المقارنة بين الكلمة المطبوعة والمدخل بتتغاضى عن الحروف اللي المصحف بيوصلها
      والكتاب بيكتبها لوحدها (و ف ب ك ل ا) وعن كراسي الهمزة، عشان الكلمة تاخد معناها هي */
   function ghCore(t) {
     var s2 = norm(t).replace(/[\u0621\u0624\u0626]/g, '');
@@ -9055,7 +9057,7 @@ function paintAyahProgress(){
     var out = null;
     if (list && list.w && list.r && entries) {
       out = new Array(list.w.length);
-      /* v2.81ش: العبارة كتسلسل كامل بعد التطبيع. ولو العبارة مش مطبوعة كاملة، المدخل بيخص
+      /* v2.82ش: العبارة كتسلسل كامل بعد التطبيع. ولو العبارة مش مطبوعة كاملة، المدخل بيخص
          كلمة واحدة بس اللي نواتها زي أول كلمة فيه — مش الجيران اللي تحت أو فوق */
       var nw = list.w.map(ghCore);
       for (var gi = 0; gi < entries.length; gi++) {
@@ -9105,13 +9107,13 @@ function paintAyahProgress(){
       var pm = phraseMap(page, best.ayah);
       var pe = pm && pm[best.idx];
       if (pe) {
-        /* v2.81ش: الكتاب بيشرح عبارة، لكن الكارت والتظليل على الكلمة اللي اتلمست لوحدها:
+        /* v2.82ش: الكتاب بيشرح عبارة، لكن الكارت والتظليل على الكلمة اللي اتلمست لوحدها:
            بناخد من العبارة المعنى بس، والمدى بيفضل كلمة واحدة عشان ما تتظللش ولا تظهر
            كلمة جنبها */
         best.gi = pe.gi;
         best.span = 1;
       } else if (best.gi != null && best.gi >= 0) {
-        /* v2.81ش: الربط المخزّن مايتقبلش غير لو الكلمة الملموسة نفسها هي كلمة المدخل —
+        /* v2.82ش: الربط المخزّن مايتقبلش غير لو الكلمة الملموسة نفسها هي كلمة المدخل —
            عشان ما تظهرش بمعنى كلمة قريبة منها فوق أو تحت أو جنبها */
         var sp3 = String(best.ayah).split(':');
         var su3 = +sp3[0], ay3 = +sp3[1];
@@ -9451,7 +9453,7 @@ function paintAyahProgress(){
     } else {
       var m1 = hasEntry ? (meaningOf(su, ay, hit.gi) || '') : '';
       mtxt.textContent = m1 || MISSING;
-      /* v2.81ش: الكارت بيقعد ٣ ثواني ويختفي لوحده، وبلمسة عليه يختفي فورًا — والكلمة الجديدة
+      /* v2.82ش: الكارت بيقعد ٣ ثواني ويختفي لوحده، وبلمسة عليه يختفي فورًا — والكلمة الجديدة
          بتبدأ العد من أول وجديد */
       autoHide(m1 ? CARD_MS : NOENTRY_MS);
     }
@@ -9531,7 +9533,7 @@ function paintAyahProgress(){
          neighbouring ayah reads as that ayah's meaning */
       /* تحت الكلمة: الكارت بيقعد تحتها على طول، ومتزقّم معاها على اليمين (اتجاه القراءة).
          لو مفيش مكان تحتها (آخر سطور الصفحة) يطلع فوقها، وفي الحالتين جوه الصفحة. */
-      /* v2.81ش: المكان محسوب على إطار الصفحة المطبوعة نفسه مش على مسرح الصفحة.
+      /* v2.82ش: المكان محسوب على إطار الصفحة المطبوعة نفسه مش على مسرح الصفحة.
          تحت سطر الكلمة بمسافة ثابتة، ولو مفيش مكان يطلع فوق السطر، ولو مفيش فوق ولا تحت
          يقف جنبها على نفس السطر — وفي كل الحالات جوّه الإطار ومش على الكلمة اللي اتلمست */
       var imgEl = document.getElementById('tgImg');
@@ -10846,7 +10848,7 @@ function paintAyahProgress(){
     el.addEventListener('touchend',function(e){ var t=e.changedTouches[0]; if(t) swEnd(t.clientX,t.clientY); },{passive:true});
     el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch') swStart(e.clientX,e.clientY); });
     el.addEventListener('pointerup',function(e){ if(e.pointerType!=='touch') swEnd(e.clientX,e.clientY); });
-    /* v2.81ش: سحب من أعلى الكارت لتحت يقفله بنفس حركة شيت التفسير (نزول واختفاء) */
+    /* v2.82ش: سحب من أعلى الكارت لتحت يقفله بنفس حركة شيت التفسير (نزول واختفاء) */
     var card=el.querySelector('.wc-card');
     var gy0=null, gdy=0, gdrag=false;
     function gGrab(y,target){
@@ -10961,9 +10963,9 @@ function paintAyahProgress(){
 })();
 </script>
 
-<!-- v2.81ش: تسميع بالصوت -->
+<!-- v2.82ش: تسميع بالصوت -->
 <style>
-/* v2.81ش: تسميع بالصوت. الطبقة دي بتغطي الصفحة بنفس غطاء «تسميع» بالصباع، والكلمة اللي
+/* v2.82ش: تسميع بالصوت. الطبقة دي بتغطي الصفحة بنفس غطاء «تسميع» بالصباع، والكلمة اللي
    عليها الدور تفضل مخفية ومكانها ينوّر إضاءة ناعمة (من غير حدود ولا مستطيل). */
 #pgVsm{position:absolute;inset:0;pointer-events:none;z-index:3;display:none}
 #pgVsm .vsm-covers,#pgVsm .vsm-rules{position:absolute;inset:0}
@@ -10983,7 +10985,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   box-shadow:0 10px 26px rgba(0,0,0,.5)}
 </style>
 <script>
-/* v2.81ش: تسميع بالصوت — المايك في منيو الإضافات تحت العين.
+/* v2.82ش: تسميع بالصوت — المايك في منيو الإضافات تحت العين.
    الصفحة تختفي بنفس شكل «تسميع» بالصباع، والكلمات تظهر واحدة واحدة بالترتيب وهي بتقولها،
    والكلمة اللي عليها الدور تفضل مخفية ومكانها هو اللي ينوّر لحد ما تقولها صح.
    مفيش تسجيل ولا حفظ للصوت: المتصفح بيحوّل الكلام لكلام في اللحظة، والمايك بيتقفل أول ما تقف. */
