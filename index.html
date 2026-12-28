@@ -1588,6 +1588,172 @@ body.together .tg-bar>#tgTafsirChip{position:absolute;left:10px;top:calc(50% - 2
 body.together .tg-bar>#tgTafsirChip svg{width:19px;height:19px}
 
 </style>
+<style id="wirdCss">
+/* ================= ورد الحفظ اليومي ================= */
+#wird{position:absolute;inset:0;background:var(--bg);z-index:9;display:flex;flex-direction:column;
+  transform:translateX(-102%);transition:transform .34s cubic-bezier(.22,.61,.36,1)}
+#wird.open{transform:translateX(0)}
+body:has(#wird.open) #mnDock{display:none}
+.wr-head{flex:0 0 auto;display:flex;align-items:flex-start;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 0}
+.wr-head .sr-back{margin-top:2px}
+.wr-titles{flex:1 1 auto;min-width:0;text-align:center}
+.wr-gap{width:36px;flex:0 0 auto}
+.wr-scroll{flex:1 1 auto;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:none;
+  padding:6px 0 calc(10px + env(safe-area-inset-bottom))}
+.wr-scroll::-webkit-scrollbar{width:0}
+
+/* the app's thin list scrollbar belongs to the list behind, never to the wird */
+body:has(#wird.open) .sb-thin,body:has(#wird.open) .sb-hit{opacity:0!important;pointer-events:none!important}
+
+
+.wird{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
+.wfoot{margin-top:auto;padding-top:14px}
+.wtop{display:flex;flex-direction:column;align-items:center;gap:10px;margin:2px 0 16px}
+.wdate{font-size:12px;color:var(--muted);opacity:.85}
+.wset{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-size:11.5px;
+  box-shadow:0 2px 8px color-mix(in srgb,var(--ink) 6%,transparent)}
+.wset svg{width:14px;height:14px;color:var(--accent);opacity:.9}
+
+.wcard{margin:0 0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);
+  box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+.wcard.new{border-color:color-mix(in srgb,var(--accent) 46%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 11%,var(--bg2)) 0%,var(--bg2) 74%)}
+html[data-layout="night"] .wcard{background:var(--bg2);border-color:color-mix(in srgb,var(--ink) 14%,transparent);
+  box-shadow:0 4px 14px rgba(0,0,0,.34)}
+html[data-layout="night"] .wcard.new{border-color:color-mix(in srgb,#dcb87c 42%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,#dcb87c 10%,var(--bg2)) 0%,var(--bg2) 74%)}
+.whead{display:flex;align-items:center;justify-content:space-between;padding:11px 16px 0}
+.wlab{font-size:11.5px;letter-spacing:.7px;color:var(--accent);font-weight:600}
+.wcount{font-size:11px;color:var(--muted);opacity:.9}
+.wrow{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 6px;text-align:right}
+.why{margin:0;padding:0 16px 12px;font-size:10.5px;color:var(--muted);opacity:.8;line-height:1.4}
+.wnum{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  background:color-mix(in srgb,var(--accent) 8%,transparent);touch-action:manipulation}
+.wnum svg{width:17px;height:17px}
+.wmain{flex:1 1 auto;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:right}
+.wname{font-size:17.5px;line-height:1.3;font-family:'UH9',serif}
+.wsub{font-size:12px;color:var(--muted)}
+.wchev{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;color:var(--accent);opacity:.65}
+.wchev svg{width:18px;height:18px}
+
+.wcta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:0;
+  padding:14px 18px;border-radius:999px;font-size:16px;font-weight:600;color:#33230a;
+  border:1px solid rgba(255,246,212,.55);
+  background:linear-gradient(103deg,#8a6520 0%,#b98f38 12%,#e2c483 30%,#f8ecc6 50%,#dcc07c 68%,#b98f38 88%,#8a6520 100%);
+  box-shadow:0 0 0 1px rgba(255,246,212,.45), inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px rgba(120,86,24,.24)}
+.wcta svg{width:19px;height:19px}
+.wcta.done{color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  background:color-mix(in srgb,var(--accent) 9%,var(--bg2));box-shadow:none;font-weight:500}
+.wcta.lit{animation:wrlit 1.6s ease-in-out infinite}
+@keyframes wrlit{0%,100%{box-shadow:0 0 0 1px rgba(255,246,212,.45), inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px rgba(120,86,24,.24)}
+  50%{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent), inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px rgba(120,86,24,.34)}}
+.wnote{font-size:11px;line-height:1.65;color:var(--muted);opacity:.85;text-align:center;margin:10px 6px 0}
+
+/* ---------- settings sheet ---------- */
+#wrSetWrap,#wrDlgWrap,#wrPickWrap{position:absolute;inset:0;z-index:80}
+.wback{position:absolute;inset:0;background:rgba(8,10,8,.44);z-index:0}
+.wback.soft{background:rgba(8,10,8,.40)}
+.wsheetwrap{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:center}
+.wsheet{width:100%;max-width:540px;background:var(--bg2);border-radius:24px 24px 0 0;
+  padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;scrollbar-width:none;
+  box-shadow:0 -14px 44px rgba(0,0,0,.30);border-top:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.wsheet::-webkit-scrollbar{width:0}
+.whandle{width:44px;height:4px;border-radius:999px;background:var(--line-strong);margin:6px auto 13px;opacity:.6}
+.wstitle{font-size:15.5px;text-align:center;margin:0 0 14px;color:var(--ink)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px 9px 10px;
+  border:1px solid var(--line);border-radius:18px;background:var(--bg);margin:0 0 9px}
+.srow.sel{background:var(--bg2)}
+.slab{font-size:14px;line-height:1.35}
+.ssub{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.sctl{display:flex;align-items:center;gap:0}
+.sstep{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:21px;
+  color:var(--accent);line-height:1;touch-action:manipulation}
+.sval{min-width:62px;text-align:center;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.sval b{font-size:18px;font-weight:600}
+.sgo{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;white-space:nowrap}
+.sgo b{font-size:13px;font-weight:600;color:var(--ink)}
+.srowlab{flex:1 1 auto;min-width:0}
+.sgo svg{width:16px;height:16px;opacity:.6}
+.wgrp{margin:4px 4px 6px;font-size:11px;color:var(--muted);opacity:.9}
+.srow.two{justify-content:flex-start;gap:0}
+.sfld{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 0;text-align:right}
+.sfld .ssub{margin:0;font-size:10.5px}
+.sfld b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;color:var(--ink)}
+.sfld b svg{width:15px;height:15px;opacity:.55}
+.sfld+.sfld{border-inline-start:1px solid var(--line);padding-inline-start:14px}
+.wsave{display:flex;align-items:center;justify-content:center;width:100%;margin:14px 0 0;padding:13px 18px;
+  border-radius:999px;font-size:15.5px;font-weight:600;color:#33230a;border:1px solid rgba(255,246,212,.55);
+  background:linear-gradient(103deg,#8a6520 0%,#b98f38 12%,#e2c483 30%,#f8ecc6 50%,#dcc07c 68%,#b98f38 88%,#8a6520 100%);
+  box-shadow:0 0 0 1px rgba(255,246,212,.45), inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px rgba(120,86,24,.24)}
+.wsnote{font-size:11px;color:var(--muted);opacity:.85;text-align:center;margin:10px 4px 0;line-height:1.6}
+
+/* ---------- picker ---------- */
+.wpick{position:absolute;left:0;right:0;bottom:0;z-index:82;display:flex;justify-content:center;background:none}
+.wpick .wsheet{max-height:72vh}
+.wprow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 6px;border-bottom:1px solid var(--line);
+  text-align:right;font-size:14px}
+.wprow .n{width:30px;flex:0 0 auto;color:var(--accent);font-size:12px;opacity:.9}
+.wprow .t{flex:1 1 auto;min-width:0}
+.wprow .t small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.wprow.on{color:var(--accent)}
+
+/* ---------- confirmation ---------- */
+.wdlgwrap{position:absolute;inset:0;z-index:83;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 0 calc(26px + env(safe-area-inset-bottom))}
+.wdlgwrap .wback{z-index:0}
+.wdlgwrap .wdlg{position:relative;z-index:1}
+.wdlg{width:min(90vw,360px);background:var(--bg2);border-radius:26px;
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  box-shadow:0 26px 64px rgba(0,0,0,.34);padding:18px 18px 14px;text-align:center}
+.wcheck{width:54px;height:54px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;color:#33230a;
+  background:radial-gradient(circle at 74% 16%, #fffaea 0%, #f6e3b0 26%, #dcc07c 52%, #b98f38 78%, #8a6520 100%);
+  box-shadow:0 8px 20px rgba(120,86,24,.26), inset 0 1px 0 rgba(255,255,255,.75)}
+.wcheck svg{width:27px;height:27px}
+.wdt{font-size:16.5px;margin:0 0 3px}
+.wdsub{font-size:11.5px;color:var(--muted);margin:0 0 11px}
+.wdbox{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px;
+  font-size:12px;line-height:1.7;color:var(--ink);text-align:right}
+.wdbox b{font-weight:600}
+.wdbtn{margin:12px auto 0;padding:9px 26px;border-radius:999px;font-size:14.5px;color:#33230a;font-weight:600;
+  border:1px solid rgba(255,246,212,.55);
+  background:linear-gradient(103deg,#8a6520 0%,#b98f38 12%,#e2c483 30%,#f8ecc6 50%,#dcc07c 68%,#b98f38 88%,#8a6520 100%);
+  box-shadow:0 0 0 1px rgba(255,246,212,.45), inset 0 1px 0 rgba(255,255,255,.55), 0 6px 16px rgba(120,86,24,.24)}
+
+.wcard.done{background:var(--bg2);border-color:color-mix(in srgb,var(--accent) 26%,transparent)}
+.wnum.done{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 46%,transparent)}
+.wdone-chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--accent);
+  border:1px solid color-mix(in srgb,var(--accent) 36%,transparent);border-radius:999px;padding:2px 8px}
+.wdone-chip svg{width:11px;height:11px}
+
+/* ---------- day state ---------- */
+.wday{display:flex;align-items:center;gap:11px;width:100%;margin:2px 0 12px;padding:11px 14px;border-radius:18px;
+  border:1px solid color-mix(in srgb,#a8802f 32%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,#a8802f 7%,var(--bg2)),var(--bg2) 80%);
+  box-shadow:0 4px 14px color-mix(in srgb,var(--ink) 6%,transparent);text-align:right}
+html[data-layout="night"] .wday{border-color:color-mix(in srgb,#dcb87c 30%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,#dcb87c 7%,var(--bg2)),var(--bg2) 80%);
+  box-shadow:0 4px 14px rgba(0,0,0,.34)}
+.wdayic{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center}
+.wdayic svg{width:26px;height:26px}
+.wdaytx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wdaytx b{font-size:15px;font-weight:600;line-height:1.3}
+.wdaytx i{font-style:normal;font-size:10.5px;color:var(--muted);line-height:1.4}
+.wdaytag{flex:0 0 auto;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+
+/* «متشابهات» في القائمة: أيقونتها الحقيقية — حلقة دهبية وفيها نقطة لبنية ونقطة خضرا،
+   وبتنوّر لما تكون مفتوحة من أي مكان */
+.mn-chip.mn-mut{border:1.4px solid #D8B563;background:rgba(255,252,244,.55);
+  box-shadow:0 4px 12px rgba(120,88,26,.16), inset 0 1px 1px rgba(255,255,255,.9)}
+.mn-chip.mn-mut svg{width:31px;height:31px}
+#mnDock[data-mode="read"] .mn-chip.mn-mut svg,#mnDock[data-mode="tog"] .mn-chip.mn-mut svg{width:26px;height:26px}
+html[data-layout="night"] .mn-chip.mn-mut{background:rgba(255,255,255,.10);border-color:#D8B563}
+.mn-chip.mn-mut.sel .c1{fill:#FFF7DE}
+.mn-chip.mn-mut.sel .c2{fill:#6E7A55}
+
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true"><defs>
@@ -1727,7 +1893,7 @@ body.together .tg-bar>#tgTafsirChip svg{width:19px;height:19px}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.59ش</div>
+      <div class="foot">v2.60ش</div>
     </div>
   </div>
 
@@ -1811,6 +1977,18 @@ body.together .tg-bar>#tgTafsirChip svg{width:19px;height:19px}
       <div class="dl-row" id="dlRow"></div>
     </div>
   </div>
+<!-- ================= ورد الحفظ اليومي ================= -->
+<div id="wird" aria-hidden="true">
+  <div class="wr-head">
+    <button class="sr-back" id="wrBack" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div class="wr-titles"><div class="brand">ورد الحفظ</div><div class="rule"><i></i><b></b><i></i></div></div>
+    <span class="wr-gap"></span>
+  </div>
+  <div class="wr-scroll"><div class="shell wird" id="wrBody"></div></div>
+</div>
+
 <div id="search">
   <div class="sr-head">
     <button class="sr-back" id="srBack" aria-label="رجوع">
@@ -9115,15 +9293,19 @@ function paintAyahProgress(){
   var dock=document.getElementById('mnDock'), btn=document.getElementById('mnBtn'), rail=document.getElementById('mnRail');
   if(!dock||!btn||!rail) return;
   var ICON={
+    wird:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10"/>',
+    eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/>',
+    mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
     bm:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
     note:'<path d="M5 4.2h9.6l4.4 4.4v11.2H5z"/><path d="M14.2 4.4v4.6h4.6"/><path d="M8.4 13.4h7"/><path d="M8.4 16.6h4.6"/>',
     think:'<path d="M12 3.6a5.6 5.6 0 0 0-3.4 10.1v2.5h6.8v-2.5A5.6 5.6 0 0 0 12 3.6z"/><path d="M9.6 19.2h4.8"/>',
     khatma:'<circle cx="12" cy="12" r="8.2"/><path d="M8.2 12.2l2.6 2.6 5-5.2"/>',
     share:'<circle cx="17.4" cy="6" r="2.5"/><circle cx="6.6" cy="12" r="2.5"/><circle cx="17.4" cy="18" r="2.5"/><path d="M9 10.8l6.2-3.4M9 13.2l6.2 3.4"/>'
   };
-  var ITEMS=[['bm','العلامة'],['note','ملاحظاتي'],['think','تدبّر'],['khatma','ختمتي'],['share','مشاركة']];
+  var ITEMS=[['bm','العلامة'],['note','ملاحظاتي'],['think','تدبّر'],['khatma','ختمتي'],['share','مشاركة'],['mut','متشابهات'],['wird','ورد الحفظ'],['eye','تسميع']];
   rail.innerHTML=ITEMS.map(function(it){
-    return '<button class="mn-chip" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
+    var mc=(it[0]==='mut')?' mn-mut':'';
+    return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
       ICON[it[0]]+'</svg></button>';
   }).join('');
@@ -9167,5 +9349,404 @@ function paintAyahProgress(){
 })();
 </script>
 
+<script id="wirdJs">
+/* ================= ورد الحفظ اليومي =================
+   الفكرة ٦: ورد يومي من تلات حاجات — جديد، مراجعة قريبة، مراجعة بعيدة.
+   الورد مايتخطاش غير لما تتأكد التلاتة ويتدوس «تم الورد»، واللي بعده بيكمل من مكانه. */
+(function(){
+  'use strict';
+  var KEY='hifzi.wird';
+  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var P={
+    book:'<path d="M4 4.5h6a3 3 0 0 1 3 3V20a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4.5h-6a3 3 0 0 0-3 3V20a2.5 2.5 0 0 1 2.5-2.5H20z"/>',
+    clock:'<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3 1.9"/>',
+    cal:'<rect x="3.6" y="5" width="16.8" height="15" rx="3"/><path d="M3.6 10h16.8"/><path d="M8.4 3.4v3.2"/><path d="M15.6 3.4v3.2"/>',
+    check:'<path d="M5 12.6l4.4 4.4L19 7.4"/>',
+    chev:'<path d="M15 5.5 8.5 12 15 18.5"/>',
+    gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.6v3"/><path d="M12 18.4v3"/><path d="M2.6 12h3"/><path d="M18.4 12h3"/><path d="M5.4 5.4l2.1 2.1"/><path d="M16.5 16.5l2.1 2.1"/><path d="M18.6 5.4l-2.1 2.1"/><path d="M7.5 16.5l-2.1 2.1"/>',
+    shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10"/>'
+  };
+  function sv(p,sw){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'; }
+  function ar(n){ var s=String(n), o=''; for(var i=0;i<s.length;i++){ var c=s.charCodeAt(i); o += (c>=48&&c<=57)?String.fromCharCode(c+1584):s.charAt(i); } return o; }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function dateLine(d){ d=d||new Date(); return WD[d.getDay()]+' '+ar(d.getDate())+' '+MO[d.getMonth()]; }
+  function toastIt(m){ try{ toast(m); }catch(e){} }
+
+  var UNITS={
+    rub :{one:'ربع', pages:function(){ return RUB_PAGES; },  count:240},
+    hizb:{one:'حزب', pages:function(){ return HIZB_PAGES; }, count:60},
+    juz :{one:'جزء', pages:function(){ return JUZ_PAGES; },  count:30},
+    sura:{one:'سورة', pages:null, count:114}
+  };
+  function unitCount(k){ return (UNITS[k]||UNITS.hizb).count; }
+  function pageFirstAyah(p){
+    var v=PAGE_AYAHS[p]; if(!v) return null;
+    var seg=v.split(';')[0]||''; var s=parseInt(seg.split(':')[0],10); var lo=parseInt((seg.split(':')[1]||'').split('-')[0],10);
+    if(!s||!lo) return null;
+    return {s:s,a:lo};
+  }
+  function unitStart(k,idx){
+    idx=Math.max(0,Math.min(unitCount(k)-1,idx|0));
+    if(k==='sura') return {s:idx+1,a:1};
+    var pages=(UNITS[k]||UNITS.hizb).pages();
+    var f=pageFirstAyah(pages[idx]);
+    return f||{s:1,a:1};
+  }
+  function unitPage(k,idx){
+    if(k==='sura') return surahStartPage(Math.max(1,Math.min(114,idx+1)));
+    var pages=(UNITS[k]||UNITS.hizb).pages();
+    return pages[Math.max(0,Math.min(pages.length-1,idx))]||1;
+  }
+
+  /* ---------- state ---------- */
+  var W=load();
+  function load(){
+    var o=null;
+    try{ o=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){}
+    if(!o||typeof o!=='object'||!o.cfg) o={v:1,cfg:{lines:5,from:{s:67,a:1},far:{unit:'hizb',from:0,perDay:1}},days:{}};
+    if(!o.days||typeof o.days!=='object') o.days={};
+    var c=o.cfg;
+    if(!c.from||!c.from.s){ c.from={s:67,a:1}; }
+    if(!c.far||!UNITS[c.far.unit]) c.far={unit:'hizb',from:0,perDay:1};
+    c.lines=Math.max(1,Math.min(20,c.lines||5));
+    c.far.perDay=Math.max(1,Math.min(10,c.far.perDay||1));
+    return o;
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(W)); }catch(e){} }
+  function prune(){
+    var ks=Object.keys(W.days); if(ks.length<420) return;
+    ks.sort(); while(ks.length>400){ delete W.days[ks.shift()]; }
+  }
+  /* اليوم بيفتح مرة واحدة، وخطة اليوم بتتثبت ساعتها: أي تغيير في الإعدادات
+     بعد كده يمشي من بكرة، مش على ورد النهاردة */
+  function today(){
+    var k=dayKey(), d=W.days[k];
+    if(!d){
+      d={ok:[0,0,0], closed:false, plan:{
+        lines:W.cfg.lines,
+        from:{s:W.cfg.from.s,a:W.cfg.from.a},
+        far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay}
+      }};
+      W.days[k]=d; save(); prune();
+    }
+    if(!d.ok||d.ok.length!==3) d.ok=[0,0,0];
+    return d;
+  }
+  function nearSurah(pl){ var s=pl.from.s-1; return s>=1?s:0; }
+
+  function items(pl){
+    var out=[];
+    var s=pl.from.s, a=pl.from.a, last=AY_COUNT[s-1]||7;
+    var to=Math.min(last,a+pl.lines-1);
+    out.push({k:'new',lab:'جديد',cnt:ar(pl.lines)+' أسطر',ic:'book',name:'سورة '+SURAHS[s-1],
+      sub:'من الآية '+ar(a)+' إلى '+ar(to),why:'من المكان اللي وقفتِ عنده',page:pageOfAyah(s,a)});
+    var ns=nearSurah(pl);
+    if(ns){
+      out.push({k:'near',lab:'مراجعة قريبة',cnt:'سورة كاملة',ic:'clock',name:'سورة '+SURAHS[ns-1],
+        sub:'السورة اللي قبل '+SURAHS[s-1],why:'تفضل لحد ما تخلصي '+SURAHS[s-1]+'، وبعدها تتبدّل لوحدها',
+        page:surahStartPage(ns)});
+    } else {
+      out.push({k:'near',lab:'مراجعة قريبة',cnt:'—',ic:'clock',name:'مفيش مراجعة قريبة',
+        sub:'لسه بتبدئي من أول المصحف',why:'لما تخلصي الفاتحة هتظهر هنا',page:null});
+    }
+    var fk=pl.far.unit, n=pl.far.perDay, from=pl.far.from, U=UNITS[fk]||UNITS.hizb;
+    var st=unitStart(fk,from);
+    var cnt = fk==='sura' ? (n>1?ar(n)+' سور':U.one) : U.one+(n>1?(' × '+ar(n)):'');
+    var sub = fk==='sura' ? 'السورة كاملة'
+      : U.one+' '+ar(from+1)+(n>1?('–'+ar(Math.min(from+n,unitCount(fk)))):'')+' · من الآية '+ar(st.a);
+    out.push({k:'far',lab:'مراجعة بعيدة',cnt:cnt,ic:'cal',name:'سورة '+SURAHS[st.s-1],sub:sub,
+      why:'كل يوم '+ar(n)+' '+U.one+'، ويكمل من مكانه',page:unitPage(fk,from)});
+    return out;
+  }
+
+  /* اللي بعده: بيتحرك بس لما يوم يتقفل */
+  function advance(pl){
+    var n=pl.far.perDay, c=unitCount(pl.far.unit);
+    W.cfg.far.from=(pl.far.from+n)%c;
+    var s=pl.from.s, a=pl.from.a+pl.lines;
+    while(s<=114 && a>(AY_COUNT[s-1]||7)){ a-=(AY_COUNT[s-1]||7); s++; }
+    if(s>114){ s=114; a=AY_COUNT[113]||6; }
+    W.cfg.from={s:s,a:a};
+    save();
+  }
+  function tomorrowLine(pl){
+    var n=pl.far.perDay, fk=pl.far.unit, c=unitCount(fk);
+    var fi=(pl.far.from+n)%c;
+    var s=pl.from.s, a=pl.from.a+pl.lines;
+    while(s<=114 && a>(AY_COUNT[s-1]||7)){ a-=(AY_COUNT[s-1]||7); s++; }
+    if(s>114){ s=114; a=AY_COUNT[113]||6; }
+    var ns=s-1;
+    return ar(pl.lines)+' أسطر من سورة '+SURAHS[s-1]+
+      (ns>=1?('، مع مراجعة قريبة من سورة '+SURAHS[ns-1]):'')+
+      '، وبعيدة '+(UNITS[fk].one+' '+ar(fi+1))+' من سورة '+SURAHS[unitStart(fk,fi).s-1]+'.';
+  }
+
+  /* ---------- render ---------- */
+  var elWird=null, elBody=null;
+  function build(){
+    elWird=document.getElementById('wird');
+    elBody=document.getElementById('wrBody');
+    if(!elWird) return;
+    document.getElementById('wrBack').addEventListener('click',close);
+    elBody.addEventListener('click',onBodyClick);
+  }
+  function render(){
+    var d=today(), pl=d.plan, its=items(pl), done=d.ok.filter(Boolean).length, all=done===3;
+    var head='';
+    if(d.closed){
+      head='<section class="wday"><span class="ic wdayic">'+sv(P.shield,1.9)+'</span>'+
+        '<span class="wdaytx"><b>تم ورد اليوم</b><i>'+dateLine()+' · اتسجل</i></span>'+
+        '<span class="wdaytag">٣ من ٣</span></section>';
+    } else {
+      head='<div class="wdate">'+dateLine()+'</div>';
+    }
+    var U=UNITS[pl.far.unit]||UNITS.hizb;
+    var pill='<div class="wtop">'+head+'<button class="wset" id="wrSet">'+sv(P.gear,1.6)+
+      '<span>'+ar(pl.lines)+' أسطر في اليوم · بعيدة '+U.one+' كل يوم</span></button></div>';
+    var cards=its.map(function(it,i){
+      var ok=d.ok[i];
+      var chip=ok?'<span class="wdone-chip">'+sv(P.check,2.6)+' تم</span>':'<span class="wcount">'+it.cnt+'</span>';
+      var num=ok?'<span class="wnum done">'+sv(P.check,2.1)+'</span>':'<span class="wnum">'+sv(P[it.ic],1.7)+'</span>';
+      return '<section class="wcard'+(it.k==='new'?' new':'')+(ok?' done':'')+'">'+
+        '<div class="whead"><span class="wlab">'+it.lab+'</span>'+chip+'</div>'+
+        '<div class="wrow">'+
+          '<button class="wnum-b" data-done="'+i+'" aria-label="تم">'+num+'</button>'+
+          '<button class="wmain" data-open="'+i+'"><span class="wname">'+it.name+'</span><span class="wsub">'+it.sub+'</span></button>'+
+          '<span class="wchev">'+sv(P.chev,1.8)+'</span>'+
+        '</div><p class="why">'+it.why+'</p></section>';
+    }).join('');
+    var cta='<div class="wfoot"><button class="wcta'+(d.closed?' done':(all?' lit':''))+'" id="wrCta">'+sv(P.check,2.2)+' تم الورد</button>'+
+      '<p class="wnote">دوسة على أي جزء تفتح التسميع على طول.<br>الورد مايتخطاش غير لما تدوسي «تم الورد»، ولو أجّلتي يوم يستنى مع ورد بكرة.</p></div>';
+    elBody.innerHTML=pill+cards+cta;
+  }
+
+  function onBodyClick(e){
+    var t=e.target;
+    var b=t.closest?t.closest('[data-done]'):null;
+    if(b){ e.preventDefault(); e.stopPropagation(); toggleDone(+b.getAttribute('data-done')); return; }
+    var o=t.closest?t.closest('[data-open]'):null;
+    if(o){ e.preventDefault(); e.stopPropagation(); openItem(+o.getAttribute('data-open')); return; }
+    if(t.closest&&t.closest('#wrCta')){ e.preventDefault(); finish(); return; }
+    if(t.closest&&t.closest('#wrSet')){ e.preventDefault(); openSettings(); return; }
+  }
+  function toggleDone(i){
+    var d=today(); if(d.closed) return;
+    d.ok[i]=d.ok[i]?0:1; save(); render();
+    if(d.ok.filter(Boolean).length===3){ toastIt('التلاتة تمّوا · دوسي «تم الورد»'); }
+  }
+  function openItem(i){
+    var d=today(), pl=d.plan, its=items(pl), it=its[i];
+    if(!it||!it.page) return;
+    close();
+    try{ tgOpenPage(it.page); document.body.classList.add('reading');
+      if(window.setSectionActive) window.setSectionActive('read'); }catch(err){}
+  }
+  function finish(){
+    var d=today();
+    if(d.closed){ showDlg(); return; }
+    var done=d.ok.filter(Boolean).length;
+    if(done<3){ toastIt('لسه فاضل '+ar(3-done)+' من التلاتة'); return; }
+    d.closed=true; advance(d.plan); save(); render(); showDlg(); try{ paintChips(); }catch(e){}
+  }
+
+  /* ---------- confirmation ---------- */
+  function showDlg(){
+    hideDlg();
+    var d=today();
+    var wrap=document.createElement('div');
+    wrap.className='wdlgwrap'; wrap.id='wrDlgWrap';
+    wrap.innerHTML='<div class="wback soft"></div><div class="wdlg">'+
+      '<div class="wcheck">'+sv(P.check,2.4)+'</div>'+
+      '<p class="wdt">تم ورد اليوم</p><p class="wdsub">اتسجل في سجل حفظك</p>'+
+      '<div class="wdbox"><b>بكرة:</b> '+tomorrowLine(d.plan)+'</div>'+
+      '<button class="wdbtn" id="wrDlgOk">تمام</button></div>';
+    elWird.appendChild(wrap);
+    wrap.querySelector('.wback').addEventListener('click',hideDlg);
+    wrap.querySelector('#wrDlgOk').addEventListener('click',hideDlg);
+  }
+  function hideDlg(){ var w=document.getElementById('wrDlgWrap'); if(w) w.remove(); }
+
+  /* ---------- settings ---------- */
+  var DRAFT=null;
+  function openSettings(){
+    DRAFT={lines:W.cfg.lines, from:{s:W.cfg.from.s,a:W.cfg.from.a},
+           far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay}};
+    paintSettings();
+  }
+  function paintSettings(){
+    var old=document.getElementById('wrSetWrap'); if(old) old.remove();
+    var D=DRAFT, U=UNITS[D.far.unit], st=unitStart(D.far.unit,D.far.from), ns=D.from.s-1;
+    var wrap=document.createElement('div');
+    wrap.id='wrSetWrap';
+    wrap.innerHTML='<div class="wback"></div><div class="wsheetwrap"><div class="wsheet">'+
+      '<div class="whandle"></div><p class="wstitle">إعدادات الورد</p>'+
+      '<div class="srow"><div><div class="slab">أسطر جديدة كل يوم</div><span class="ssub">تزيد من بكرة</span></div>'+
+        '<div class="sctl"><button class="sstep" data-step="lines" data-d="1">+</button>'+
+        '<span class="sval"><b>'+ar(D.lines)+'</b> سطر</span>'+
+        '<button class="sstep" data-step="lines" data-d="-1">−</button></div></div>'+
+      '<div class="srow sel"><div class="srowlab"><div class="slab">أبدأ من</div></div>'+
+        '<button class="sgo" data-pick="from"><b>سورة '+SURAHS[D.from.s-1]+'</b> '+sv(P.chev,1.8)+'</button></div>'+
+      '<div class="srow"><div class="srowlab"><div class="slab">المراجعة القريبة</div>'+
+        '<span class="ssub">السورة اللي قبل اللي بتحفظيها</span></div>'+
+        '<div class="sgo"><b>'+(ns>=1?('سورة '+SURAHS[ns-1]):'—')+'</b></div></div>'+
+      '<p class="wgrp">المراجعة البعيدة · تمشي لوحدها في ترتيب المصحف</p>'+
+      '<div class="srow two"><div class="sfld"><span class="ssub">تبدأ من</span>'+
+        '<button class="sgo" data-pick="farfrom"><b>'+(D.far.unit==='sura'?('سورة '+SURAHS[st.s-1]):(U.one+' '+ar(D.far.from+1)))+'</b> '+sv(P.chev,1.8)+'</button></div>'+
+        '<div class="sfld"><span class="ssub">الوحدة</span>'+
+        '<button class="sgo" data-pick="unit"><b>'+U.one+'</b> '+sv(P.chev,1.8)+'</button></div></div>'+
+      '<div class="srow"><div><div class="slab">كل يوم</div><span class="ssub">بالوحدة اللي فوق</span></div>'+
+        '<div class="sctl"><button class="sstep" data-step="perDay" data-d="1">+</button>'+
+        '<span class="sval"><b>'+ar(D.far.perDay)+'</b> '+U.one+'</span>'+
+        '<button class="sstep" data-step="perDay" data-d="-1">−</button></div></div>'+
+      '<button class="wsave" id="wrSave">حفظ</button>'+
+      '<p class="wsnote">المراجعة القريبة تتحول لوحدها لما تخلصي السورة اللي بتحفظيها.<br>وأي تغيير في الإعدادات يمشي من بكرة، واللي فات مايتغيرش.</p>'+
+      '</div></div>';
+    elWird.appendChild(wrap);
+    wrap.querySelector('.wback').addEventListener('click',closeSettings);
+    wrap.addEventListener('click',function(e){
+      var st1=e.target.closest?e.target.closest('[data-step]'):null;
+      if(st1){
+        var k=st1.getAttribute('data-step'), dv=+st1.getAttribute('data-d');
+        if(k==='lines') D.lines=Math.max(1,Math.min(20,D.lines+dv));
+        if(k==='perDay') D.far.perDay=Math.max(1,Math.min(10,D.far.perDay+dv));
+        paintSettings(); return;
+      }
+      var pk=e.target.closest?e.target.closest('[data-pick]'):null;
+      if(pk){ openPick(pk.getAttribute('data-pick')); return; }
+      if(e.target.closest&&e.target.closest('#wrSave')){ saveSettings(); }
+    });
+  }
+  function closeSettings(){ var w=document.getElementById('wrSetWrap'); if(w) w.remove(); }
+  function saveSettings(){
+    var D=DRAFT;
+    W.cfg.lines=D.lines;
+    W.cfg.from={s:D.from.s,a:D.from.a};
+    W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
+    save(); closeSettings(); render();
+    toastIt('اتحفظ · بيمشي من بكرة');
+  }
+  /* ---------- pickers ---------- */
+  function openPick(which){
+    var old=document.getElementById('wrPickWrap'); if(old) old.remove();
+    var D=DRAFT, rows='', title='';
+    if(which==='unit'){
+      title='الوحدة';
+      rows=Object.keys(UNITS).map(function(k){
+        return '<button class="wprow'+(D.far.unit===k?' on':'')+'" data-u="'+k+'"><span class="t">'+UNITS[k].one+'</span>'+
+          '<span class="n">'+ar(UNITS[k].count)+'</span></button>';
+      }).join('');
+    } else if(which==='from'){
+      title='أبدأ من';
+      rows=SURAHS.map(function(n,i){
+        return '<button class="wprow'+(D.from.s===i+1?' on':'')+'" data-s="'+(i+1)+'">'+
+          '<span class="n">'+ar(i+1)+'</span><span class="t">سورة '+n+'<small>'+ar(AY_COUNT[i]||0)+' آية</small></span></button>';
+      }).join('');
+    } else {
+      var k=D.far.unit, U=UNITS[k], c=unitCount(k);
+      title=k==='sura'?'تبدأ من':'تبدأ من';
+      for(var i=0;i<c;i++){
+        var st=unitStart(k,i);
+        var lab=k==='sura'?('سورة '+SURAHS[i]):(U.one+' '+ar(i+1));
+        rows+='<button class="wprow'+(D.far.from===i?' on':'')+'" data-f="'+i+'">'+
+          '<span class="n">'+ar(i+1)+'</span><span class="t">'+lab+'<small>سورة '+SURAHS[st.s-1]+' · آية '+ar(st.a)+'</small></span></button>';
+      }
+    }
+    var wrap=document.createElement('div');
+    wrap.id='wrPickWrap'; wrap.className='wpick';
+    wrap.innerHTML='<div class="wback"></div><div class="wsheetwrap"><div class="wsheet">'+
+      '<div class="whandle"></div><p class="wstitle">'+title+'</p>'+rows+'</div></div>';
+    elWird.appendChild(wrap);
+    wrap.querySelector('.wback').addEventListener('click',function(){ wrap.remove(); });
+    wrap.addEventListener('click',function(e){
+      var u=e.target.closest?e.target.closest('[data-u]'):null;
+      if(u){ D.far.unit=u.getAttribute('data-u'); D.far.from=Math.min(D.far.from,unitCount(D.far.unit)-1); wrap.remove(); paintSettings(); return; }
+      var s=e.target.closest?e.target.closest('[data-s]'):null;
+      if(s){ D.from.s=+s.getAttribute('data-s'); D.from.a=1; wrap.remove(); paintSettings(); return; }
+      var f=e.target.closest?e.target.closest('[data-f]'):null;
+      if(f){ D.far.from=+f.getAttribute('data-f'); wrap.remove(); paintSettings(); return; }
+    });
+  }
+
+  /* ---------- open / close ---------- */
+  function open(){
+    if(!elWird) build();
+    if(!elWird) return;
+    try{ document.querySelectorAll('.sheet-wrap.open').forEach(function(x){ x.classList.remove('open'); }); }catch(e){}
+    var m=document.getElementById('mnRail'); if(m) m.classList.remove('open');
+    render();
+    elWird.classList.add('open'); elWird.setAttribute('aria-hidden','false');
+    paintChips();
+  }
+  function close(){
+    if(!elWird) return;
+    hideDlg(); closeSettings();
+    var pk=document.getElementById('wrPickWrap'); if(pk) pk.remove();
+    elWird.classList.remove('open'); elWird.setAttribute('aria-hidden','true');
+    paintChips();
+  }
+  function isOpen(){ return !!(elWird&&elWird.classList.contains('open')); }
+
+  document.addEventListener('mn:item',function(e){
+    var k=e.detail&&e.detail.key;
+    if(k==='wird') open();
+    if(k==='eye') eyeTap();
+    if(k==='mut') mutTap();
+  });
+  /* العين: نفس زر التسميع اللي على الصفحة، بيفتح قراءة لو الصفحة مش مفتوحة */
+  function eyeTap(){
+    var e=document.getElementById('ptsmEye'); if(!e) return;
+    var open=document.getElementById('tg') && document.getElementById('tg').classList.contains('open');
+    if(!open){
+      var p=1; try{ if(typeof BM!=='undefined' && BM && BM.p) p=BM.p; }catch(err){}
+      try{ tgOpenPage(p); document.body.classList.add('reading'); if(window.setSectionActive) window.setSectionActive('read'); }catch(err){}
+      setTimeout(function(){ try{ e.click(); }catch(err){} },260);
+    } else { try{ e.click(); }catch(err){} }
+  }
+  /* متشابهات: نفس اللي بيحصل من زرها تحت كروت التفسير بالظبط */
+  function mutTap(){
+    var open=document.getElementById('tg') && document.getElementById('tg').classList.contains('open');
+    if(!open){
+      var p=1; try{ if(typeof BM!=='undefined' && BM && BM.p) p=BM.p; }catch(err){}
+      try{ tgOpenPage(p); document.body.classList.add('reading'); if(window.setSectionActive) window.setSectionActive('read'); }catch(err){}
+      setTimeout(function(){ try{ tsOpen(); MUT.listMode='surah'; tsSetMode('mut'); }catch(err){} },300);
+    } else {
+      try{ tsOpen(); MUT.listMode='surah'; tsSetMode('mut'); }catch(err){}
+    }
+    setTimeout(paintChips,600);
+  }
+  /* الدواير مطفيّة، واللي شغّال منها بس هو اللي بيتلوّن دهبي (نفس .sel بتاعة التطبيق) */
+  function paintChips(){
+    var sh=document.querySelector('.mn-chip[data-k="wird"]');
+    if(sh) sh.classList.toggle('sel',isOpen());
+    var ey=document.querySelector('.mn-chip[data-k="eye"]');
+    var pb=document.getElementById('ptsmEye');
+    if(ey&&pb) ey.classList.toggle('sel',pb.classList.contains('on'));
+    var mu=document.querySelector('.mn-chip[data-k="mut"]');
+    var mb=document.getElementById('tsMut'), tw=document.getElementById('tsWrap');
+    if(mu&&mb) mu.classList.toggle('sel',mb.classList.contains('on') && !!(tw&&tw.classList.contains('open')));
+  }
+  function watchChips(){
+    paintChips();
+    var pb=document.getElementById('ptsmEye');
+    if(pb&&window.MutationObserver){ new MutationObserver(paintChips).observe(pb,{attributes:true,attributeFilter:['class']}); }
+    var btn=document.getElementById('mnBtn');
+    if(btn) btn.addEventListener('click',function(){ setTimeout(paintChips,0); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',watchChips);
+  else watchChips();
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build);
+  else build();
+
+  /* test-only hook, same spirit as the app's own render harness (?rp= / ?rs=) */
+  window.__wird={open:open,close:close,render:render,today:today,finish:finish,
+    state:function(){ return {cfg:W.cfg,day:today(),days:Object.keys(W.days).length}; },
+    reset:function(){ W={v:1,cfg:{lines:5,from:{s:67,a:1},far:{unit:'hizb',from:0,perDay:1}},days:{}}; save(); render(); },
+    set:function(o){ if(o.lines) W.cfg.lines=o.lines; if(o.from) W.cfg.from=o.from; if(o.far) W.cfg.far=o.far;
+      W.days={}; save(); render(); }};
+})();
+
+</script>
 </body>
 </html>
