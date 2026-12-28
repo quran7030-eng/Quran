@@ -1530,6 +1530,14 @@ html[data-layout="night"] .pgcart{border-color:var(--frame);background:none;box-
 #mnDock[data-mode="list"]{position:fixed;left:10px;bottom:calc(16px + env(safe-area-inset-bottom))}
 #mnDock[data-mode="read"]{position:absolute;left:10px;bottom:calc(100% + 4px);z-index:3}
 #mnDock[data-mode="tog"]{position:absolute;left:10px;top:calc(50% + 22px);transform:translateY(-50%);z-index:3}
+/* استماع: الزر جزء من عمود الشاشة، تحت سطر التنزيل على نفس الهامش الجانبي (١٨px)
+   اللي باقي العناصر عليه — مش ملزوق في الحرف ومش طالع برّه السطر */
+#mnDock[data-mode="listen"]{position:fixed;left:18px;bottom:var(--lb,24px);z-index:7}
+/* وحدة الجديد: تلات اختيارات صغيرة في صف الإعدادات */
+.sunit{display:inline-flex;gap:6px}
+.sunit-b{border:1px solid var(--line);background:var(--bg2);color:var(--muted);font-family:inherit;
+  font-size:11.5px;padding:6px 10px;border-radius:999px;line-height:1}
+.sunit-b.on{border-color:transparent;background:#CAA24A;color:#fff}
 #mnBtn{width:44px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
   border-radius:50%;padding:0;line-height:0;touch-action:manipulation;
   border:1px solid rgba(255,247,220,.75);color:#3b2c0c;
@@ -1564,17 +1572,21 @@ html[data-layout="night"] #mnRail::before{
 .mn-chip:active{transform:scale(.92)}
 html[data-layout="night"] .mn-chip{background:#ffffff26;border-color:rgba(255,255,255,.40);color:#f4e6c0;
   box-shadow:0 4px 12px rgba(0,0,0,.45)}
-.mn-chip.sel{background:radial-gradient(circle at 34% 24%,#fbf1d4,#e3c681 42%,#c39a3f 72%,#a97f2b 100%);
-  border-color:rgba(255,247,220,.8);color:#3b2c0c;
-  box-shadow:0 6px 14px rgba(120,88,26,.30),inset 0 1px 0 rgba(255,255,255,.9)}
-html[data-layout="night"] .mn-chip.sel{background:radial-gradient(circle at 34% 24%,#4a4330,#2a271c 60%,#1b1a12 100%);
-  border-color:rgba(210,180,100,.55);color:#f0dcac;
-  box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,235,180,.2)}
+/* الدايرة الشغّالة: دهبي سادة وأيقونتها بيضة، من غير حلقة — والحلقة بتتساب شفافة
+   عشان مقاس الدايرة ومكانها ما يتغيروش */
+.mn-chip.sel{background:#CAA24A;border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px rgba(120,88,26,.28)}
+html[data-layout="night"] .mn-chip.sel{background:#CAA24A;border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.45)}
+/* العين وهي شغالة (التسميع مولّع): نفس شرطة التطبيق اللي على زر العين في الصفحة */
+.mn-chip[data-k="eye"] .eyeSlash{display:none}
+.mn-chip[data-k="eye"].sel .eyeSlash{display:inline}
 #mnDock[data-mode="read"] .mn-chip,#mnDock[data-mode="tog"] .mn-chip{width:32px;height:32px}
 #mnDock[data-mode="read"] .mn-chip svg,#mnDock[data-mode="tog"] .mn-chip svg{width:16px;height:16px}
 /* الغلاف وصفحة النهاية ومشغّل الصوت والبحث والشيتات: الزر يختفي */
 body.frontCover #mnDock,body.endCover #mnDock{display:none}
-body:has(#player.open) #mnDock{display:none}
+/* استماع: القايمة بتفضل ظاهرة (كانت بتختفي مع إن زر المنيو مش لاقيها) — الزر في
+   مكانه المعتاد تحت على الشمال، والرِيل بيفتح لفوق في الفراغ اللي تحت زر التنزيل. */
 body:has(#search.open) #mnDock{display:none}
 body:has(.sheet-wrap.open) #mnDock{display:none}
 body:has(#tgSurahSheet.open) #mnDock{display:none}
@@ -1750,7 +1762,10 @@ html[data-layout="night"] .wday{border-color:color-mix(in srgb,#dcb87c 30%,trans
 .mn-chip.mn-mut svg{width:31px;height:31px}
 #mnDock[data-mode="read"] .mn-chip.mn-mut svg,#mnDock[data-mode="tog"] .mn-chip.mn-mut svg{width:26px;height:26px}
 html[data-layout="night"] .mn-chip.mn-mut{background:rgba(255,255,255,.10);border-color:#D8B563}
-.mn-chip.mn-mut.sel .c1{fill:#FFF7DE}
+.mn-chip.mn-mut.sel{border-color:transparent;background:#CAA24A;box-shadow:0 4px 12px rgba(120,88,26,.28)}
+html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;background:#CAA24A;
+  box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
 </style>
@@ -1893,7 +1908,7 @@ html[data-layout="night"] .mn-chip.mn-mut{background:rgba(255,255,255,.10);borde
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.60ش</div>
+      <div class="foot">v2.63ش</div>
     </div>
   </div>
 
@@ -9293,16 +9308,12 @@ function paintAyahProgress(){
   var dock=document.getElementById('mnDock'), btn=document.getElementById('mnBtn'), rail=document.getElementById('mnRail');
   if(!dock||!btn||!rail) return;
   var ICON={
-    wird:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10"/>',
-    eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/>',
-    mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
     bm:'<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
-    note:'<path d="M5 4.2h9.6l4.4 4.4v11.2H5z"/><path d="M14.2 4.4v4.6h4.6"/><path d="M8.4 13.4h7"/><path d="M8.4 16.6h4.6"/>',
-    think:'<path d="M12 3.6a5.6 5.6 0 0 0-3.4 10.1v2.5h6.8v-2.5A5.6 5.6 0 0 0 12 3.6z"/><path d="M9.6 19.2h4.8"/>',
-    khatma:'<circle cx="12" cy="12" r="8.2"/><path d="M8.2 12.2l2.6 2.6 5-5.2"/>',
-    share:'<circle cx="17.4" cy="6" r="2.5"/><circle cx="6.6" cy="12" r="2.5"/><circle cx="17.4" cy="18" r="2.5"/><path d="M9 10.8l6.2-3.4M9 13.2l6.2 3.4"/>'
+    wird:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10"/>',
+    eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
+    mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
   };
-  var ITEMS=[['bm','العلامة'],['note','ملاحظاتي'],['think','تدبّر'],['khatma','ختمتي'],['share','مشاركة'],['mut','متشابهات'],['wird','ورد الحفظ'],['eye','تسميع']];
+  var ITEMS=[['bm','العلامة'],['mut','متشابهات'],['wird','ورد الحفظ'],['eye','تسميع']];
   rail.innerHTML=ITEMS.map(function(it){
     var mc=(it[0]==='mut')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
@@ -9328,10 +9339,20 @@ function paintAyahProgress(){
     if(e.target && e.target.closest && e.target.closest('#mnDock')) return;
     setOpen(false);
   },true);
+  /* استماع: الزر على نفس سطر زر التنزيل — نفس الهامش الجانبي (١٨px) ونفس ارتفاع السطر،
+     ثابت وهو مش بيتحرك مع المحتوى. الموضع بيتقاس من السطر نفسه عشان يفضل منسق على أي مقاس شاشة. */
+  function alignListen(){
+    var row=document.querySelector('#player .dl-row'); if(!row) return;
+    var r=row.getBoundingClientRect(); if(!r.height) return;
+    var h=dock.offsetHeight||44;
+    var b=Math.round(window.innerHeight-(r.top+r.height/2+h/2));
+    dock.style.setProperty('--lb', Math.max(12,b)+'px');
+  }
   function modeOf(){
     var b=document.body.classList;
     if(b.contains('reading')) return 'read';
     if(b.contains('together')) return 'tog';
+    if(document.querySelector('#player.open')) return 'listen';
     return 'list';
   }
   function place(){
@@ -9341,8 +9362,10 @@ function paintAyahProgress(){
                : document.body;
     if(parent && dock.parentElement!==parent) parent.appendChild(dock);
     if(dock.getAttribute('data-mode')!==m){ dock.setAttribute('data-mode',m); setOpen(false); }
+    if(m==='listen'){ alignListen(); setTimeout(alignListen,420); setTimeout(alignListen,1100); }
   }
   try{ new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['class']}); }catch(e){}
+  try{ var _pl=document.getElementById('player'); if(_pl) new MutationObserver(place).observe(_pl,{attributes:true,attributeFilter:['class']}); }catch(e){}
   window.addEventListener('resize',place);
   window.addEventListener('orientationchange',place);
   place();
@@ -9381,6 +9404,20 @@ function paintAyahProgress(){
     sura:{one:'سورة', pages:null, count:114}
   };
   function unitCount(k){ return (UNITS[k]||UNITS.hizb).count; }
+  /* الجديد بوحدة تختارها: سطر (زي الأول) / نص وجه / وجه. النص والوجه بيتقاسوا على عدد
+     أسطر الصفحة اللي هي واقفة عليها من هندسة الصفحة نفسها، ولو الصفحة مش معروفة ١٥ سطر. */
+  var UNIT_LABEL={line:'سطر', half:'نص وجه', page:'وجه'};
+  function pageLineCount(p){
+    var n=0; try{ var L=pageLines(p); n=(L&&L.length)||0; }catch(e){}
+    return n>0?n:15;
+  }
+  function linesFor(cfg){
+    var u=cfg.unit||'line';
+    if(u!=='half'&&u!=='page') return cfg.lines;
+    var p=0; try{ p=pageOfAyah(cfg.from.s,cfg.from.a); }catch(e){}
+    var n=pageLineCount(p);
+    return Math.max(1,Math.min(20,Math.round(n*(u==='half'?0.5:1))));
+  }
   function pageFirstAyah(p){
     var v=PAGE_AYAHS[p]; if(!v) return null;
     var seg=v.split(';')[0]||''; var s=parseInt(seg.split(':')[0],10); var lo=parseInt((seg.split(':')[1]||'').split('-')[0],10);
@@ -9411,6 +9448,7 @@ function paintAyahProgress(){
     if(!c.from||!c.from.s){ c.from={s:67,a:1}; }
     if(!c.far||!UNITS[c.far.unit]) c.far={unit:'hizb',from:0,perDay:1};
     c.lines=Math.max(1,Math.min(20,c.lines||5));
+    if(c.unit!=='half'&&c.unit!=='page') c.unit='line';
     c.far.perDay=Math.max(1,Math.min(10,c.far.perDay||1));
     return o;
   }
@@ -9421,14 +9459,38 @@ function paintAyahProgress(){
   }
   /* اليوم بيفتح مرة واحدة، وخطة اليوم بتتثبت ساعتها: أي تغيير في الإعدادات
      بعد كده يمشي من بكرة، مش على ورد النهاردة */
+  /* اليوم اللي ما اتقفلش بيتنقل بكامله لبكرة: نفس الخطة ونفس اللي اتعلّم «تم»،
+     والخطة ما بتتقدمش غير لما يوم يتقفل بـ«تم الورد». اليوم اللي اتنقل منه
+     بيتعلّم moved عشان ما يتنقلش تاني لو اتقفل اليوم اللي بعده. */
+  function carryFrom(k){
+    var best=null;
+    Object.keys(W.days).forEach(function(x){
+      var d=W.days[x];
+      if(x>=k||!d||d.closed||d.moved) return;
+      if(best===null||x>best) best=x;
+    });
+    return best;
+  }
   function today(){
     var k=dayKey(), d=W.days[k];
     if(!d){
-      d={ok:[0,0,0], closed:false, plan:{
-        lines:W.cfg.lines,
+      var src=carryFrom(k), plan=null, ok=[0,0,0];
+      if(src){
+        var s=W.days[src];
+        if(s.plan&&s.plan.from&&s.plan.far){
+          plan={lines:s.plan.lines, unit:s.plan.unit, from:{s:s.plan.from.s,a:s.plan.from.a},
+            far:{unit:s.plan.far.unit, from:s.plan.far.from, perDay:s.plan.far.perDay}};
+        }
+        if(s.ok&&s.ok.length===3) ok=s.ok.slice();
+        s.moved=true;
+      }
+      if(!plan) plan={
+        unit:(W.cfg.unit||'line'),
+        lines:linesFor(W.cfg),
         from:{s:W.cfg.from.s,a:W.cfg.from.a},
         far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay}
-      }};
+      };
+      d={ok:ok, closed:false, plan:plan};
       W.days[k]=d; save(); prune();
     }
     if(!d.ok||d.ok.length!==3) d.ok=[0,0,0];
@@ -9504,7 +9566,8 @@ function paintAyahProgress(){
     }
     var U=UNITS[pl.far.unit]||UNITS.hizb;
     var pill='<div class="wtop">'+head+'<button class="wset" id="wrSet">'+sv(P.gear,1.6)+
-      '<span>'+ar(pl.lines)+' أسطر في اليوم · بعيدة '+U.one+' كل يوم</span></button></div>';
+      '<span>'+((pl.unit&&pl.unit!=='line')?UNIT_LABEL[pl.unit]+' · '+ar(pl.lines)+' أسطر':ar(pl.lines)+' أسطر')+
+      ' في اليوم · بعيدة '+U.one+' كل يوم</span></button></div>';
     var cards=its.map(function(it,i){
       var ok=d.ok[i];
       var chip=ok?'<span class="wdone-chip">'+sv(P.check,2.6)+' تم</span>':'<span class="wcount">'+it.cnt+'</span>';
@@ -9532,9 +9595,21 @@ function paintAyahProgress(){
     if(t.closest&&t.closest('#wrSet')){ e.preventDefault(); openSettings(); return; }
   }
   function toggleDone(i){
-    var d=today(); if(d.closed) return;
+    var d=today();
+    if(d.closed){ reopen(d,i); return; }
     d.ok[i]=d.ok[i]?0:1; save(); render();
     if(d.ok.filter(Boolean).length===3){ toastIt('التلاتة تمّوا · دوسي «تم الورد»'); }
+  }
+  /* يوم مقفول واتدوس على دايرة «تم» بالغلط: العلامة تتشال واليوم يرجع مفتوح،
+     وتقدّم الخطة اللي حصل وقت الإقفال يترجع زي ما كان قبلها بالظبط */
+  function reopen(d,i){
+    var p = d.pre || {from:{s:d.plan.from.s,a:d.plan.from.a}, far:{from:d.plan.far.from}};
+    W.cfg.from={s:p.from.s,a:p.from.a};
+    W.cfg.far.from=p.far.from;
+    delete d.pre;
+    d.closed=false;
+    if(typeof i==='number') d.ok[i]=0;
+    hideDlg(); save(); render(); try{ paintChips(); }catch(e){}
   }
   function openItem(i){
     var d=today(), pl=d.plan, its=items(pl), it=its[i];
@@ -9548,6 +9623,7 @@ function paintAyahProgress(){
     if(d.closed){ showDlg(); return; }
     var done=d.ok.filter(Boolean).length;
     if(done<3){ toastIt('لسه فاضل '+ar(3-done)+' من التلاتة'); return; }
+    d.pre={from:{s:W.cfg.from.s,a:W.cfg.from.a}, far:{from:W.cfg.far.from}};
     d.closed=true; advance(d.plan); save(); render(); showDlg(); try{ paintChips(); }catch(e){}
   }
 
@@ -9571,7 +9647,7 @@ function paintAyahProgress(){
   /* ---------- settings ---------- */
   var DRAFT=null;
   function openSettings(){
-    DRAFT={lines:W.cfg.lines, from:{s:W.cfg.from.s,a:W.cfg.from.a},
+    DRAFT={lines:W.cfg.lines, unit:(W.cfg.unit||'line'), from:{s:W.cfg.from.s,a:W.cfg.from.a},
            far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay}};
     paintSettings();
   }
@@ -9582,10 +9658,17 @@ function paintAyahProgress(){
     wrap.id='wrSetWrap';
     wrap.innerHTML='<div class="wback"></div><div class="wsheetwrap"><div class="wsheet">'+
       '<div class="whandle"></div><p class="wstitle">إعدادات الورد</p>'+
-      '<div class="srow"><div><div class="slab">أسطر جديدة كل يوم</div><span class="ssub">تزيد من بكرة</span></div>'+
-        '<div class="sctl"><button class="sstep" data-step="lines" data-d="1">+</button>'+
-        '<span class="sval"><b>'+ar(D.lines)+'</b> سطر</span>'+
-        '<button class="sstep" data-step="lines" data-d="-1">−</button></div></div>'+
+      '<div class="srow"><div><div class="slab">جديد كل يوم</div><span class="ssub">تزيد من بكرة</span></div>'+
+        '<div class="sctl">'+ (D.unit==='line'
+          ? '<button class="sstep" data-step="lines" data-d="1">+</button>'+
+            '<span class="sval"><b>'+ar(D.lines)+'</b> سطر</span>'+
+            '<button class="sstep" data-step="lines" data-d="-1">−</button>'
+          : '<span class="sval"><b>'+ar(linesFor({unit:D.unit,lines:D.lines,from:D.from}))+'</b> أسطر</span>') +
+        '</div></div>'+
+      '<div class="srow"><div><div class="slab">وحدة الجديد</div><span class="ssub">سطر أو نص وجه أو وجه</span></div>'+
+        '<div class="sunit">'+ ['line','half','page'].map(function(k){
+            return '<button class="sunit-b'+(D.unit===k?' on':'')+'" data-unit="'+k+'">'+UNIT_LABEL[k]+'</button>';
+          }).join('') +'</div></div>'+
       '<div class="srow sel"><div class="srowlab"><div class="slab">أبدأ من</div></div>'+
         '<button class="sgo" data-pick="from"><b>سورة '+SURAHS[D.from.s-1]+'</b> '+sv(P.chev,1.8)+'</button></div>'+
       '<div class="srow"><div class="srowlab"><div class="slab">المراجعة القريبة</div>'+
@@ -9613,6 +9696,8 @@ function paintAyahProgress(){
         if(k==='perDay') D.far.perDay=Math.max(1,Math.min(10,D.far.perDay+dv));
         paintSettings(); return;
       }
+      var un=e.target.closest?e.target.closest('[data-unit]'):null;
+      if(un){ D.unit=un.getAttribute('data-unit'); paintSettings(); return; }
       var pk=e.target.closest?e.target.closest('[data-pick]'):null;
       if(pk){ openPick(pk.getAttribute('data-pick')); return; }
       if(e.target.closest&&e.target.closest('#wrSave')){ saveSettings(); }
@@ -9622,6 +9707,7 @@ function paintAyahProgress(){
   function saveSettings(){
     var D=DRAFT;
     W.cfg.lines=D.lines;
+    W.cfg.unit=D.unit||'line';
     W.cfg.from={s:D.from.s,a:D.from.a};
     W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
     save(); closeSettings(); render();
@@ -9690,6 +9776,7 @@ function paintAyahProgress(){
 
   document.addEventListener('mn:item',function(e){
     var k=e.detail&&e.detail.key;
+    if(k==='bm'){ var bb=document.getElementById('bmBtn'); if(bb) bb.click(); else if(typeof bmJump==='function') bmJump(); }
     if(k==='wird') open();
     if(k==='eye') eyeTap();
     if(k==='mut') mutTap();
@@ -9723,6 +9810,8 @@ function paintAyahProgress(){
     var ey=document.querySelector('.mn-chip[data-k="eye"]');
     var pb=document.getElementById('ptsmEye');
     if(ey&&pb) ey.classList.toggle('sel',pb.classList.contains('on'));
+    var bk=document.querySelector('.mn-chip[data-k="bm"]'), bmb=document.getElementById('bmBtn');
+    if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
     var mb=document.getElementById('tsMut'), tw=document.getElementById('tsWrap');
     if(mu&&mb) mu.classList.toggle('sel',mb.classList.contains('on') && !!(tw&&tw.classList.contains('open')));
