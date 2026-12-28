@@ -1768,6 +1768,57 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
+/* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
+   ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
+#wirdCard{position:absolute;inset:0;z-index:13;display:none;font-family:'UH9',system-ui,sans-serif}
+#wirdCard.on{display:block}
+#wirdCard .wc-back{position:absolute;inset:0;background:rgba(20,16,8,.34);
+  -webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+#wirdCard .wc-card{position:absolute;left:12px;right:12px;bottom:14px;border-radius:26px;
+  background:var(--bg2);border:1px solid var(--line);box-shadow:0 18px 44px rgba(40,28,10,.26);
+  padding:18px 15px 15px;color:var(--ink);text-align:center}
+#wirdCard .wc-t{font-size:15.5px;margin-bottom:5px}
+#wirdCard .wc-d{font-size:11px;color:var(--muted);margin-bottom:15px}
+#wirdCard .wc-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:13px}
+#wirdCard .wc-tab{flex:1 1 0;border:1px solid var(--line);background:var(--bg);color:var(--muted);
+  border-radius:999px;padding:10px 4px;font-family:inherit;font-size:11.5px;line-height:1;
+  display:flex;align-items:center;justify-content:center;gap:4px}
+#wirdCard .wc-tab.on{background:#CAA24A;border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px rgba(150,112,40,.22)}
+#wirdCard .wc-tab .tick{font-size:10px;opacity:.9}
+#wirdCard .wc-sec{border:1px solid var(--line);background:var(--bg);border-radius:16px;
+  padding:11px 13px;margin-bottom:13px;text-align:start;display:flex;align-items:center;gap:10px;cursor:pointer}
+#wirdCard .wc-secTx{flex:1 1 auto;min-width:0}
+#wirdCard .wc-secName{font-size:12.5px;margin-bottom:3px}
+#wirdCard .wc-secSub{font-size:10.5px;color:var(--muted)}
+#wirdCard .wc-secSt{flex:0 0 auto;font-size:10.5px;border-radius:999px;padding:5px 9px;
+  border:1px solid var(--line);color:var(--muted)}
+#wirdCard .wc-secSt.on{background:#CAA24A;border-color:transparent;color:#fff}
+#wirdCard .wc-chev{flex:0 0 auto;color:var(--muted);display:grid;place-items:center}
+#wirdCard .wc-chev svg{width:15px;height:15px;display:block}
+#wirdCard .wc-days{display:flex;gap:7px;justify-content:center;margin-bottom:12px;direction:ltr}
+#wirdCard .wc-day{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid color-mix(in srgb,var(--muted) 45%,transparent);background:var(--bg);
+  color:var(--muted);font-size:10.5px}
+#wirdCard .wc-day.on{background:#CAA24A;border-color:transparent;color:#fff}
+#wirdCard .wc-day svg{width:14px;height:14px;display:block}
+#wirdCard .wc-khatma{display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:10.5px;color:var(--muted);margin:0 2px 11px}
+#wirdCard .wc-khatma .k-lbl{color:var(--accent);opacity:.9}
+#wirdCard .wc-khatma .k-track{flex:1 1 auto;max-width:120px;height:3px;border-radius:2px;
+  background:color-mix(in srgb,var(--accent) 18%,transparent);overflow:hidden}
+#wirdCard .wc-khatma .k-track i{display:block;height:100%;min-width:3px;border-radius:2px;background:var(--accent)}
+#wirdCard .wc-stx{font-size:11px;color:var(--muted);margin-bottom:14px}
+#wirdCard .wc-cta{width:100%;border:0;border-radius:17px;padding:15px;font-family:inherit;font-size:14px;
+  background:linear-gradient(180deg,#e8cf94,#c9a24e);color:#3b2c0c;box-shadow:0 6px 16px rgba(150,112,40,.26)}
+#wirdCard .wc-cta.off{background:var(--bg);color:var(--muted);border:1px solid var(--line);box-shadow:none}
+#wirdCard .wc-note{font-size:11px;color:var(--muted);margin-top:9px}
+body:has(#wirdCard.on) #mnDock{display:none}
+/* حلقة دهبية بتبدأ تلف مع الضغط المطوّل على الداير */
+.mn-chip.wrHold::after{content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid transparent;border-top-color:#CAA24A;border-inline-start-color:#CAA24A;
+  animation:wrSpin .55s linear infinite}
+@keyframes wrSpin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1908,7 +1959,7 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.63ش</div>
+      <div class="foot">v2.69ش</div>
     </div>
   </div>
 
@@ -2003,6 +2054,26 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
   </div>
   <div class="wr-scroll"><div class="shell wird" id="wrBody"></div></div>
 </div>
+
+<div id="wirdCard" aria-hidden="true">
+  <div class="wc-back"></div>
+  <div class="wc-card" role="dialog" aria-label="الورد اليومي">
+    <div class="wc-t">الورد اليومي</div>
+    <div class="wc-d" id="wcDate"></div>
+    <div class="wc-tabs" id="wcTabs"></div>
+    <div class="wc-sec" id="wcSec">
+      <div class="wc-secTx"><div class="wc-secName" id="wcSecName"></div><div class="wc-secSub" id="wcSecSub"></div></div>
+      <span class="wc-secSt" id="wcSecSt">لسه</span>
+      <span class="wc-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 8.5 12 15 18.5"/></svg></span>
+    </div>
+    <div class="wc-days" id="wcDays"></div>
+    <div class="wc-khatma"><span class="k-lbl">الختمة</span><span class="k-track"><i id="wcKhBar" style="width:0%"></i></span><span id="wcKhTx"></span></div>
+    <div class="wc-stx" id="wcStx"></div>
+    <button class="wc-cta" id="wcCta">أتممت الورد</button>
+    <div class="wc-note" id="wcNote"></div>
+  </div>
+</div>
+
 
 <div id="search">
   <div class="sr-head">
@@ -9837,5 +9908,217 @@ function paintAyahProgress(){
 })();
 
 </script>
-</body>
+
+<script id="wirdCardJs">
+/* الكارت المختصر: بيقرا نفس بيانات ورد الحفظ (نفس localStorage) وبيلون نفسه زيها.
+   الصفحة الكبيرة بتفضل زي ما هي بالظبط، والكارت بيستخدم واجهتها الموجودة (window.__wird). */
+(function(){
+  var WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  var ORD=['','الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+  var SECS=[{t:'حفظ',i:0},{t:'ماضي قريب',i:1},{t:'ماضي بعيد',i:2}];
+  var FU={rub:{one:'ربع',count:240},hizb:{one:'حزب',count:60},juz:{one:'جزء',count:30},sura:{one:'سورة',count:114}};
+  var PAGES={rub:'RUB_PAGES',hizb:'HIZB_PAGES',juz:'JUZ_PAGES'};
+  var sel=0, shown=false, built=false, el=null;
+  function ar(n){ var x=String(n),o=''; for(var i=0;i<x.length;i++){ var c=x.charCodeAt(i); o+=(c>=48&&c<=57)?String.fromCharCode(c+1584):x.charAt(i); } return o; }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function dayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function dateLine(d){ d=d||new Date(); return WD[d.getDay()]+' '+ar(d.getDate())+' '+MO[d.getMonth()]; }
+  function arLine(n){ return n===1?'سطر':(n===2?'سطرين':(n<=10?ar(n)+' أسطر':ar(n)+' سطر')); }
+  function sn(i){ try{ return SURAHS[i-1]||''; }catch(e){ return ''; } }
+  function g(name){ try{ return (typeof window[name]!=='undefined')?window[name]:eval(name); }catch(e){ return null; } }
+  function api(){ return window.__wird||null; }
+  function daysMap(){
+    try{ var o=JSON.parse(localStorage.getItem('hifzi.wird')||'null'); return (o&&o.days)||{}; }catch(e){ return {}; }
+  }
+  function st(){ var a=api(); if(!a) return null; try{ return a.state(); }catch(e){ return null; } }
+  function pageFirstAyah(p){
+    var PA=g('PAGE_AYAHS'); if(!PA) return null;
+    var v=PA[p]; if(!v) return null;
+    var seg=String(v).split(';')[0]||'';
+    var ss=parseInt(seg.split(':')[0],10), lo=parseInt((seg.split(':')[1]||'').split('-')[0],10);
+    return (ss&&lo)?{s:ss,a:lo}:null;
+  }
+  function unitStart(k,idx){
+    var cnt=(FU[k]||FU.hizb).count;
+    idx=Math.max(0,Math.min(cnt-1,idx|0));
+    if(k==='sura') return {s:idx+1,a:1};
+    var arr=g(PAGES[k]||'HIZB_PAGES');
+    if(!arr) return {s:1,a:1};
+    return pageFirstAyah(arr[idx])||{s:1,a:1};
+  }
+  /* صياغة عدد الأيام بالعربي: يوم واحد / يومان / ٣ أيام / ١١ يومًا */
+  function daysPhrase(n){
+    if(n===1) return 'يوم واحد متتالٍ';
+    if(n===2) return 'يومان متتاليان';
+    if(n<=10) return ar(n)+' أيام متتالية';
+    return ar(n)+' يومًا متتاليًا';
+  }
+  function streakN(days,closedToday){
+    var n=0, d=new Date();
+    if(!closedToday) d.setDate(d.getDate()-1);
+    for(var i=0;i<400;i++){ var x=days[dayKey(d)]; if(!(x&&x.closed)) break; n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+  function paint(){
+    if(!el) return;
+    var S=st(); if(!S){ return; }
+    var day=S.day||{}, pl=day.plan||{}, ok=(day.ok&&day.ok.length===3)?day.ok:[0,0,0], closed=!!day.closed;
+    var s=(pl.from&&pl.from.s)||67, a=(pl.from&&pl.from.a)||1, lines=pl.lines||5;
+    var AC=g('AY_COUNT'), last=(AC&&AC[s-1])||7, to=Math.min(last,a+lines-1);
+    var dEl=document.getElementById('wcDate'); if(dEl) dEl.textContent=dateLine()+' · '+arLine(lines)+' في اليوم';
+    var tabs=document.getElementById('wcTabs');
+    if(tabs) tabs.innerHTML=SECS.map(function(x,idx){
+      return '<button class="wc-tab'+(idx===sel?' on':'')+'" data-sec="'+idx+'">'+
+        (ok[x.i]?'<span class="tick">✓</span> ':'')+x.t+'</button>';}).join('');
+    var nm='', sub='';
+    if(sel===0){ nm='سورة '+sn(s); sub='من الآية '+ar(a)+' إلى '+ar(to); }
+    else if(sel===1){
+      var ns=s-1;
+      if(ns>=1){ nm='سورة '+sn(ns); sub='السورة السابقة'; }
+      else { nm='لا توجد مراجعة قريبة'; sub='تبدأ المراجعة القريبة من أول المصحف'; }
+    } else {
+      var fk=(pl.far&&pl.far.unit)||'hizb', F=FU[fk]||FU.hizb, from=(pl.far&&pl.far.from)||0;
+      var stt=unitStart(fk,from);
+      nm='سورة '+sn(stt.s);
+      sub=(fk==='sura'?'السورة كاملة':(F.one+' '+ar(from+1)+' · من الآية '+ar(stt.a)));
+    }
+    var nEl=document.getElementById('wcSecName'), sEl=document.getElementById('wcSecSub');
+    if(nEl) nEl.textContent=nm;
+    if(sEl) sEl.textContent=sub;
+    var chip=document.getElementById('wcSecSt');
+    if(chip){ chip.textContent=ok[SECS[sel].i]?'تمّ ✓':'لم يتمّ'; chip.className='wc-secSt'+(ok[SECS[sel].i]?' on':''); }
+    /* دوائر الأيام: المكتمل دهبي بـ ✓، والنهارده برقمه */
+    var dm=daysMap(), cells='';
+    for(var i=0;i<=6;i++){
+      var dd=new Date(); dd.setDate(dd.getDate()-(6-i));
+      var x=dm[dayKey(dd)], done=!!(x&&x.closed);
+      cells+='<span class="wc-day'+(done?' on':'')+'">'+(done?'✓':ar(dd.getDate()))+'</span>';
+    }
+    var daysEl=document.getElementById('wcDays'); if(daysEl) daysEl.innerHTML=cells;
+    /* الختمة: مراجعة الماضي البعيد اللي اتعملت النهارده بتتحسب على طول */
+    var fk2=(pl.far&&pl.far.unit)||'hizb', F2=FU[fk2]||FU.hizb;
+    var farDone=(ok[2]?((pl.far&&pl.far.perDay)||1):0);
+    var doneN=Math.max(0,Math.min(F2.count,((pl.far&&pl.far.from)||0)+farDone));
+    var bar=document.getElementById('wcKhBar'); if(bar) bar.style.width=Math.round(doneN/F2.count*100)+'%';
+    var ktx=document.getElementById('wcKhTx');
+    if(ktx) ktx.textContent=F2.one+' '+ar(Math.min(F2.count,doneN+(farDone?0:1)))+' من '+ar(F2.count);
+    var n=streakN(dm,closed), ord=closed?n:n+1;
+    var stx=document.getElementById('wcStx');
+    if(stx) stx.textContent=n?(daysPhrase(n)+' · اليوم '+(ORD[ord]||ar(ord))):'لا توجد سلسلة بعد · اليوم الأول';
+    var cta=document.getElementById('wcCta');
+    if(cta){ if(closed){ cta.textContent='أتممت ورد اليوم ✓'; cta.className='wc-cta off'; }
+             else { cta.textContent='أتممت الورد'; cta.className='wc-cta'; } }
+    var noteEl=document.getElementById('wcNote');
+    if(noteEl){
+      if(closed || (ok[0]&&ok[1]&&ok[2])) noteEl.textContent='أتممت ورد اليوم';
+      else if(!ok[0]&&!(ok[1]&&ok[2])) noteEl.textContent='المتبقي: ورد الحفظ وورد المراجعة';
+      else if(!ok[0]) noteEl.textContent='المتبقي: ورد الحفظ';
+      else noteEl.textContent='المتبقي: ورد المراجعة';
+    }
+  }
+  function build(){
+    if(built) return;
+    el=document.getElementById('wirdCard'); if(!el) return;
+    built=true;
+    var sx=0, sy=0, swiping=false;
+    function swStart(x,y){ sx=x; sy=y; swiping=true; }
+    function swEnd(x,y){
+      if(!swiping) return; swiping=false;
+      var dx=x-sx, dy=y-sy;
+      if(Math.abs(dx)<40 || Math.abs(dx)<Math.abs(dy)*1.2) return;
+      sel = dx<0 ? Math.min(2,sel+1) : Math.max(0,sel-1);
+      paint();
+    }
+    el.addEventListener('touchstart',function(e){ var t=e.touches[0]; if(t) swStart(t.clientX,t.clientY); },{passive:true});
+    el.addEventListener('touchend',function(e){ var t=e.changedTouches[0]; if(t) swEnd(t.clientX,t.clientY); },{passive:true});
+    el.addEventListener('pointerdown',function(e){ if(e.pointerType!=='touch') swStart(e.clientX,e.clientY); });
+    el.addEventListener('pointerup',function(e){ if(e.pointerType!=='touch') swEnd(e.clientX,e.clientY); });
+    el.addEventListener('click',function(e){
+      var t=e.target;
+      if(t.closest('.wc-back')){ close(); return; }
+      var tab=t.closest('.wc-tab');
+      if(tab){ sel=+tab.getAttribute('data-sec'); paint(); return; }
+      if(t.closest('#wcSec')){ openSection(); return; }
+      if(t.closest('#wcCta')){
+        var S=st(); if(!S) return;
+        var d=S.day||{}, ok=d.ok||[0,0,0];
+        if(d.closed){ try{ toast('ورد اليوم مسجّل بالفعل'); }catch(err){} return; }
+        var dn=ok.filter(Boolean).length;
+        if(dn<3){
+          var nx=document.getElementById('wcNote');
+          try{ toast(nx&&nx.textContent?nx.textContent:'لم يتمّ الورد بعد'); }catch(err){}
+          return;
+        }
+        close(); var w=api(); if(w) try{ w.finish(); }catch(err){}
+        return;
+      }
+    });
+  }
+  /* الضغط على كارت الورد بيفتح صفحة القسم اللي في التاب */
+  function openSection(){
+    var S=st(); if(!S) return;
+    var day=S.day||{}, pl=day.plan||{};
+    var s=(pl.from&&pl.from.s)||67, a=(pl.from&&pl.from.a)||1, page=0;
+    if(sel===0){ page=pageOf(s,a); }
+    else if(sel===1){ var ns=s-1; if(ns>=1) page=pageOfSura(ns); }
+    else {
+      var fk=(pl.far&&pl.far.unit)||'hizb', from=(pl.far&&pl.far.from)||0;
+      var arr=g(PAGES[fk]||'HIZB_PAGES');
+      if(arr) page=arr[Math.max(0,Math.min(arr.length-1,from))]||0;
+    }
+    close();
+    if(!page){ var w=api(); if(w) try{ w.open(); }catch(err){} return; }
+    try{
+      tgOpenPage(page);
+      document.body.classList.add('reading');
+      if(window.setSectionActive) window.setSectionActive('read');
+    }catch(err){}
+  }
+  function pageOf(s,a){ try{ return pageOfAyah(s,a)||0; }catch(e){ return 0; } }
+  function pageOfSura(su){ try{ return surahStartPage(su)||0; }catch(e){ return 0; } }
+  function open(){
+    build(); if(!el) return;
+    var w=api(); if(w && w.isOpen && w.isOpen()) return;
+    paint(); el.classList.add('on'); el.setAttribute('aria-hidden','false'); shown=true;
+  }
+  function close(){ if(!el) return; el.classList.remove('on'); el.setAttribute('aria-hidden','true'); shown=false; }
+
+  /* الداير: خفيفة = الكارت، مطوّلة = الصفحة الأصلية زي ما هي */
+  function rail(){ return document.getElementById('mnRail'); }
+  function chipOf(t){ return (t&&t.closest)?t.closest('.mn-chip[data-k="wird"]'):null; }
+  var hold=null, hx=0, hy=0;
+  function stopHold(){ if(hold){ clearTimeout(hold); hold=null; } }
+  var R=rail();
+  if(R){
+    R.addEventListener('pointerdown',function(e){
+      var c=chipOf(e.target); if(!c) return;
+      hx=e.clientX; hy=e.clientY; stopHold(); c.classList.add('wrHold');
+      hold=setTimeout(function(){
+        hold=null; c.classList.remove('wrHold');
+        var stop=function(e2){ e2.stopPropagation(); e2.preventDefault(); window.removeEventListener('click',stop,true); };
+        window.addEventListener('click',stop,true);
+        setTimeout(function(){ window.removeEventListener('click',stop,true); },500);
+        close();
+        try{ document.dispatchEvent(new CustomEvent('mn:item',{detail:{key:'wird'}})); }catch(err){}
+      },480);
+    },true);
+    R.addEventListener('pointermove',function(e){
+      if(hold && (Math.abs(e.clientX-hx)>8||Math.abs(e.clientY-hy)>8)){ var c=chipOf(e.target); if(c) c.classList.remove('wrHold'); stopHold(); }
+    },true);
+    ['pointerup','pointercancel'].forEach(function(ev){
+      R.addEventListener(ev,function(){ var c=document.querySelector('.mn-chip[data-k="wird"]'); if(c) c.classList.remove('wrHold'); stopHold(); },true);
+    });
+    R.addEventListener('click',function(e){
+      var c=chipOf(e.target); if(!c) return;
+      e.preventDefault(); e.stopPropagation();
+      open();
+    },true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',build); else build();
+  window.__wirdCard={open:open,close:close,render:paint,isOpen:function(){ return shown; },sel:function(){ return sel; }};
+})();
+</script>
+
+</body></body>
 </html>
