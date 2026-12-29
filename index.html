@@ -1972,7 +1972,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.98ش</div>
+      <div class="foot">v3.00ش</div>
     </div>
   </div>
 
@@ -3515,6 +3515,7 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
       return 'player';
     }
     const tg = document.getElementById('tg');
+    if(tg && tg.classList.contains('open') && window.jumpBack && window.jumpBack()) return 'jumpback';
     if(tg && tg.classList.contains('open')){
       if(window.tgForceClose) window.tgForceClose();
       document.body.classList.remove('reading');
@@ -4586,6 +4587,7 @@ function tgOpen(s){
   if(!history.state || !history.state.tg){ try{ history.pushState({tg:1},''); }catch(e){} }
 }
 function tgForceClose(){
+  try{ if(window.jumpClear) window.jumpClear(); }catch(e){}
   /* Leaving the reader is navigation, not a stop: the recitation keeps playing,
      and a «معًا» cycle keeps advancing in the background. Only an explicit surah
      pick (openPlayer → prepareSurah) or the stop button ends it. */
@@ -10271,10 +10273,26 @@ function paintAyahProgress(){
     try{ tgOpenPage(pg); }catch(e){}
     var n = 0;
     (function wait(){
-      if(TG.page === pg && TG.k > 0){ try{ ayShow(a2); }catch(e){} return; }
+      if(TG.page === pg && TG.k > 0){ try{ ayHide(); }catch(e){} return; }   /* v3.00: she asked for no blue tint on landing */
       if(++n < 60) setTimeout(wait, 80);
     })();
   }
+  /* v2.99: a strip jump remembers the page and place she jumped from, one entry per
+     jump, so a single swipe up brings her back there and the next swipe up carries on
+     with the normal ladder (close the reader). */
+  var JSTACK = [];
+  window.jumpClear = function(){ try{ JSTACK.length = 0; }catch(e){} };
+  window.jumpBack = function(){
+    if(!JSTACK.length) return false;
+    var s = JSTACK.pop();
+    TG.surah = s.surah; TG.from = s.from; TG.to = s.to; TG.idx = s.idx; TG.cycle = s.cycle;
+    TG.page = s.page;
+    TG.hl = s.hl; TG.hlAyah = s.hlAyah;
+    try{ tgRender(); }catch(e){}
+    try{ if(TG.hl) ayPaint(); else ayHide(); }catch(e){}
+    try{ if(typeof window.mtThreadPaint === 'function') window.mtThreadPaint(); }catch(e){}
+    return true;
+  };
   /* tapping the round marker: a thin strip in the margin says where the thread goes,
      fades on its own after ~2s, and takes her there if she taps it while it is visible */
   function showTwinStrip(twin, mkEl){
@@ -10288,11 +10306,18 @@ function paintAyahProgress(){
       var vh = window.innerHeight || 844;
       var art = document.querySelector('#pgWrap img') || document.querySelector('#pgWrap canvas');
       var artR = art ? art.getBoundingClientRect() : null;
-      var top = artR ? Math.round(artR.bottom - 46) : Math.round(vh - 130);
+      /* v2.99: the strip sits on the marker's own line, just right of it, so the eye
+         joins the two; it crosses the gold frame but never covers an ayah word because
+         it lands in the gap between the lines. Near the bottom it lifts to stay clear
+         of the dock. */
+      var left = Math.round(r.right + 5);
+      var top = Math.round(r.top + r.height / 2 - 11);
+      if(artR && top + 22 > artR.bottom - 4) top = Math.round(artR.bottom - 26);
       if(top < 8) top = 8;
+      if(left + 90 > (window.innerWidth || 390)) left = Math.max(8, (window.innerWidth || 390) - 96);
       var nite = night();
       var st = document.createElement('div'); st.id = 'mtStrip';
-      st.style.cssText = 'position:fixed;left:22px;top:'+top+'px;z-index:70;padding:0 9px;height:22px;box-sizing:border-box;'
+      st.style.cssText = 'position:fixed;left:'+left+'px;top:'+top+'px;z-index:70;padding:0 9px;height:22px;box-sizing:border-box;'
         +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
         +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
         +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
@@ -10306,6 +10331,13 @@ function paintAyahProgress(){
       function go(ev){
         try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
         clearTimeout(t1); clearTimeout(t2); if(st.parentNode) st.remove();
+        try{ MT.goldTwin = twin; }catch(e){}
+        try{
+          JSTACK.push({ page:TG.page, surah:TG.surah, from:TG.from, to:TG.to, idx:TG.idx, cycle:TG.cycle,
+            hl: TG.hl ? { page:TG.hl.page, s:TG.hl.s, a:TG.hl.a, l1:TG.hl.l1, l2:TG.hl.l2 } : null,
+            hlAyah: TG.hlAyah });
+          if(JSTACK.length > 12) JSTACK.shift();
+        }catch(e){}
         openTwin(twin);
       }
       st.addEventListener('pointerup', go, true);
@@ -10324,29 +10356,36 @@ function paintAyahProgress(){
     layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:9';
     var grad = nite ? 'linear-gradient(180deg,#f6e6bd,#c9a35c 50%,#f6e6bd)' : 'linear-gradient(180deg,#b0822f,#6f4a0e 50%,#b0822f)';
     var shad = nite ? 'box-shadow:0 .5px 1px rgba(0,0,0,.5);' : 'box-shadow:0 .5px 1px rgba(120,84,30,.45);';
-    keys.forEach(function(key){
-      if(!(ix[key]||[]).length) return;
-      var twin = twinOf(key); if(!twin) return;
+    var drawn = {};
+    function drawArrow(key, twin, force){
+      if(!force && !(ix[key]||[]).length) return;
       var q = key.split(':'), boxes = ayBoxes(TG.page, +q[0], +q[1]);
       if(!boxes || !boxes.length) return;
+      drawn[key] = 1;
       var top = Math.min.apply(null, boxes.map(function(b){ return b[1]; }));
       var bot = Math.max.apply(null, boxes.map(function(b){ return b[3]; }));
-      var h = Math.max(16, (bot-top)*k - 9), w = 3, HW = 46;
+      var h = Math.max(16, (bot-top)*k - 9), HW = 46;
       var lineTop = T + top*k + 4.5, hitH = Math.max(52, h + 18), hitLeft = Math.max(0, 13.5-HW/2);
+      var isGold = !!(MT.gold === key || MT.goldTwin === key);
       var el = document.createElement('div');
       el.className = 'mt-thread';
       el.style.cssText = 'left:'+hitLeft+'px;top:'+(lineTop-(hitH-h)/2)+'px;width:'+HW+'px;height:'+hitH+'px;background:transparent';
       el.setAttribute('data-twin', twin);
+      el.setAttribute('data-key', key);
       var line = document.createElement('i');
-      line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-w/2)+'px;top:'+((hitH-h)/2)+'px;width:'+w+'px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
+      line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-1.5)+'px;top:'+((hitH-h)/2)+'px;width:3px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
       el.appendChild(line);
       var mk = document.createElement('b');
       mk.className = 'mt-mk';
       mk.style.cssText = 'position:absolute;z-index:2;left:'+(4-hitLeft)+'px;bottom:-3px;width:19px;height:19px;border-radius:50%;pointer-events:auto;'
-        +'background:linear-gradient(160deg,'+(nite?'#f2d79b 0%,#d9ae56 48%,#b8862c 100%':'#f7dd9d 0%,#dcb45c 48%,#b8862c 100%')+');'
-        +'border:1px solid '+(nite?'rgba(248,226,170,.92)':'rgba(150,108,28,.55)')+';'
-        +'box-shadow:0 0 5px rgba(226,182,86,'+(nite?'0.85':'0.72')+'),0 0 12px rgba(226,182,86,'+(nite?'0.55':'0.40')+'),0 1px 3px rgba(0,0,0,'+(nite?'0.45':'0.16')+');';
-      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(nite?'#3a2a08':'#4a3410')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        + (isGold
+            ? 'background:linear-gradient(160deg,'+(nite?'#f2d79b 0%,#d9ae56 48%,#b8862c 100%':'#f7dd9d 0%,#dcb45c 48%,#b8862c 100%')+');'
+              +'border:1px solid '+(nite?'rgba(248,226,170,.92)':'rgba(150,108,28,.55)')+';'
+              +'box-shadow:0 0 5px rgba(226,182,86,'+(nite?'0.85':'0.72')+'),0 0 12px rgba(226,182,86,'+(nite?'0.55':'0.40')+'),0 1px 3px rgba(0,0,0,'+(nite?'0.45':'0.16')+');'
+            : 'background:linear-gradient(160deg,'+(nite?'#fbf2da 0%,#efdfba 55%,#e2cda2 100%':'#fdf8ea 0%,#f6ebd0 55%,#ecd9b4 100%')+');'
+              +'border:1px solid '+(nite?'rgba(196,158,86,.55)':'rgba(176,134,52,.55)')+';'
+              +'box-shadow:0 1px 2px rgba(90,64,20,'+(nite?'0.45':'0.22')+');');
+      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(isGold ? (nite?'#3a2a08':'#4a3410') : (nite?'#8a6a2a':'#96702c'))+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       el.appendChild(mk);
       var touched = false, tX = 0, tY = 0;
       function fire(ev){
@@ -10355,8 +10394,8 @@ function paintAyahProgress(){
         setTimeout(function(){ touched = false; }, 700);
         var tg = ev && ev.target, onMk = false;
         try{ onMk = !!(tg && tg.closest && tg.closest('.mt-mk')); }catch(e){ onMk = false; }
-        if(onMk){ showTwinStrip(twin, mk); return; }
-        openTwin(twin);
+        if(onMk){ showTwinStrip(twin, mk); MT.gold = key; try{ paintThreads(); }catch(e){} return; }
+        MT.gold = key; try{ paintThreads(); }catch(e){} openTwin(twin);
       }
       el.addEventListener('pointerdown', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, true);
       el.addEventListener('pointerup', fire, true);
@@ -10373,7 +10412,17 @@ function paintAyahProgress(){
       }, {capture:true, passive:false});
       el.addEventListener('touchcancel', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, {capture:true, passive:true});
       layer.appendChild(el);
+    }
+    keys.forEach(function(key){
+      if(!(ix[key]||[]).length) return;
+      var twin = twinOf(key); if(!twin) return;
+      drawArrow(key, twin, false);
     });
+    /* the twin she jumped to keeps its own arrow gold on the page she lands on */
+    if(MT.goldTwin && !drawn[MT.goldTwin]){
+      var gt = twinOf(MT.goldTwin);
+      drawArrow(MT.goldTwin, gt || MT.goldTwin, true);
+    }
     wrap.appendChild(layer);
     paintGold();
   }
