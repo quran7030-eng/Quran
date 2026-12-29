@@ -1769,6 +1769,15 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
+#mnRail .mn-chip[data-k="mtx"] svg{stroke:url(#mtxGold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#mnRail .mn-chip[data-k="mtx"].sel{border-color:transparent;background:#CAA24A;box-shadow:0 4px 12px rgba(120,88,26,.28)}
+#mnRail .mn-chip[data-k="mtx"].sel svg{stroke:url(#mtxCream)}
+html[data-layout="night"] #mnRail .mn-chip[data-k="mtx"].sel{background:#CAA24A;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+#mtThreads .mt-thread{position:absolute;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#mtGold i{position:absolute;display:block;pointer-events:none;border-radius:0;
+  background-repeat:no-repeat;background-blend-mode:screen}
+html[data-layout="night"] #mtGold i{background-blend-mode:multiply}
+
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
 #wirdCard{position:absolute;inset:0;z-index:13;display:none;font-family:'UH9',system-ui,sans-serif}
@@ -7987,6 +7996,7 @@ function tgLayout(){
   TG.k=k; TG.imgLeft=left; TG.imgTop=(topPad-yT*k);
   if(typeof ayPaint === 'function') ayPaint();
   if(typeof mtPaint === 'function') mtPaint();
+  if(typeof window.mtThreadPaint === 'function') window.mtThreadPaint();
   if(typeof window.ptsLayout === 'function') window.ptsLayout();
 }
 window.addEventListener('resize', ()=>{ if(TG.open) tgLayout(); });
@@ -9863,7 +9873,7 @@ function paintAyahProgress(){
    وشريط أخضر ورا الكلمات المتشابهة بس، ومفيش حاجة ورا باقي السطور.
    وزخرفة رقم كل آية بتنوّر بهدوء طول ما الألوان شغالة، وبترجع عادية أول ما تتقفل. */
 (function(){
-  var MT = window.MT = {on:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
+  var MT = window.MT = {on:false, threads:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
 
   /* فهارس الكلمات المتشابهة لكل زوج آيات، محسوبة بنفس التطبيع و LCS اللي اتعملت بيهم
      المعاينات: «آية>آية=0.3.5;…» — الفهرسة على ترتيب كلمات الآية في صفحتها. */
@@ -10224,6 +10234,201 @@ function paintAyahProgress(){
     el.innerHTML = letters + bands;
     el.style.display = (letters || bands) ? 'block' : 'none';
   }
+  /* ---------- إضافة: دايرة ∞ بتشغّل الخيوط الدهبية والدهبي على الكلمة المختلفة ---------- */
+  function nmW(w){ return String(w||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,'')
+      .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A')
+      .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0629/g,'\u0647'); }
+  function lcsKeep(A,B){ var n=A.length,m=B.length,i,j;
+    var dp=[]; for(i=0;i<=n;i++){ dp.push(new Array(m+1)); for(j=0;j<=m;j++) dp[i][j]=0; }
+    for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--) dp[i][j] = (A[i]===B[j]) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
+    var keep=[]; for(i=0;i<n;i++) keep.push(false);
+    i=0;j=0; while(i<n&&j<m){ if(A[i]===B[j]){ keep[i]=true; i++; j++; } else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
+    return keep; }
+  function twinOf(key){
+    var ix = mutIndex(), gs = (ix && ix[key]) || [], any = null;
+    for(var i=0;i<gs.length;i++){
+      var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
+      var src = (MUT.data && MUT.data.s && MUT.data.s[gi]) || [];
+      var cited = src.some(function(t){ return t && t !== 'w'; });
+      var found = null;
+      grp.forEach(function(set){ set.forEach(function(r){ if(!found && r !== key) found = r; }); });
+      if(found){ if(cited) return found; if(!any) any = found; }
+    }
+    return any;
+  }
+  function wordIndex(){
+    var WB = MT.wb; if(!WB) return {};
+    if(MT.wbRef && MT.wbRefOf === WB) return MT.wbRef;
+    var ref = {};
+    Object.keys(WB).forEach(function(pg){ Object.keys(WB[pg]).forEach(function(kk){ ref[kk] = WB[pg][kk].w || []; }); });
+    MT.wbRef = ref; MT.wbRefOf = WB;
+    return ref;
+  }
+  function openTwin(ref){
+    var q = ref.split(':'), s2 = +q[0], a2 = +q[1], pg = null;
+    try{ pg = pageOfAyah(s2, a2); }catch(e){ pg = null; }
+    if(!pg) return;
+    try{ tgOpenPage(pg); }catch(e){}
+    var n = 0;
+    (function wait(){
+      if(TG.page === pg && TG.k > 0){ try{ ayShow(a2); }catch(e){} return; }
+      if(++n < 60) setTimeout(wait, 80);
+    })();
+  }
+  function paintThreads(){
+    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
+    var old = document.getElementById('mtThreads'); if(old) old.remove();
+    var oldG = document.getElementById('mtGold'); if(oldG) oldG.remove();
+    if(!MT.threads || !TG.open || !TG.k) return;
+    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintThreads(); }catch(e){} }); return; }
+    var ix = mutIndex(), keys = pgAyahKeys(TG.page) || [], k = TG.k, T = TG.imgTop, nite = night();
+    if(!ix || !keys.length) return;
+    var layer = document.createElement('div'); layer.id = 'mtThreads';
+    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:9';
+    var grad = nite ? 'linear-gradient(180deg,#f6e6bd,#c9a35c 50%,#f6e6bd)' : 'linear-gradient(180deg,#b0822f,#6f4a0e 50%,#b0822f)';
+    var shad = nite ? 'box-shadow:0 .5px 1px rgba(0,0,0,.5);' : 'box-shadow:0 .5px 1px rgba(120,84,30,.45);';
+    keys.forEach(function(key){
+      if(!(ix[key]||[]).length) return;
+      var twin = twinOf(key); if(!twin) return;
+      var q = key.split(':'), boxes = ayBoxes(TG.page, +q[0], +q[1]);
+      if(!boxes || !boxes.length) return;
+      var top = Math.min.apply(null, boxes.map(function(b){ return b[1]; }));
+      var bot = Math.max.apply(null, boxes.map(function(b){ return b[3]; }));
+      var h = Math.max(16, (bot-top)*k - 9), w = 3, HW = 46;
+      var lineTop = T + top*k + 4.5, hitH = Math.max(52, h + 18), hitLeft = Math.max(0, 13.5-HW/2);
+      var el = document.createElement('div');
+      el.className = 'mt-thread';
+      el.style.cssText = 'left:'+hitLeft+'px;top:'+(lineTop-(hitH-h)/2)+'px;width:'+HW+'px;height:'+hitH+'px;background:transparent';
+      el.setAttribute('data-twin', twin);
+      var line = document.createElement('i');
+      line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-w/2)+'px;top:'+((hitH-h)/2)+'px;width:'+w+'px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
+      el.appendChild(line);
+      var touched = false, tX = 0, tY = 0;
+      function fire(ev){
+        if(touched) return; touched = true;
+        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+        setTimeout(function(){ touched = false; }, 700);
+        openTwin(twin);
+      }
+      el.addEventListener('pointerdown', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, true);
+      el.addEventListener('pointerup', fire, true);
+      el.addEventListener('click', fire, true);
+      el.addEventListener('touchstart', function(ev){
+        var t = ev.touches[0]; if(t){ tX = t.clientX; tY = t.clientY; }
+        try{ ev.stopPropagation(); }catch(e){}
+      }, {capture:true, passive:true});
+      el.addEventListener('touchend', function(ev){
+        var t = ev.changedTouches[0];
+        var moved = t ? (Math.abs(t.clientX-tX) + Math.abs(t.clientY-tY)) : 99;
+        try{ ev.stopPropagation(); }catch(e){}
+        if(moved < 14) fire(ev);
+      }, {capture:true, passive:false});
+      el.addEventListener('touchcancel', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, {capture:true, passive:true});
+      layer.appendChild(el);
+    });
+    wrap.appendChild(layer);
+    paintGold();
+  }
+  var mtArtCache = {src:'', img:null, ready:false, err:''};
+  window.mtArtState = function(){ return JSON.stringify({src:mtArtCache.src, ready:mtArtCache.ready, err:mtArtCache.err}); };
+  function mtArt(){
+    var im = document.getElementById('tgImg'); if(!im) return null;
+    var src = im.currentSrc || im.src; if(!src) return null;
+    if(mtArtCache.src !== src){
+      mtArtCache.src = src; mtArtCache.img = null; mtArtCache.ready = false;
+      var ni = new Image(); ni.crossOrigin = 'anonymous';
+      ni.onload = function(){
+        mtArtCache.img = ni; mtArtCache.ready = true; mtArtCache.err = '';
+        mtArtCache.inkDark = true;
+        try{
+          var pc = document.createElement('canvas'); pc.width = 24; pc.height = 24;
+          var px = pc.getContext('2d', {willReadFrequently:true});
+          px.drawImage(ni, 0, 0, 24, 24);
+          var pd = px.getImageData(0, 0, 24, 24).data, sum = 0;
+          for(var q=0;q<pd.length;q+=4){ sum += (0.299*pd[q] + 0.587*pd[q+1] + 0.114*pd[q+2]) / 255; }
+          mtArtCache.inkDark = (sum / (pd.length/4)) > 0.5;
+        }catch(e){}
+        try{ paintGold(); }catch(e){ mtArtCache.err = 'repaint '+e.message; }
+      };
+      ni.onerror = function(){ mtArtCache.err = 'load failed'; };
+      ni.src = src;
+      return null;
+    }
+    return mtArtCache.ready ? mtArtCache.img : null;
+  }
+  /* deep gold with a polished sheen down each stroke: a glint at the top, dark in the belly,
+     a warmer gold at the foot, so the letters read as polished metal rather than flat colour */
+  var MT_GOLD = [[247,226,172],[214,170,86],[160,110,26],[126,86,14],[176,124,34]];
+  function mtGoldAt(t){
+    var n = MT_GOLD.length - 1, f = Math.max(0, Math.min(0.9999, t)) * n, i = Math.floor(f), u = f - i;
+    var a = MT_GOLD[i], b = MT_GOLD[Math.min(n, i+1)];
+    return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
+  }
+  /* The mushaf page is printed art, so the only way to colour the word itself is to take the
+     page's own pixels for that word and keep the ink, in gold. Paper turns transparent, the
+     strokes keep the gold, so nothing at all sits behind the word. */
+  function paintWordGold(x0, y0, x1, y1, nite){
+    var imgEl = document.getElementById('tgImg'); if(!imgEl) return null;
+    var iw = imgEl.getBoundingClientRect().width; if(!iw) return null;
+    var art = mtArt(); if(!art) return null;
+    var sc = art.naturalWidth / iw;
+    var w = Math.max(1, x1-x0), h = Math.max(1, y1-y0);
+    var dpr = Math.min(3, window.devicePixelRatio || 2);
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w*dpr)); cv.height = Math.max(1, Math.round(h*dpr));
+    cv.style.cssText = 'position:absolute;left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px;pointer-events:none';
+    var cx = cv.getContext('2d', {willReadFrequently:true}); if(!cx) return null;
+    try{
+      cx.drawImage(art, (x0-TG.imgLeft)*sc, (y0-TG.imgTop)*sc, w*sc, h*sc, 0, 0, cv.width, cv.height);
+      var id = cx.getImageData(0, 0, cv.width, cv.height), d = id.data, W = cv.width;
+      for(var i=0;i<d.length;i+=4){
+        var L = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255;
+        var a = mtArtCache.inkDark ? (1 - L) : L;
+        a = (a - 0.20) / 0.58;
+        if(a <= 0){ d[i+3] = 0; continue; }
+        if(a > 1) a = 1;
+        var g = mtGoldAt(Math.floor((i/4) / W) / cv.height);
+        if(nite){ g = [Math.min(255,g[0]+12), Math.min(255,g[1]+9), Math.min(255,g[2]+4)]; }
+        d[i] = g[0]; d[i+1] = g[1]; d[i+2] = g[2]; d[i+3] = Math.round(255*a);
+      }
+      cx.putImageData(id, 0, 0);
+    }catch(e){ return null; }
+    return cv;
+  }
+  function paintGold(){
+    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
+    var old = document.getElementById('mtGold'); if(old) old.remove();
+    if(!MT.threads || !TG.open || !TG.k) return;
+    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintGold(); }catch(e){} }); return; }
+    var WB = MT.wb, p = TG.page, W = WB && WB[String(p)]; if(!W) return;
+    var imgP = document.getElementById('tgImg');
+    if(imgP && (!imgP.complete || !imgP.naturalWidth)){ imgP.addEventListener('load', function(){ try{ paintGold(); }catch(e){} }, {once:true}); return; }
+    var ref = wordIndex();
+    var k = TG.k, crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], xL = inkX[0], nite = night();
+    var layer = document.createElement('div'); layer.id = 'mtGold';
+    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:8';
+    Object.keys(W).forEach(function(key){
+      var w = W[key]; if(!w || !w.r) return;
+      var twin = twinOf(key); if(!twin) return;
+      var other = ref[twin]; if(!other || !other.length) return;
+      var mine = (w.w || []).map(nmW);
+      if(!mine.length) return;
+      var keep = lcsKeep(mine, other.map(nmW));
+      var dN = 0; keep.forEach(function(v){ if(!v) dN++; });
+      if(dN / mine.length > 0.5) return;
+      w.r.forEach(function(r, i){
+        if(keep[i]) return;
+        var x0 = (r[0]-xL)*k, y0 = (r[1]-yT)*k, x1 = (r[2]-xL)*k, y1 = (r[3]-yT)*k;
+        var el = paintWordGold(x0, y0, x1, y1, nite);
+        if(!el) return;
+        layer.appendChild(el);
+      });
+    });
+    wrap.appendChild(layer);
+  }
+  window.mtThreads = function(on){ MT.threads = !!on; try{ paintThreads(); }catch(e){} };
+  window.mtThreadPaint = function(){ try{ paintThreads(); }catch(e){} };
+  window.mtGoldPaint = function(){ try{ paintGold(); }catch(e){} };
   window.mtPaint = paint;
 
   var b = document.getElementById('tsCol');
@@ -10282,6 +10487,10 @@ function paintAyahProgress(){
 })();
 </script>
 
+<svg id="mnDefs" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden;pointer-events:none"><defs>
+<linearGradient id="mtxGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CE"/><stop offset="0.28" stop-color="#F2CE8C"/><stop offset="0.55" stop-color="#C39330"/><stop offset="0.78" stop-color="#E9C57A"/><stop offset="1" stop-color="#9E701C"/></linearGradient>
+<linearGradient id="mtxCream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.22" stop-color="#FFF3D2"/><stop offset="0.50" stop-color="#DCC189"/><stop offset="0.72" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CDB075"/></linearGradient>
+</defs></svg>
 <div id="mnDock" data-mode="list">
   <div id="mnRail" role="menu" aria-label="إضافات"></div>
   <button id="mnBtn" type="button" aria-label="إضافات" aria-expanded="false" aria-haspopup="menu">
@@ -10300,10 +10509,11 @@ function paintAyahProgress(){
     eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
     mic:'<rect x="9" y="3.2" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/>',
     mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
+    mtx:'<path d="M12 12C10.1 9.3 8.1 8 6.1 8a4 4 0 1 0 0 8c2 0 4-1.3 5.9-4"/><path d="M12 12c1.9 2.7 3.9 4 5.9 4a4 4 0 0 0 0-8c-2 0-4 1.3-5.9 4"/>',
   };
-  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mut','متشابهات'],['bm','العلامة']];
+  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mtx','الخيوط الدهبية'],['mut','متشابهات'],['bm','العلامة']];
   rail.innerHTML=ITEMS.map(function(it){
-    var mc=(it[0]==='mut')?' mn-mut':'';
+    var mc=(it[0]==='mut'||it[0]==='mtx')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
       ICON[it[0]]+'</svg></button>';
@@ -10768,6 +10978,7 @@ function paintAyahProgress(){
     if(k==='wird') open();
     if(k==='eye') eyeTap();
     if(k==='mut') colTap();
+    if(k==='mtx'){ try{ window.mtThreads(!(window.MT&&MT.threads)); }catch(e){} paintChips(); }
   });
   /* العين: نفس زر التسميع اللي على الصفحة، بيفتح قراءة لو الصفحة مش مفتوحة */
   function eyeTap(){
@@ -10808,6 +11019,8 @@ function paintAyahProgress(){
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
     if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
+    var mx=document.querySelector('.mn-chip[data-k="mtx"]');
+    if(mx) mx.classList.toggle('sel', !!(window.MT && MT.threads));
   }
   function watchChips(){
     paintChips();
