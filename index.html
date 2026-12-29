@@ -1972,7 +1972,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.90ش</div>
+      <div class="foot">v2.98ش</div>
     </div>
   </div>
 
@@ -10282,19 +10282,21 @@ function paintAyahProgress(){
       var oldS = document.getElementById('mtStrip'); if(oldS) oldS.remove();
       var q = String(twin || '').split(':'); if(q.length < 2) return;
       var s2 = +q[0], a2 = q[1], nm = '';
-      try{ if(s2 !== +TG.surah){ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; } }catch(e){}
+      try{ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; }catch(e){}
       var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
       var r = mkEl.getBoundingClientRect();
-      var top = r.bottom + 2, vh = window.innerHeight || 844;
-      if(top + 78 > vh - 8) top = Math.max(8, vh - 86);
+      var vh = window.innerHeight || 844;
+      var art = document.querySelector('#pgWrap img') || document.querySelector('#pgWrap canvas');
+      var artR = art ? art.getBoundingClientRect() : null;
+      var top = artR ? Math.round(artR.bottom - 46) : Math.round(vh - 130);
+      if(top < 8) top = 8;
       var nite = night();
       var st = document.createElement('div'); st.id = 'mtStrip';
-      st.style.cssText = 'position:fixed;left:22px;top:'+top+'px;width:76px;height:22px;z-index:70;'
-        +'transform-origin:top left;transform:rotate(90deg);'
+      st.style.cssText = 'position:fixed;left:22px;top:'+top+'px;z-index:70;padding:0 9px;height:22px;box-sizing:border-box;'
         +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
         +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
         +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
-        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:0 8px 8px 0;'
+        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:11px;'
         +'opacity:0;transition:opacity .18s ease;';
       st.textContent = txt;
       document.body.appendChild(st);
@@ -10341,10 +10343,10 @@ function paintAyahProgress(){
       var mk = document.createElement('b');
       mk.className = 'mt-mk';
       mk.style.cssText = 'position:absolute;z-index:2;left:'+(4-hitLeft)+'px;bottom:-3px;width:19px;height:19px;border-radius:50%;pointer-events:auto;'
-        +'background:'+(nite?'#1b2320':'#fffaf0')+';'
-        +'border:1.4px solid '+(nite?'rgba(226,196,137,.85)':'rgba(168,124,36,.75)')+';'
-        +'box-shadow:0 1px 4px rgba(0,0,0,'+(nite?'0.5':'0.18')+'),0 0 0 3px '+(nite?'rgba(226,196,137,.13)':'rgba(201,162,90,.14)')+';';
-      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(nite?'#E2C489':'#A87C24')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        +'background:linear-gradient(160deg,'+(nite?'#f2d79b 0%,#d9ae56 48%,#b8862c 100%':'#f7dd9d 0%,#dcb45c 48%,#b8862c 100%')+');'
+        +'border:1px solid '+(nite?'rgba(248,226,170,.92)':'rgba(150,108,28,.55)')+';'
+        +'box-shadow:0 0 5px rgba(226,182,86,'+(nite?'0.85':'0.72')+'),0 0 12px rgba(226,182,86,'+(nite?'0.55':'0.40')+'),0 1px 3px rgba(0,0,0,'+(nite?'0.45':'0.16')+');';
+      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(nite?'#3a2a08':'#4a3410')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       el.appendChild(mk);
       var touched = false, tX = 0, tY = 0;
       function fire(ev){
@@ -10562,7 +10564,7 @@ function paintAyahProgress(){
     var mc=(it[0]==='mut'||it[0]==='mtx')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
-      ICON[it[0]]+'</svg></button>';
+      (it[0]==='mtx' ? '<g transform="translate(12 12) scale(0.78) translate(-12 -12)">'+ICON[it[0]]+'</g>' : ICON[it[0]])+'</svg></button>';
   }).join('');
   var open=false;
   function setOpen(v){
@@ -11361,6 +11363,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   var layer=null, rulesEl=null, coversEl=null, glowEl=null, toastEl=null, toastT=null;
   var on=false, page=0, rows=[], words=[], orns=[], idx=0, stuck=false;
   var rec=null, finals='', interim='', tokPos=0, turnT=null, autoTurn=false, built=false;
+  var miss=0, stuckAt=0, lastHeard=0, tick=null, restarts=0, gotRes=false;
   var wbCache=null, wbP=null;
 
   /* ---------- نص ---------- */
@@ -11394,13 +11397,17 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   }
   /* الكلمة اللي سمعها المتصفح والكلمة المطبوعة: نفس الكلمة بفارق حرف أو حرفين في الرسم
      العثماني (الصلوة/الصلاة)، لكن مش أي كلمة قريبة من أي كلمة */
+  /* v2.98: الرسم العثماني مش زي اللي المتصفح بيكتبه — «ظُلُمَٰتٍ» مطبوعة «ظلمت» والمنطوق «ظلمات».
+     العتبة بقت على طول الكلمة مش على تطابق تام، وأول حرف لازم يتفق عشان ما تتقبلش كلمة غريبة. */
   function same(a,b){
     if(!a||!b) return false;
     if(a===b) return true;
-    var L=Math.max(a.length,b.length), d=dist(a,b);
-    if(L>=10 && d<=2) return true;
-    if(L>=6 && d<=1) return true;
-    return false;
+    var la=a.length, lb=b.length, L=Math.max(la,lb), d=dist(a,b);
+    if(a.charAt(0)!==b.charAt(0)) return false;
+    if(L<=3) return false;
+    if(L<=5) return d<=1;
+    if(L<=8) return d<=2;
+    return d<=3;
   }
 
   function toast(t){
@@ -11606,20 +11613,22 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   }
 
   /* ---------- قراءة الكلام ---------- */
+  /* v2.98: توكن مش مطابق بيتشال لوحده وباقي الجملة بتكمل — قبل كده كان بيرمي الجملة كلها
+     ويقف عند أول كلمة، فالصفحة ما كانتش بتتفتح خالص. وفيه بحث بكلمة لقدام لو ساب كلمة. */
   function scan(){
     if(!on) return;
     var toks=nrm(finals+' '+interim).split(' ').filter(Boolean);
     if(tokPos>toks.length) tokPos=toks.length;
-    while(idx<words.length && tokPos<toks.length){
+    var guard=0;
+    while(idx<words.length && tokPos<toks.length && guard++<600){
       if(words[idx].silent){ idx++; continue; }
       var t=toks[tokPos];
-      if(same(t,words[idx].n)){ tokPos++; idx++; stuck=false; paint(); continue; }
+      if(same(t,words[idx].n)){ tokPos++; idx++; miss=0; stuck=false; paint(); continue; }
       if(idx>0 && same(t,words[idx-1].n)){ tokPos++; continue; }
       if(idx>1 && same(t,words[idx-2].n)){ tokPos++; continue; }
-      /* مش الكلمة اللي عليها الدور: مكانها ينوّر والصفحة تستنى */
-      if(!stuck){ stuck=true; paintGlow(); }
-      tokPos=toks.length;
-      break;
+      if(idx+1<words.length && same(t,words[idx+1].n)){ idx++; tokPos++; miss=0; stuck=false; paint(); continue; }
+      tokPos++; miss++;
+      if(miss>=3 && !stuck){ stuck=true; stuckAt=Date.now(); paintGlow(); }
     }
     while(idx<words.length && words[idx].silent) idx++;
     if(idx>=words.length && words.length) donePage();
@@ -11658,6 +11667,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
     try{ rec=new SR(); }catch(e){ return false; }
     rec.lang='ar-SA'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
     rec.onresult=function(e){
+      gotRes=true; restarts=0; lastHeard=Date.now();
       var f='', it='';
       for(var i=e.resultIndex;i<e.results.length;i++){
         var res=e.results[i];
@@ -11672,14 +11682,38 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
       var er=e&&e.error;
       if(er==='not-allowed'||er==='service-not-allowed'){
         toast('محتاجة إذن المايك عشان التسميع بالصوت يشتغل.'); stop();
+      } else if(er==='audio-capture'){
+        toast('مش لاقي المايك — يمكن تطبيق تاني شغال عليه.'); stop();
       } else if(er==='network'){
         toast('التسميع بالصوت محتاج نت.');
       }
     };
-    rec.onend=function(){ if(on&&rec){ try{ rec.start(); }catch(e){} } };
+    /* v2.98: إعادة التشغيل مسموحة ٣ مرات من غير أي نتيجة، وبعدها بنقف برسالة
+       بدل ما يفضل يعيد ويعلق للأبد */
+    rec.onend=function(){
+      if(!on||!rec) return;
+      if(!gotRes) restarts++; else restarts=0;
+      gotRes=false;
+      if(restarts>=3){ toast('التسميع بالصوت وقف — جرّبي تاني.'); stop(); return; }
+      try{ rec.start(); }catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); stop(); }
+    };
     try{ rec.start(); }
     catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); return false; }
     return true;
+  }
+  /* v2.98: مؤقّت الحارس — تخطي الكلمة العالقة بعد ٥ ثواني، ووقف عند صمت ٢٠ ثانية،
+     ووقف أول ما تسيب شاشة القراءة (المايك ما يفضلش مفتوح وهو مخفي) */
+  function tickStart(){
+    if(tick) clearInterval(tick);
+    lastHeard=Date.now();
+    tick=setInterval(function(){
+      if(!on) return;
+      var now=Date.now();
+      var tgEl=document.getElementById('tg');
+      if(!tgEl||!tgEl.classList.contains('open')){ stop(); return; }
+      if(stuck && now-stuckAt>5000){ idx++; miss=0; stuck=false; paint(); lastHeard=now; return; }
+      if(now-lastHeard>20000){ toast('مفيش صوت من ٢٠ ثانية — وقفت التسميع.'); stop(); }
+    },1000);
   }
   function start(){
     if(on) return;
@@ -11705,10 +11739,12 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
     micSel(true);
     build(false);
     setTimeout(function(){ if(on) startRec(); },120);
+    tickStart();
   }
   function stop(){
     if(!on) return;
     on=false; stuck=false; built=false;
+    if(tick){ clearInterval(tick); tick=null; }
     clearTimeout(turnT); turnT=null;
     if(rec){
       try{ rec.onend=null; rec.onresult=null; rec.onerror=null; rec.abort(); }catch(e){}
