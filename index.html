@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.99ش</div>
+      <div class="foot">v2.100ش</div>
     </div>
   </div>
 
@@ -4892,7 +4892,10 @@ function hlTick(){
     const cur = TG.list[TG.idx], nx = TG.list[TG.idx+1];
     const si = tgSegOf(cur);
     const endT = (si >= 0) ? TG.pcm.t0[si+1] : null;
-    if(endT != null && (audio.currentTime || 0) >= endT - 0.02){
+    if(endT != null && (audio.currentTime || 0) >= endT - 0.005){
+      /* the next ayah is already the next thing in the stream, so nothing is touched: the
+         card moves and the recitation carries straight on into it */
+      if(nx != null && nx === TG.list[TG.idx] + 1){ TG.idx++; tgCardOnly(nx); return; }
       if(nx != null){ TG.idx++; tgPlayIndex(); return; }
       /* the list stops here but the surah does not: the same rule tgNext already applies */
       tgNext(); return;
@@ -4974,19 +4977,23 @@ function tgSegOf(a){
   if(!p) return -1;
   return (p.bas ? 1 : 0) + (a - 1);
 }
-async function tgPlayIndex(){
-  const a = TG.list[TG.idx];
-  TG.clip = false;                 /* any new ayah play cancels a clip that was interrupted */
-  /* the box must be on screen for the ayah's first word, not after the audio has buffered:
-     paint it before anything is fetched or played, so the old ayah's box never lingers */
+/* moving the card to the ayah that is already playing: no seek, no play, nothing touches the
+   sound - the stream runs on by itself, so nothing can repeat or stop at the boundary */
+function tgCardOnly(a){
+  TG.clip = false;
   TG.hlAyah = a;
   ayHide();
   if(!TG.parked) tgFollowAyah(TG.pSurah || TG.surah, a);
   setTimeout(function(){ if(TG.list[TG.idx]===a) ayShow(a); }, 70);
   hlTick();
-  $('#tgCycle').textContent = TG.rep > 0
+  const c = $('#tgCycle');
+  if(c) c.textContent = TG.rep > 0
     ? ('الآية ' + arDigits(a) + ' — المرة ' + (TG.cycle+1) + ' من ' + TG.rep)
     : ('الآية ' + arDigits(a) + ' — مرة واحدة');
+}
+async function tgPlayIndex(){
+  const a = TG.list[TG.idx];
+  tgCardOnly(a);
   /* one WAV for the whole surah: the ayah is reached by a seek inside it, so nothing is
      fetched, nothing is swapped and the recitation never stops between ayahs */
   const pcm = await tgPcm();
@@ -5012,6 +5019,15 @@ async function tgPlayIndex(){
       });
       TG.clip = false;
       if(!TG.playing || TG.list[TG.idx] !== a) return;
+      /* the basmala runs straight into ayah 1 in the same stream: no seek, so the first
+         syllable of the ayah cannot be played twice */
+      if(si === 1 && (audio.currentTime || 0) >= pcm.t0[1] - 0.02){
+        TG.playing = true;
+        updateMediaSession();
+        $('#tgPlay').classList.add('on');
+        hlTick();
+        return;
+      }
     }
     seekTo(pcm.t0[si]);
     try{ await audio.play(); }
