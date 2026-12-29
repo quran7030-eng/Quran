@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.100ش</div>
+      <div class="foot">v2.101ش</div>
     </div>
   </div>
 
@@ -3950,6 +3950,7 @@ async function loadSaved(n){
     }
   }
   if(!rec || !rec.blob) return;
+  try{ ayFixTrimmed(rid, n, rec); }catch(e){}
   if(S.surah!==n || S.reciter!==rid) return;
   if(rec.zip || rec.ayah){
     try{
@@ -4087,6 +4088,7 @@ async function downloadAyahSet(rid, n){
   const back = await idbGet(keyOf(rid,n));
   if(!back || !back.blob || !back.blob.size) throw new Error('not stored');
   S.saved.add(keyOf(rid,n));
+  setTimeout(function(){ try{ ayWarm(rid, n); }catch(e){} }, 1200);
   badDel(keyOf(rid,n));
   S.sizes[keyOf(rid,n)] = blob.size;
   S.busy = null; refreshRows();
@@ -4249,6 +4251,15 @@ document.addEventListener('click', function(e){
 $('#playBtn').addEventListener('click', async ()=>{
   const want = S.sel || S.surah;
   if(!want) return;
+  /* the surah is still being prepared: the tap is remembered and the sound starts the moment
+     it is ready, instead of playing the previous source and restarting on the swap */
+  if(window.AY && AY.building){
+    AY.pendingPlay = true;
+    if(AY.prepT) clearTimeout(AY.prepT);
+    /* quiet: nothing is said unless the wait is long enough to notice */
+    AY.prepT = setTimeout(function(){ try{ toast('بجهّز الصوت…'); }catch(e){} }, 400);
+    return;
+  }
   if(!isSaved(S.reciter,want)){ toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت'); return; }
   if(window.AY && AY.on && S.surah===want && AY.rid===S.reciter){
     if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
@@ -4328,6 +4339,8 @@ audio.addEventListener('ended', ()=>{
 });
 
 S.loop = false;   /* like the repeat count, the loop starts off and is hers to set by hand */
+/* prepare the surah she was on while nothing is happening, so play is instant */
+setTimeout(function(){ try{ if(S.surah && ayWarm) ayWarm(S.reciter, S.surah); }catch(e){} }, 3000);
 function paintLoop(){
   const b = $('#loopBtn'); if(!b) return;
   b.classList.toggle('on', !!S.loop);
@@ -8617,7 +8630,8 @@ function ayStripId3(u8){
    as one WAV: there is no join at all, every ayah is decoded on its own, and the element
    still plays a single continuous source with one timeline. */
 var AY_AC = null;
-var AY_WAV_CAP = 20*60;      /* above half an hour of audio the PCM would be too heavy for a phone */
+var AY_WAV_CAP = 20*60;
+var AY_WAVC = {};              /* the built surah, kept so a second open starts at once */      /* above half an hour of audio the PCM would be too heavy for a phone */
 function ayAC(){
   if(!AY_AC){ try{ AY_AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AY_AC = null; } }
   return AY_AC;
@@ -8632,23 +8646,32 @@ async function ayWavFromBuffers(raws){
   if(!ac) return null;
   const chunks = [], t0 = [], dur = [];
   let total = 0, sr = 44100;
-  for(let i=0;i<raws.length;i++){
-    const raw = ayStripId3(new Uint8Array(raws[i])).buffer;
-    const ab = await new Promise(function(res, rej){
-      try{ ac.decodeAudioData(raw, res, function(){ rej(new Error('decode')); }); }catch(e){ rej(e); }
-    });
-    if(!ab || !ab.length) return null;
-    sr = ab.sampleRate;
-    const ch = ab.getChannelData(0);
-    const out = new Int16Array(ch.length);
-    for(let k=0;k<ch.length;k++){
-      let v = ch[k];
-      if(v > 1) v = 1; else if(v < -1) v = -1;
-      out[k] = v < 0 ? (v * 0x8000) : (v * 0x7FFF);
+  /* four at a time: the whole surah is decoded in a fraction of the sequential time without
+     holding every decoded buffer at once, so the first sound is not a second late */
+  const BATCH = 4;
+  for(let b=0;b<raws.length;b+=BATCH){
+    const slice = raws.slice(b, b+BATCH);
+    const bufs = await Promise.all(slice.map(function(r){
+      const raw = ayStripId3(new Uint8Array(r)).buffer;
+      return new Promise(function(res, rej){
+        try{ ac.decodeAudioData(raw, res, function(){ rej(new Error('decode')); }); }catch(e){ rej(e); }
+      });
+    }));
+    for(let i=0;i<bufs.length;i++){
+      const ab = bufs[i];
+      if(!ab || !ab.length) return null;
+      sr = ab.sampleRate;
+      const ch = ab.getChannelData(0);
+      const out = new Int16Array(ch.length);
+      for(let k=0;k<ch.length;k++){
+        let v = ch[k];
+        if(v > 1) v = 1; else if(v < -1) v = -1;
+        out[k] = v < 0 ? (v * 0x8000) : (v * 0x7FFF);
+      }
+      t0.push(total / sr); dur.push(ch.length / sr);
+      chunks.push(out);
+      total += ch.length;
     }
-    t0.push(total / sr); dur.push(ch.length / sr);
-    chunks.push(out);
-    total += ch.length;
   }
   const hdr = new ArrayBuffer(44), dv = new DataView(hdr);
   const ws = function(o, t){ for(let i=0;i<t.length;i++) dv.setUint8(o+i, t.charCodeAt(i)); };
@@ -8685,6 +8708,55 @@ async function ayGlueZip(blob, byNum, cnt){
   if(!parts.length) return null;
   return {blob: new Blob(parts, {type:'audio/mpeg'}), byNum: out};
 }
+/* the surah is prepared ahead of time, so pressing play does not wait in silence for the
+   decode: warmed right after a download and once at start-up for the surah she was on */
+async function ayWarm(rid, n){
+  const wkey = rid + '/' + n;
+  if(AY_WAVC[wkey]) return;
+  const cnt = AY_COUNT[n-1] || 0;
+  if(!cnt) return;
+  let rec = null;
+  try{ rec = await idbGet(keyOf(rid, n)); }catch(e){ return; }
+  if(!rec || !rec.blob || !rec.index) return;
+  if(Math.round((rec.blob.size || 0) * 8 / 128000) > AY_WAV_CAP) return;
+  const byNum = {};
+  rec.index.forEach(function(e){ byNum[e.k] = {off:e.off, size:e.size}; });
+  if(!byNum[1]) return;
+  const segs = [];
+  if(byNum[0]) segs.push(byNum[0]);
+  for(let i=1;i<=cnt;i++){ if(!byNum[i]) return; segs.push(byNum[i]); }
+  try{
+    const w = await ayWavFromParts(rec.blob, segs);
+    if(w && !AY_WAVC[wkey]){ w.url = URL.createObjectURL(w.blob); AY_WAVC[wkey] = w; }
+  }catch(e){}
+}
+/* v2.97 rebuilt stored surahs with the last two frames of every part cut away and marked the
+   record. Those bytes are gone, so the only repair is one fresh download - and only where it
+   costs her nothing: on wi-fi and never in data saver. Otherwise the record is left alone with
+   the reason written on it, so it can be repaired later. */
+var AY_FIXING = {};
+async function ayFixTrimmed(rid, n, rec){
+  if(!rec || rec.trimv !== 1) return;
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection || {};
+  const wifi = (c.type === 'wifi');
+  const saver = !!c.saveData;
+  if(!wifi || saver){
+    try{
+      rec.fixWhy = wifi ? 'saver' : 'not-wifi';
+      rec.fixAt = Date.now();
+      idbPut(keyOf(rid, n), rec);
+    }catch(e){}
+    return;
+  }
+  const k = rid + '/' + n;
+  if(AY_FIXING[k]) return;
+  AY_FIXING[k] = true;
+  try{ await downloadAyahSet(rid, n); }catch(e){}
+  AY_FIXING[k] = false;
+  try{ delete AY_WAVC[k]; }catch(e){}
+}
+window.ayFixTrimmed = ayFixTrimmed;
+window.ayWarm = ayWarm;
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -8760,36 +8832,77 @@ async function aySetup(rid, n, rec){
   }
   if(AY.cont){
     const segs = (AY.bas ? [AY.bas] : []).concat(list);
-    const t0 = [], dur = [];
-    let t = 0;
-    for(let i=0;i<segs.length;i++){
-      let d = 0;
-      try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
-      t0.push(t); dur.push(d); t += d;
+    const wkey = rid + '/' + n;
+    /* already built for this surah: straight to the sound, nothing is measured again */
+    let cached = AY_WAVC[wkey] || null;
+    if(cached){
+      AY.wav = true;
+      AY.segs = segs; AY.t0 = cached.t0; AY.dur = cached.dur; AY.total = cached.total; AY.segIx = null;
+      if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
+      AY.url = cached.url;
+      S.blobUrl = AY.url;
+      if(audio.src !== AY.url) audio.src = AY.url;   /* the same prepared copy: no reload */
+      if(AY.pendingPlay){
+        AY.pendingPlay = false;
+        if(AY.prepT){ clearTimeout(AY.prepT); AY.prepT = 0; }
+        try{ audio.currentTime = 0; }catch(e){}
+        try{ await audio.play(); }catch(e){}
+      }
+      ayCardBuild();
+      if(!AY.raf) AY.raf = requestAnimationFrame(ayFrame);
+      return true;
     }
-    if(t > 0){
+    /* the length only decides the cap here; the exact timeline comes from the decoded WAV,
+       so the per-part scan is skipped and the first sound is not held back by it */
+    const t = Math.round((srcBlob.size || 0) * 8 / 128000);
+    const t0 = [], dur = [];
+    if(t <= 0 || t > AY_WAV_CAP){
+      let tt = 0;
+      for(let i=0;i<segs.length;i++){
+        let d = 0;
+        try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+        t0.push(tt); dur.push(d); tt += d;
+      }
+    }
+    {
       /* one WAV for the whole surah: no join exists, so there is nothing to click or repeat.
          A very long surah is left on the MP3 stream, because the PCM would not fit a phone. */
       let usedWav = null;
-      if(t <= AY_WAV_CAP){
-        try{ usedWav = await ayWavFromParts(srcBlob, segs); }catch(e){ usedWav = null; }
+      if(t > 0 && t <= AY_WAV_CAP){
+        usedWav = AY_WAVC[wkey] || null;
+        if(!usedWav){
+          AY.building = true;
+          try{ usedWav = await ayWavFromParts(srcBlob, segs); }catch(e){ usedWav = null; }
+          AY.building = false;
+          if(usedWav){ usedWav.url = URL.createObjectURL(usedWav.blob); AY_WAVC[wkey] = usedWav; }
+        }
       }
       if(usedWav){
         AY.wav = true;
         AY.segs = segs; AY.t0 = usedWav.t0; AY.dur = usedWav.dur; AY.total = usedWav.total; AY.segIx = null;
         if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
-        AY.url = URL.createObjectURL(usedWav.blob);
+        AY.url = usedWav.url || URL.createObjectURL(usedWav.blob);
         S.blobUrl = AY.url;
-        audio.src = AY.url;
+        if(audio.src !== AY.url) audio.src = AY.url;
+        /* a play asked for while the surah was still being built starts now, from its first
+           word, instead of the element playing the previous source and restarting on the swap */
+        if(AY.pendingPlay){
+          AY.pendingPlay = false;
+          if(AY.prepT){ clearTimeout(AY.prepT); AY.prepT = 0; }
+          try{ audio.currentTime = 0; }catch(e){}
+          try{ await audio.play(); }catch(e){}
+        }
       }else{
         AY.wav = false;
-        AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
+        const tt = t0.length ? (t0[t0.length-1] + (dur[dur.length-1] || 0)) : 0;
+        AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = tt; AY.segIx = null;
         if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
         AY.url = URL.createObjectURL(srcBlob);
         S.blobUrl = AY.url;
         audio.src = AY.url;
+        if(!(tt > 0)) AY.cont = false;
       }
-    }else{ AY.cont = false; }
+    }
   }
   ayCardBuild();
   if(!AY.cont) await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
