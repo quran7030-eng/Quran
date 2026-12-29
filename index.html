@@ -1972,7 +1972,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.00ش</div>
+      <div class="foot">v3.01ش</div>
     </div>
   </div>
 
@@ -8361,7 +8361,7 @@ async function ayZipIndex(blob){
   const tail = await blob.slice(blob.size-tailLen).arrayBuffer();
   const u8 = new Uint8Array(tail), dv = new DataView(tail);
   let eocd = -1;
-  for(let i=tail.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
+  for(let i=u8.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
   if(eocd<0) return [];
   const count = dv.getUint16(eocd+10, true);
   const cdSize = dv.getUint32(eocd+12, true);
@@ -8425,6 +8425,42 @@ function aySegDur(buf){
   }
   return d;
 }
+/* v3.01: a zip set (one mp3 per ayah) is glued into one stream before it reaches the element.
+   Swapping audio.src at every ayah end cut the output and made the metallic tick she heard;
+   with one stream the boundaries are the same code path as the glued sets. */
+function ayStripId3(u8){
+  let s0 = 0, e0 = u8.length;
+  if(e0 > 10 && u8[0]===0x49 && u8[1]===0x44 && u8[2]===0x33){
+    const sz = ((u8[6]&0x7f)<<21) | ((u8[7]&0x7f)<<14) | ((u8[8]&0x7f)<<7) | (u8[9]&0x7f);
+    s0 = 10 + sz + ((u8[5] & 0x10) ? 10 : 0);
+  }
+  if(e0 - s0 >= 128 && u8[e0-128]===0x54 && u8[e0-127]===0x41 && u8[e0-126]===0x47) e0 -= 128;
+  return u8.subarray(s0, e0);
+}
+async function ayGlueZip(blob, byNum, cnt){
+  const parts = [], out = {};
+  let off = 0;
+  const push = async function(k, e){
+    if(!e) return;
+    let start = e.off;
+    if(start === undefined || start === null){
+      if(e.lho === undefined) return;
+      const lh = new DataView(await blob.slice(e.lho, e.lho + 30).arrayBuffer());
+      if(lh.getUint32(0, true) !== 0x04034b50) return;
+      start = e.lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    }
+    const raw = new Uint8Array(await blob.slice(start, start + e.size).arrayBuffer());
+    const cut = ayStripId3(raw);
+    if(!cut.length) return;
+    parts.push(cut);
+    out[k] = {off: off, size: cut.length};
+    off += cut.length;
+  };
+  await push(0, byNum[0]);
+  for(let i=1;i<=cnt;i++){ if(!byNum[i]) return null; await push(i, byNum[i]); }
+  if(!parts.length) return null;
+  return {blob: new Blob(parts, {type:'audio/mpeg'}), byNum: out};
+}
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -8440,7 +8476,7 @@ async function aySetup(rid, n, rec){
     ent.forEach(function(e){
       if(e.method !== 0) return;                   /* only stored entries are used as-is */
       const m = /(\d{6})\.mp3$/i.exec(e.name);
-      if(m) byNum[+m[1].slice(3)] = e;
+      if(m) byNum[+m[1].slice(3)] = {off:null, size:e.csize, csize:e.csize, lho:e.lho, name:e.name};
     });
   }
   const list = [];
@@ -8453,19 +8489,37 @@ async function aySetup(rid, n, rec){
   /* A glued set is one mp3 stream already in ayah order, so the whole surah goes to the
      element in one piece: no source is swapped at a boundary, so nothing cuts the sound. */
   AY.cont = !!rec.index;
+  /* v3.01: a zip set is glued here, so it plays down the same one-stream path */
+  let srcBlob = blob;
+  if(!AY.cont){
+    try{
+      const g = await ayGlueZip(blob, byNum, cnt);
+      if(g && g.byNum[1]){
+        srcBlob = g.blob;
+        Object.keys(byNum).forEach(function(k){ delete byNum[k]; });
+        Object.keys(g.byNum).forEach(function(k){ byNum[k] = g.byNum[k]; });
+        list.length = 0;
+        for(let i=0;i<cnt;i++) list.push(byNum[i+1]);
+        AY.blob = srcBlob; AY.list = list;
+        AY.bas = byNum[0] || null;
+        AY.stage = AY.bas ? 'bas' : 'ayah';
+        AY.cont = true;
+      }
+    }catch(e){ AY.cont = false; }
+  }
   if(AY.cont){
     const segs = (AY.bas ? [AY.bas] : []).concat(list);
     const t0 = [], dur = [];
     let t = 0;
     for(let i=0;i<segs.length;i++){
       let d = 0;
-      try{ d = aySegDur(await blob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+      try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
       t0.push(t); dur.push(d); t += d;
     }
     if(t > 0){
       AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
       if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
-      AY.url = URL.createObjectURL(blob);
+      AY.url = URL.createObjectURL(srcBlob);
       S.blobUrl = AY.url;
       audio.src = AY.url;
     }else{ AY.cont = false; }
@@ -10282,6 +10336,17 @@ function paintAyahProgress(){
      with the normal ladder (close the reader). */
   var JSTACK = [];
   window.jumpClear = function(){ try{ JSTACK.length = 0; }catch(e){} };
+  /* v3.01: نقطة دخول واحدة للقفزة من الزخرفة الذهبية (نفس مسار الشريط القديم بالحرف) */
+  window.mtJumpTo = function(twin){
+    try{
+      JSTACK.push({ page:TG.page, surah:TG.surah, from:TG.from, to:TG.to, idx:TG.idx, cycle:TG.cycle,
+        hl: TG.hl ? { page:TG.hl.page, s:TG.hl.s, a:TG.hl.a, l1:TG.hl.l1, l2:TG.hl.l2 } : null, hlAyah: TG.hlAyah });
+      if(JSTACK.length > 12) JSTACK.shift();
+    }catch(e){}
+    try{ MT.goldTwin = twin; }catch(e){}
+    openTwin(twin);
+  };
+  window.mtJumpBack = function(){ try{ return window.jumpBack(); }catch(e){ return false; } };
   window.jumpBack = function(){
     if(!JSTACK.length) return false;
     var s = JSTACK.pop();
@@ -10512,14 +10577,30 @@ function paintAyahProgress(){
       if(!mine.length) return;
       var keep = lcsKeep(mine, other.map(nmW));
       var dN = 0; keep.forEach(function(v){ if(!v) dN++; });
-      if(dN / mine.length > 0.5) return;
+      var allGold = (dN === 0);
       w.r.forEach(function(r, i){
-        if(keep[i]) return;
+        if(!allGold && keep[i]) return;
         var x0 = (r[0]-xL)*k, y0 = (r[1]-yT)*k, x1 = (r[2]-xL)*k, y1 = (r[3]-yT)*k;
         var el = paintWordGold(x0, y0, x1, y1, nite);
         if(!el) return;
+        el.dataset.k=key; el.dataset.twin=twin;
         layer.appendChild(el);
       });
+    });
+    /* v3.01: زخرفة رقم الآية اللي ليها شبيهة بتبان دهبي، وبتهدى وراها هالة خفيفة */
+    var keysR = pgAyahKeys(p) || [];
+    keysR.forEach(function(key, q){
+      if(!twinOf(key)) return;
+      var md = medRect(p, q); if(!md) return;
+      var gx0 = TG.imgLeft + md[0]*k, gy0 = TG.imgTop + md[1]*k;
+      var gx1 = TG.imgLeft + md[2]*k, gy1 = TG.imgTop + md[3]*k;
+      var gl2 = document.createElement('i');
+      gl2.style.cssText = 'position:absolute;left:'+(gx0-7)+'px;top:'+(gy0-7)+'px;width:'+((gx1-gx0)+14)+'px;height:'+((gy1-gy0)+14)+'px;border-radius:50%;pointer-events:none;'
+        + (nite ? 'background:radial-gradient(closest-side,rgba(255,214,130,.30),rgba(255,196,96,0) 78%);'
+                : 'background:radial-gradient(closest-side,rgba(214,170,80,.26),rgba(214,170,80,0) 78%);');
+      layer.appendChild(gl2);
+      var el2 = paintWordGold(gx0, gy0, gx1, gy1, nite);
+      if(el2){ el2.dataset.k = key; el2.dataset.r = '1'; layer.appendChild(el2); }
     });
     wrap.appendChild(layer);
   }
@@ -12096,5 +12177,134 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paintSleep(); paintQueue();
 })();
 </script>
-</body></body>
+</body>
+<script>
+/* v3.01 — (ج) الذهبي دايماً: الزخرفة الذهبية والكلمات الدهبي بتترسم لوحدها على كل صفحة،
+   ودوسة الزخرفة بتطلّع سهم + شريط لكل شبيهة، والشريط بينقل، والسحب لفوق بيرجّع. */
+(function(){
+  if(window.__v301) return; window.__v301 = 1;
+  var lastPage = null, lastTheme = null, busy = false;
+  function night(){ return document.documentElement.getAttribute('data-layout') === 'night'; }
+  function twinsOf(key){
+    try{
+      var ix = mutIndex(), gs = (ix && ix[key]) || [], out = [], seen = {};
+      for(var i=0;i<gs.length;i++){
+        var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
+        grp.forEach(function(set){ set.forEach(function(r){ if(r !== key && !seen[r]){ seen[r]=1; out.push(r); } }); });
+      }
+      return out;
+    }catch(e){ return []; }
+  }
+  function closePanel(){
+    var p = document.getElementById('mtPanel'); if(p && p.parentNode) p.remove();
+  }
+  function openPanel(key, rect){
+    closePanel();
+    var twins = twinsOf(key); if(!twins.length) return;
+    var nite = night();
+    var gold = nite ? '#e9c877' : '#c8a04a';
+    var halo = nite ? 'rgba(0,0,0,.85)' : 'rgba(255,255,255,.95)';
+    var wrap = document.createElement('div'); wrap.id = 'mtPanel';
+    var ax = Math.round(rect.right + 2), ay = Math.round(rect.top + rect.height/2 - 7);
+    var W = window.innerWidth || 390;
+    wrap.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:74;';
+    var ar = document.createElement('div');
+    ar.style.cssText = 'position:absolute;left:'+ax+'px;top:'+ay+'px;width:14px;height:14px;pointer-events:none;';
+    ar.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" style="filter:drop-shadow(0 0 1.6px '+halo+')"><path d="M4.2 2.4 L10.2 7 L4.2 11.6" fill="none" stroke="'+gold+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    wrap.appendChild(ar);
+    twins.forEach(function(t, i){
+      var q = String(t).split(':'), s2 = +q[0], a2 = q[1], nm = '';
+      try{ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; }catch(e){}
+      var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
+      var st = document.createElement('div');
+      var left = ax + 20, top = Math.round(rect.top + rect.height/2 - 11 + i*26);
+      if(left + 96 > W) left = Math.max(8, W - 100);
+      if(top < 6) top = 6;
+      st.style.cssText = 'position:absolute;left:'+left+'px;top:'+top+'px;padding:0 9px;height:22px;box-sizing:border-box;'
+        +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
+        +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
+        +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
+        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:11px;';
+      st.textContent = txt;
+      st.addEventListener('pointerup', function(ev){
+        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+        closePanel();
+        try{ window.mtJumpTo(t); }catch(e){}
+      }, true);
+      wrap.appendChild(st);
+    });
+    wrap.addEventListener('pointerdown', function(ev){ if(ev.target === wrap) closePanel(); }, true);
+    var sy = null;
+    wrap.addEventListener('touchstart', function(ev){ sy = ev.touches[0].clientY; }, {passive:true});
+    wrap.addEventListener('touchmove', function(ev){
+      if(sy === null) return;
+      if(sy - ev.touches[0].clientY > 34){ sy = null; closePanel(); try{ if(window.mtJumpBack) window.mtJumpBack(); }catch(e){} }
+    }, {passive:true});
+    document.body.appendChild(wrap);
+  }
+  /* دوسة على زخرفة ذهبية: بنضرب على مستطيلات الكانفس المرسومة نفسها */
+  document.addEventListener('pointerup', function(ev){
+    try{
+      if(typeof TG === 'undefined' || !TG.open) return;
+      var cs = document.querySelectorAll('#mtGold canvas[data-r="1"]'), hit = null;
+      for(var i=0;i<cs.length;i++){
+        var r = cs[i].getBoundingClientRect();
+        if(ev.clientX >= r.left-6 && ev.clientX <= r.right+6 && ev.clientY >= r.top-6 && ev.clientY <= r.bottom+6){ hit = cs[i]; break; }
+      }
+      if(!hit) return;
+      ev.preventDefault(); ev.stopPropagation();
+      openPanel(hit.dataset.k, hit.getBoundingClientRect());
+    }catch(e){}
+  }, true);
+  function refresh(){
+    try{
+      if(typeof TG === 'undefined' || !TG.open || !TG.k) return;
+      if(busy) return;
+      if(!MT.on){
+        /* الوضع مقفول: مفيش دهبي ولا زخرفة ذهبية على الصفحة */
+        var g = document.getElementById('mtGold'); if(g) g.remove();
+        lastPage = null; lastTheme = null;
+        return;
+      }
+      if(TG.page === lastPage && night() === lastTheme && document.querySelector('#mtGold canvas[data-r="1"]')) return;
+      busy = true;
+      var p = TG.page, th = night(), tries = 0;
+      (function step(){
+        tries++;
+        try{
+          try{ window.mtPaint(); }catch(e){}
+          MT.threads = true;
+          if(typeof window.mtGoldPaint === 'function') window.mtGoldPaint();
+          var t = document.getElementById('mtThreads'); if(t) t.remove();
+          MT.threads = false;
+          fixNumbers();
+          if(document.querySelector('#mtGold canvas[data-r="1"]')){
+            lastPage = p; lastTheme = th; busy = false; return;
+          }
+        }catch(e){}
+        if(tries < 20) setTimeout(step, 320);
+        else { MT.threads = false; busy = false; }
+      })();
+    }catch(e){ busy = false; }
+  }
+  /* رقم الآية يفضل مقروء وسط الدهبي: بنمسح قرص الزخرفة الداخلي فيبان الرقم المطبوع زي ما هو
+     (غامق على الورق في النهار، فاتح على الصفحة الغامقة في الليل) والقوس الذهبي يفضل حواليه */
+  function fixNumbers(){
+    var cs = document.querySelectorAll('#mtGold canvas[data-r="1"]');
+    for(var i=0;i<cs.length;i++){
+      var c = cs[i]; if(c.__fx) continue;
+      try{
+        var ctx = c.getContext('2d'); if(!ctx) continue;
+        var w = c.width, h = c.height, R = Math.min(w, h) * 0.40;
+        ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+        ctx.beginPath(); ctx.arc(w/2, h/2, R, 0, Math.PI*2); ctx.fill(); ctx.restore();
+        c.__fx = 1;
+      }catch(e){}
+    }
+  }
+  window.mtGoldRefresh = refresh;
+  setInterval(refresh, 500);
+})();
+</script>
+</body>
 </html>
