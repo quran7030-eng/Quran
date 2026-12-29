@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.93ش</div>
+      <div class="foot">v2.96ش</div>
     </div>
   </div>
 
@@ -4074,8 +4074,11 @@ async function downloadAyahSet(rid, n){
   let total = 0; const index = []; const chunks = [];
   names.forEach(function(k){
     const b = parts[k];
-    index.push({k, off:total, size:b.byteLength});
-    chunks.push(b); total += b.byteLength;
+    /* v2.95: each ayah file carries an ID3 header and a TAG block at its tail. Glued as they
+       are, the decoder drops a slice at every boundary - that is the tick between ayahs. */
+    const cut = ayStripId3(new Uint8Array(b));
+    index.push({k, off:total, size:cut.byteLength});
+    chunks.push(cut); total += cut.byteLength;
   });
   const blob = new Blob(chunks, {type:'application/octet-stream'});
   if(!blob.size) throw new Error('empty');
@@ -4575,8 +4578,17 @@ function tgRender(){
   } else { tgLayout(); }
   if(typeof tgLayout === 'function') setTimeout(tgLayout, 30);
   if(TG.page){
-    const seg = pageSegs(TG.page)[0];
-    if(seg && (!BM || BM.p !== TG.page)) bmSave(seg[0], seg[1], TG.page);
+    const segsP = pageSegs(TG.page);
+    const seg = segsP[0];
+    if(seg && (!BM || BM.p !== TG.page)){
+      /* a page can hold more than one surah, and the header names only the first: when the
+         surah open in this section starts on this page, the bookmark keeps that surah, so the
+         jump later returns to the surah she was reading and not to its neighbour */
+      let bs = seg[0], ba = seg[1];
+      const openS = (typeof TG !== 'undefined' && TG.surah) || (typeof S !== 'undefined' && S.surah) || 0;
+      if(openS && SURA_START_PAGES[openS-1] === TG.page){ bs = openS; ba = 1; }
+      bmSave(bs, ba, TG.page);
+    }
   }
   /* every way of changing the page lands here, so the متشابهات view follows from one place */
   if(typeof mutFollow === 'function') mutFollow();
@@ -4754,8 +4766,10 @@ async function surahFromAyahs(rid, n){
       if(k === 0) continue;                     /* no basmala stored: the ayahs still play */
       return null;
     }
-    index.push({k:k, off:total, size:rec.blob.size});
-    parts.push(rec.blob); total += rec.blob.size;
+    /* v2.95: same reason as downloadAyahSet - no ID3/TAG between the glued ayahs */
+    const cut = ayStripId3(new Uint8Array(await rec.blob.arrayBuffer()));
+    index.push({k:k, off:total, size:cut.byteLength});
+    parts.push(cut); total += cut.byteLength;
   }
   if(!total) return null;
   return { blob: new Blob(parts, {type:'application/octet-stream'}), index:index, size:total, ayah:1, at:Date.now(), virtual:1 };
@@ -7030,6 +7044,23 @@ window.tgTapAyah = tgTapAyah;
    straight back to it. With nothing saved it stays dark and a tap does nothing at all. */
 var BM = null;
 try{ BM = JSON.parse(localStorage.getItem('hifzi.bm')||'null'); }catch(e){ BM = null; }
+/* v2.96: every section keeps its own place - قراءة، استماع، معًا - so opening a surah in one
+   never moves the bookmark of another. The old single record is still written, and an install
+   that only has it seeds all three slots from it, so nothing she has is lost. */
+var BM3 = {};
+try{ BM3 = JSON.parse(localStorage.getItem('hifzi.bm3')||'null') || {}; }catch(e){ BM3 = {}; }
+(function seedBm3(){
+  if(BM3 && (BM3.read || BM3.listen || BM3.together)) return;
+  if(!BM) return;
+  ['read','listen','together'].forEach(function(k){ BM3[k] = BM; });
+  try{ localStorage.setItem('hifzi.bm3', JSON.stringify(BM3)); }catch(e){}
+})();
+function bmSync(){
+  var sec = bmSection();
+  BM = BM3[sec] || null;
+  return BM;
+}
+window.bmSync = bmSync;
 (function migratePerSection(){
   /* if a per-section record was written before this rule, keep the newest one as the place */
   try{
@@ -7052,7 +7083,11 @@ function bmSection(){
    lit only where that section has a place of its own. */
 function bmCur(){
   const R = (window.__refs || {});
+  bmSync();
   const sec = bmSection();
+  /* this section's own place comes first; the list reference below is only a fallback for a
+     section that has no place of its own yet */
+  if(BM3[sec] && BM3[sec].p) return {sec:sec, s:BM3[sec].s, p:BM3[sec].p};
   const own = (R[sec] && R[sec].s) ? sec : null;
   if(own){
     try{ localStorage.setItem('hifzi.lastRefSec', own); }catch(e){}
@@ -7071,6 +7106,7 @@ function bmCur(){
   return null;
 }
 function bmPaint(){
+  try{ bmSync(); }catch(e){}
   const b = $('#bmBtn'); if(!b) return;
   const c = bmCur();
   b.classList.toggle('none', !c);
@@ -7080,8 +7116,11 @@ function bmSave(s, a, p, sec){
   if(!s) return;
   const page = p || (a ? pageOfAyah(s, a) : null);
   if(!page) return;
-  BM = { sec: sec || bmSection(), s:s, a:a||1, p:page, t:Date.now() };
+  const key = sec || bmSection();
+  BM = { sec: key, s:s, a:a||1, p:page, t:Date.now() };
+  BM3[key] = BM;
   try{ localStorage.setItem('hifzi.bm', JSON.stringify(BM)); }catch(e){}
+  try{ localStorage.setItem('hifzi.bm3', JSON.stringify(BM3)); }catch(e){}
   bmPaint();
 }
 function bmJump(){
@@ -7118,7 +7157,15 @@ function bmJump(){
   try{ if(window.__setRef) window.__setRef(want.sec, want.s, want.p); }catch(e){}
   try{ window.__pickPage = want.p; }catch(e){}
   try{ if(window.bmPaint) window.bmPaint(); }catch(e){}
-  setTimeout(function(){ try{ tgOpenPage(want.p); }catch(e){} }, 60);
+  /* the pill click runs the section's own arrival, which opens that section's surah and can
+     land after us: the page is put back until it holds, so the arrival never wins the race */
+  let tries = 0;
+  (function putPage(){
+    try{ if(TG.page !== want.p) tgOpenPage(want.p); }catch(e){}
+    if(TG.page === want.p) return;
+    if(++tries < 15) setTimeout(putPage, 150);
+  })();
+  setTimeout(function(){ try{ if(TG.page === want.p) tgOpenPage(want.p); }catch(e){} }, 300);
   let n = 0;
   (function paint(){
     if(TG.page !== want.p) return;
@@ -8496,6 +8543,32 @@ async function aySetup(rid, n, rec){
   /* a zip set is glued here, so it plays down the same one-stream path: no source is swapped
      at an ayah boundary, so nothing cuts the sound between ayahs */
   let srcBlob = blob;
+  if(AY.cont){
+    /* v2.95: a record downloaded before this build still has each file's ID3 header and its
+       TAG tail inside it, and that is what ticks at every ayah boundary. Detect it from the
+       last part and rebuild the stream clean once - no re-download, nothing else touched. */
+    try{
+      let dirty = false;
+      const lastP = byNum[cnt] || byNum[0];
+      if(lastP && lastP.size >= 128 && lastP.off !== null && lastP.off !== undefined){
+        const tb = new Uint8Array(await blob.slice(lastP.off + lastP.size - 128, lastP.off + lastP.size).arrayBuffer());
+        dirty = (tb[0]===0x54 && tb[1]===0x41 && tb[2]===0x47);
+      }
+      if(dirty){
+        const g = await ayGlueZip(blob, byNum, cnt);
+        if(g && g.byNum[1]){
+          srcBlob = g.blob;
+          Object.keys(byNum).forEach(function(k){ delete byNum[k]; });
+          Object.keys(g.byNum).forEach(function(k){ byNum[k] = g.byNum[k]; });
+          list.length = 0;
+          for(let i=0;i<cnt;i++) list.push(byNum[i+1]);
+          AY.blob = srcBlob; AY.list = list;
+          AY.bas = byNum[0] || null;
+          AY.stage = AY.bas ? 'bas' : 'ayah';
+        }
+      }
+    }catch(e){}
+  }
   if(!AY.cont){
     try{
       const g = await ayGlueZip(blob, byNum, cnt);
@@ -10537,7 +10610,9 @@ function paintAyahProgress(){
     var best=null;
     Object.keys(W.days).forEach(function(x){
       var d=W.days[x];
-      if(x>=k||!d||d.closed||d.moved) return;
+      /* a day whose settings were changed after it opened is not carried: the new settings are
+         the authority for the next day, and today's wird is left exactly as it was */
+      if(x>=k||!d||d.closed||d.moved||d.sup) return;
       if(best===null||x>best) best=x;
     });
     return best;
@@ -10695,7 +10770,11 @@ function paintAyahProgress(){
     var done=d.ok.filter(Boolean).length;
     if(done<3){ toastIt('لسه فاضل '+ar(3-done)+' من التلاتة'); return; }
     d.pre={from:{s:W.cfg.from.s,a:W.cfg.from.a}, far:{from:W.cfg.far.from}};
-    d.closed=true; advance(d.plan); save(); render(); showDlg(); try{ paintChips(); }catch(e){}
+    d.closed=true;
+    /* a superseded day must not move the settings: finishing it would write the old position
+       back over the start she just chose */
+    if(!d.sup) advance(d.plan);
+    save(); render(); showDlg(); try{ paintChips(); }catch(e){}
   }
 
   /* ---------- confirmation ---------- */
@@ -10781,6 +10860,9 @@ function paintAyahProgress(){
     W.cfg.unit=D.unit||'line';
     W.cfg.from={s:D.from.s,a:D.from.a};
     W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
+    /* the settings take over from the next day: the day that is already open keeps its plan and
+       is not carried forward, otherwise it would hand the old start back for ever */
+    try{ var td=W.days[dayKey()]; if(td) td.sup=true; }catch(e){}
     save(); closeSettings(); render();
     toastIt('اتحفظ · بيمشي من بكرة');
   }
@@ -10921,6 +11003,7 @@ function paintAyahProgress(){
   }
   /* الدواير مطفيّة، واللي شغّال منها بس هو اللي بيتلوّن دهبي (نفس .sel بتاعة التطبيق) */
   function paintChips(){
+    try{ if(window.bmSync) window.bmSync(); }catch(e){}
     var sh=document.querySelector('.mn-chip[data-k="wird"]');
     if(sh) sh.classList.toggle('sel',isOpen());
     var ey=document.querySelector('.mn-chip[data-k="eye"]');
