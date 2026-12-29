@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.91ش</div>
+      <div class="foot">v2.92ش</div>
     </div>
   </div>
 
@@ -10305,7 +10305,21 @@ function paintAyahProgress(){
   }
   /* the list and the colouring take turns; this is how the list switches the colouring off
      without touching the setting she saved */
-  window.mtForce = function(on){ MT.on = !!on; paintBtn(); paint(); };
+  window.mtForce = function(on){ MT.on = !!on; paintBtn(); syncChip(); paint(); };
+  /* the colours chip in the منيو shows the same state as the button in the card, so the two can
+     never disagree: one state, two controls, each of them turns it on and off */
+  function syncChip(){
+    var c = document.querySelector('.mn-chip[data-k="mut"]');
+    if(c){ c.classList.toggle('sel', !!MT.on); c.setAttribute('aria-pressed', MT.on ? 'true' : 'false'); }
+  }
+  window.mtSync = syncChip;
+  function setOn(v){
+    MT.on = !!v;
+    try{ localStorage.setItem('hifzi.mtcol', MT.on ? '1' : '0'); }catch(e){}
+    paintBtn(); syncChip(); paint();
+  }
+  window.mtSet = setOn;
+  window.mtToggle = function(){ setOn(!MT.on); };
   b.addEventListener('click', function(){
     /* pressing the colours button puts the similar-ayah list away first, and the sheet is left
        on تفسير so the two never disagree when she opens it again */
@@ -10313,9 +10327,7 @@ function paintAyahProgress(){
       MT.resume = false; try{ tsClose(); }catch(e){}
       try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(e){}
     }
-    MT.on = !MT.on;
-    try{ localStorage.setItem('hifzi.mtcol', MT.on ? '1' : '0'); }catch(e){}
-    paintBtn(); paint();
+    window.mtToggle();
   });
   try{ MT.on = localStorage.getItem('hifzi.mtcol') === '1'; }catch(e){}
   paintBtn();
@@ -10850,10 +10862,49 @@ function paintAyahProgress(){
       setTimeout(function(){ try{ e.click(); }catch(err){} },260);
     } else { try{ e.click(); }catch(err){} }
   }
-  /* زر الألوان في المنيو: نفس زر الألوان اللي جوه كارت التفسير بالحرف — ضغطة تشغّل وضغطة تفصل */
+  /* زر الألوان في المنيو: نفس الحالة اللي في كارت التفسير بالحرف — ضغطة تشغّل وضغطة تفصل.
+     لو الصفحة مش مفتوحة بيفتحها الأول، لأن التلوين بيتحسب على صفحة مفتوحة، وده اللي كان
+     بيخلي ضغطة المنيو تبان كأنها مش شغالة */
   function colTap(){
-    var cb=document.getElementById('tsCol');
-    if(cb){ try{ cb.click(); }catch(err){} }
+    var tgEl=document.getElementById('tg');
+    var open=!!(tgEl && tgEl.classList.contains('open') && TG && TG.k);
+    if(!open){
+      var p=1; try{ if(typeof BM!=='undefined' && BM && BM.p) p=BM.p; }catch(err){}
+      try{
+        tgOpenPage(p); document.body.classList.add('reading'); if(window.setSectionActive) window.setSectionActive('read');
+        /* the reader has to be OPEN, not just a page number: tgOpenPage alone leaves TG.open
+           false, and paint() refuses to draw for a reader that is not open */
+        if(typeof TG!=='undefined' && !TG.open && typeof tgOpen==='function'){ tgOpen(TG.surah||1); tgOpenPage(p); }
+      }catch(err){}
+      /* wait for the page she just opened to be laid out, load the entries, then switch the
+         colouring on and paint: without this the press looked dead when the reader was closed */
+      var tries=0;
+      var iv=setInterval(function(){
+        tries++;
+        var ready=false;
+        try{ ready=!!(TG && TG.k); }catch(err){}
+        if(!ready && tries<=40) return;
+        clearInterval(iv);
+        var go=function(){
+          try{ if(window.mtToggle) window.mtToggle(); }catch(err){}
+          paintChips();
+          var n=0, iv2=setInterval(function(){
+            n++;
+            try{ if(window.MT && MT.on && typeof mtPaint==='function') mtPaint(); }catch(err){}
+            if(n>8) clearInterval(iv2);
+          },250);
+        };
+        /* the colouring compares each ayah with its twin, so it needs the ayah text as well as
+           the entries: with the reader just opened neither is in memory yet, and that is why the
+           press looked dead. Load both, then switch on and paint. */
+        var pre=[];
+        try{ if(typeof mutLoad==='function') pre.push(Promise.resolve(mutLoad()).catch(function(){})); }catch(err){}
+        try{ if(typeof srLoadText==='function' && !(window.SR && SR.data)) pre.push(Promise.resolve(srLoadText()).catch(function(){})); }catch(err){}
+        try{ Promise.all(pre).then(go, go); }catch(err){ go(); }
+      },200);
+      return;
+    }
+    try{ if(window.mtToggle) window.mtToggle(); else { var cb=document.getElementById('tsCol'); if(cb) cb.click(); } }catch(err){}
     setTimeout(paintChips,80);
   }
   /* متشابهات: نفس اللي بيحصل من زرها تحت كروت التفسير بالظبط */
@@ -10878,7 +10929,7 @@ function paintAyahProgress(){
     var bk=document.querySelector('.mn-chip[data-k="bm"]'), bmb=document.getElementById('bmBtn');
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
-    if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
+    if(mu){ mu.classList.toggle('sel', !!(window.MT && MT.on)); mu.setAttribute('aria-pressed', (window.MT && MT.on) ? 'true' : 'false'); }
   }
   function watchChips(){
     paintChips();
