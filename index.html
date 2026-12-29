@@ -1022,17 +1022,7 @@ body.reading #tgTafsirTop{display:flex}
    الحلقة دهبية وهو مولّع وبيضا وهو مطفي، والدايرتين بتغمق وهو مولّع وتبهت وهو مطفي */
 .ts-mutrow{display:flex;align-items:center;justify-content:center;gap:5px;margin:2px 0 8px}
 .ts-mutrow>#tsMut.ts-chipx{margin:0}
-.ts-colx{display:flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
   border:0;background:none;box-shadow:none;color:inherit;-webkit-tap-highlight-color:transparent}
-.ts-colx .ts-ic{display:block;width:24px;height:24px;border-radius:50%;
-  box-shadow:inset 0 0 0 1.4px #FFFFFF;transition:box-shadow .18s}
-.ts-colx .ts-ic svg{display:block;width:24px;height:24px}
-.ts-colx .ts-ic circle{transition:fill .18s}
-.ts-colx .ts-ic .c1{fill:#F2E5CA}
-.ts-colx .ts-ic .c2{fill:#BDC2AD}
-.ts-colx.on .ts-ic{box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
-.ts-colx.on .ts-ic .c1{fill:#E9D19F}
-.ts-colx.on .ts-ic .c2{fill:#808B67}
 #tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
   border-radius:999px;font-size:12px;line-height:1;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
@@ -1445,26 +1435,6 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 /* ألوان المتشابهات على الصفحة: فوق الصورة وتحت مربع «معًا» الأزرق.
    الشرايط بتتضرب في الصفحة (multiply) عشان حبر الكلمات يفضل حبر الصفحة نفسه؛
    وليلًا الحروف هي اللي بتتلوّن، والشريط الأخضر بيتفتح (lighten) فما بيغطيش الحروف. */
-#mtTint{position:absolute;display:none;pointer-events:none}
-#mtTint i{position:absolute;display:block;border-radius:7px}
-#mtTint .mt-band{background:#F6EFDA;mix-blend-mode:multiply}
-/* الذهبي للكلمات المتشابهة، والأخضر للكلمات المختلفة بس */
-#mtTint .mt-match{background:#F6F0DB;mix-blend-mode:multiply}
-#mtTint .mt-diff{background:#D1E4D6;mix-blend-mode:multiply}
-#mtTint .mt-la{background-image:linear-gradient(180deg,#FFFFF1 0%,#FFFCBE 14%,#FED17C 34%,#FFFFDB 50%,#F3C675 62%,#C69753 100%);mix-blend-mode:multiply}
-#mtTint .mt-lg{background:#B8D69E;mix-blend-mode:multiply}
-#mtTint.mt-nite .mt-match{background:none;mix-blend-mode:normal}
-#mtTint.mt-nite .mt-diff{background:#4A3A1E;mix-blend-mode:lighten}
-#mtTint svg.mt-gsvg{position:absolute;left:0;top:0;overflow:visible;mix-blend-mode:multiply}
-#mtTint svg.mt-gsvg path{fill:#D1E4D6}
-#mtTint.mt-nite svg.mt-gsvg{mix-blend-mode:lighten}
-#mtTint.mt-nite svg.mt-gsvg path{fill:#2A382B}
-#mtTint.mt-nite svg.mt-gcol{mix-blend-mode:color}
-#mtTint.mt-nite svg.mt-gcol path{fill:#B1C19B}
-#mtGlow{position:absolute;display:none;pointer-events:none}
-#mtGlow i{position:absolute;display:block;border-radius:50%}
-#mtGlow .mt-g{background:radial-gradient(closest-side,rgba(198,156,72,.46),rgba(198,156,72,.22) 58%,rgba(198,156,72,0) 100%);mix-blend-mode:multiply}
-#mtGlow.mt-nite .mt-g{background:radial-gradient(closest-side,rgba(255,224,160,.23),rgba(255,206,120,.11) 58%,rgba(255,196,96,0) 100%);mix-blend-mode:screen}
 #ayahHl{position:absolute;display:none;pointer-events:none;border-radius:6px;z-index:2;
   background:rgba(174,206,242,.62);mix-blend-mode:multiply;
   box-shadow:0 0 0 1px rgba(120,164,214,.55) inset;
@@ -1769,14 +1739,6 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
-#mnRail .mn-chip[data-k="mtx"] svg{stroke:url(#mtxGold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#mnRail .mn-chip[data-k="mtx"].sel{border-color:transparent;background:#CAA24A;box-shadow:0 4px 12px rgba(120,88,26,.28)}
-#mnRail .mn-chip[data-k="mtx"].sel svg{stroke:url(#mtxCream)}
-html[data-layout="night"] #mnRail .mn-chip[data-k="mtx"].sel{background:#CAA24A;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-#mtThreads .mt-thread{position:absolute;pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#mtGold i{position:absolute;display:block;pointer-events:none;border-radius:0;
-  background-repeat:no-repeat;background-blend-mode:screen}
-html[data-layout="night"] #mtGold i{background-blend-mode:multiply}
 
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
@@ -1972,7 +1934,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.01ش</div>
+      <div class="foot">v5.01ش</div>
     </div>
   </div>
 
@@ -2145,7 +2107,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
       </div>
     </div>
     <div class="tg-stage">
-      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt="" draggable="false"><div id="mtTint" aria-hidden="true"></div><div id="ayahHl" aria-hidden="true"></div><div id="pgTsm" aria-hidden="true"></div></div>
+      <div class="pgwrap" id="pgWrap"><img id="tgImg" alt="" draggable="false"><div id="ayahHl" aria-hidden="true"></div><div id="pgTsm" aria-hidden="true"></div></div>
       <div class="pgfoot"><button class="ic ptsm-eye" id="ptsmEye" aria-label="أخف الكلمات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button><span class="pgcart" id="tgCart">١</span><button class="ic book foot" id="tgSurahBtn" aria-label="قائمة السور"><svg viewBox="0 0 24 24" fill="url(#gGold)" stroke="none"><path d="M11.35 5.9C9.75 4.95 7.7 4.55 5.2 4.75a1.05 1.05 0 0 0-.95 1.05v10.9a1.05 1.05 0 0 0 1.15 1.05c2.2-.2 4 .2 5.35 1.1.35.22.8-.03.8-.45V6.35c0-.19-.09-.36-.2-.45zM12.65 5.9c1.6-.95 3.65-1.35 6.15-1.15a1.05 1.05 0 0 1 .95 1.05v10.9a1.05 1.05 0 0 1-1.15 1.05c-2.2-.2-4 .2-5.35 1.1-.35.22-.8-.03-.8-.45V6.35c0-.19.09-.36.2-.45z"/></svg></button></div>
       <div id="backCover" aria-hidden="true">
         <div class="msh">
@@ -2187,8 +2149,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
       <div class="ts-attr" id="tsAttr"></div>
       <div class="ts-mutrow">
       <button class="ts-chipx" id="tsMut" data-m="mut">متشابهات</button>
-      <button class="ts-colx" id="tsCol" aria-label="ألوان المتشابهات" aria-pressed="false"><span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle class="c1" cx="9.56" cy="10.37" r="5.13"/><circle class="c2" cx="14.28" cy="13.47" r="5.13"/></svg></span></button>
-      </div>
+            </div>
       <button class="ts-chipx" id="tsTsm" data-m="tsm" aria-label="أخف الآيات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
       <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
@@ -6513,14 +6474,8 @@ function tsClose(){ TS.open = false; TS.jump = null; TS.focusAyah = null;
 }
 /* one of the two works at a time: the list takes the screen, the colouring waits its turn and
    comes back by itself when she leaves the list, with the setting she saved untouched */
-function mtMutSolo(){
-  if(typeof MT === 'undefined' || typeof window.mtForce !== 'function') return;
-  if(MT.on){ MT.resume = true; window.mtForce(false); }
-}
-function mtMutRelease(){
-  if(typeof MT === 'undefined' || typeof window.mtForce !== 'function') return;
-  if(MT.resume){ MT.resume = false; window.mtForce(true); }
-}
+function mtMutSolo(){}
+function mtMutRelease(){}
 async function tsAll(){
   const btn = $('#tsDl');
   if(btn.dataset.arm !== '1'){
@@ -6557,7 +6512,7 @@ async function tsAll(){
       if(Math.abs(dx)<12 && Math.abs(dy)<12 && Date.now()-t0 < 700){
         /* colours running: the finger lands on an ayah through the sheet. The same ayah closes
            its card, another ayah moves the card to it without closing first */
-        if(typeof MT !== 'undefined' && MT.on && typeof MUT !== 'undefined' && MUT.colLink){
+        if(false){
           let hit = null;
           try{ hit = tgHitAyah(e.clientX, e.clientY); }catch(err){}
           if(hit){
@@ -6993,7 +6948,7 @@ window.tgJumpAyah = tgJumpAyah;
 function tgTapAyah(s,a){
   /* with the colours running, an ayah the books give no similar has no card: the tap does
      nothing at all and the page is left exactly as it is */
-  if(typeof MT !== 'undefined' && MT.on && typeof mutColEntry === 'function' && !mutColEntry(s + ':' + a)) return;
+  if(false) return;
   /* the same ayah tapped again is an undo: the mark comes off and the sheet closes, and no
      tafsir opens — the surah is not compared, because a page turn or a bookmark can leave
      TG.surah on another surah and the tap would then fall through to the sheet */
@@ -7010,7 +6965,7 @@ function tgTapAyah(s,a){
   tgRender();
   /* colours running: the tap opens that ayah's own card, and the colouring stays on underneath
      so the page keeps its colours behind the sheet */
-  MUT.colLink = (typeof MT !== 'undefined' && MT.on) ? (s + ':' + a) : null;
+  MUT.colLink = null;
   tsOpen();
   if(MUT.colLink){ try{ tsSetMode('mut'); }catch(e){} }
 }
@@ -7781,10 +7736,8 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     setTimeout(()=>window.removeEventListener('click', stop, true), 450);
     if(TS.mode === 'mut'){
       /* landed on «ألوان»: the list closes and the page colouring comes back */
-      MT.resume = false;
       try{ tsClose(); }catch(err){}
       try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(err){}
-      if(typeof window.mtForce === 'function') window.mtForce(true);
     } else {
       /* landed on «متشابهات»: the list opens and the colouring stands down by itself */
       try{ tsSetMode('mut'); }catch(err){}
@@ -7800,17 +7753,14 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   const EDGE = 26, MOVE = 12, MAXT = 800;
   let on = false, x0 = 0, y0 = 0, t0 = 0;
   function mutOpen(){ return (typeof TS !== 'undefined' && TS.open && TS.mode === 'mut'); }
-  function colOn(){ return (typeof MT !== 'undefined' && MT.on); }
+  function colOn(){ return false; }
   function busy(){ return mutOpen() || colOn(); }
   function flip(){
     if(mutOpen()){
       /* the same work the colours control does when she presses it: the list goes away, the
          sheet is left on تفسير, and the page colouring comes on and stays on */
-      try{ MT.resume = false; }catch(e){}
       try{ tsClose(); }catch(e){}
       try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(e){}
-      try{ window.mtForce(true); }catch(e){}
-      try{ localStorage.setItem('hifzi.mtcol', '1'); }catch(e){}
       return;
     }
     if(colOn()){
@@ -7997,8 +7947,6 @@ function tgLayout(){
   img.style.top=(topPad-yT*k)+'px';
   TG.k=k; TG.imgLeft=left; TG.imgTop=(topPad-yT*k);
   if(typeof ayPaint === 'function') ayPaint();
-  if(typeof mtPaint === 'function') mtPaint();
-  if(typeof window.mtThreadPaint === 'function') window.mtThreadPaint();
   if(typeof window.ptsLayout === 'function') window.ptsLayout();
 }
 window.addEventListener('resize', ()=>{ if(TG.open) tgLayout(); });
@@ -9928,711 +9876,7 @@ function paintAyahProgress(){
    الكلمات المتشابهة بس. ليلًا: حروف الكلمات المتشابهة خضرا وباقي حروف الآية دهبي معدني،
    وشريط أخضر ورا الكلمات المتشابهة بس، ومفيش حاجة ورا باقي السطور.
    وزخرفة رقم كل آية بتنوّر بهدوء طول ما الألوان شغالة، وبترجع عادية أول ما تتقفل. */
-(function(){
-  var MT = window.MT = {on:false, threads:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
 
-  /* فهارس الكلمات المتشابهة لكل زوج آيات، محسوبة بنفس التطبيع و LCS اللي اتعملت بيهم
-     المعاينات: «آية>آية=0.3.5;…» — الفهرسة على ترتيب كلمات الآية في صفحتها. */
-  var INSET = 2;    /* ارتفاع الشريط جوه سطر المصحف (وحدات صفحة ١٠٨٠) - مقاس من صورها */
-  var PADX  = 6;    /* امتداد الشريط الأخضر حوالين الكلمات */
-  var GOLDX = 8;    /* امتداد شريط الآية الدهبي */
-  var GAP   = 80;   /* أقل مسافة بين كلمتين من نفس النوع عشان يفضلوا شريط واحد */
-  var GLOW  = 1.55;  /* قد الزخرفة اللي النور بيغطيها */
-
-  /* the ayahs the sheet gives a card to, and the ayahs each one was coloured for: the same
-     computation the list itself runs, so the two can never disagree */
-  /* a pair the old table never carried: the words the two ayahs share are read off their own
-     text, so a documented group from the books colours word by word like any other */
-  /* the words of `a` that sit inside a shared run with `b`, as printed-word indices. A lone
-     waqf mark is a token in the text but not a printed word, so the index is mapped through the
-     words themselves - without that the green bars slid by up to five words on a long ayah. */
-  function autoPair(a, b){
-    var key = a + '>' + b;
-    if(MT.auto && MT.auto[key] !== undefined) return MT.auto[key];
-    var out = null;
-    try{
-      var ta = mutText(a), tb = mutText(b);
-      var r = mutRuns(ta, tb);
-      if(r.longest >= 3){
-        var d = mutDiffMarks(ta, tb);
-        /* token index -> printed word index: a lone waqf mark is a token in the text but not a
-           printed word, and skipping it is what keeps the bars on their own words */
-        var toks = ta.split(/\s+/).filter(Boolean), map = [], wi = -1;
-        toks.forEach(function(t, i){ if(mutNorm(t)) wi++; map[i] = wi; });
-        var toWord = function(set){
-          var out2 = [];
-          Object.keys(set).forEach(function(i){ if(map[i] !== undefined && map[i] >= 0) out2.push(map[i]); });
-          out2.sort(function(x, y){ return x - y; });
-          return out2;
-        };
-        out = {g: toWord(r.A), d: toWord(d.A)};
-        if(!out.g.length) out = null;
-      }
-    }catch(e){ out = null; }
-    MT.auto = MT.auto || {};
-    MT.auto[key] = out;
-    return out;
-  }
-  function colourSims(){
-    var hasText = !!(typeof SR !== 'undefined' && SR && SR.data);
-    if(MT.colMap && MT.colMapOf === MUT.data && MT.colMapText === hasText) return MT.colMap;
-    var out = {}, m = mutMap();
-    [m.byS, m.onceS].forEach(function(d){
-      Object.keys(d || {}).forEach(function(su){
-        (d[su] || []).forEach(function(e){
-          var sims = [];
-          (e.kept || []).forEach(function(mp){ mp.forEach(function(r){ sims.push(String(r)); }); });
-          e.refs.forEach(function(r){
-            var k = String(r), a = out[k] || (out[k] = []);
-            sims.forEach(function(s){ if(s !== k && a.indexOf(s) < 0) a.push(s); });
-          });
-        });
-      });
-    });
-    MT.colMap = out; MT.colMapOf = MUT.data; MT.colMapText = hasText;
-    return out;
-  }
-  function citedIndex(){
-    if(MT.idx && MT.idxOf === MUT.data) return MT.idx;
-    var ix = {}, gs = (MUT.data && MUT.data.g) || [], srcs = (MUT.data && MUT.data.s) || [];
-    gs.forEach(function(g, gi){
-      var tags = srcs[gi] || [], cited = false;
-      for(var t=0;t<tags.length;t++){ if(tags[t] !== 'w'){ cited = true; break; } }
-      /* a group with nothing behind it but its own text match is a guess: it never paints the mushaf */
-      if(!cited) return;
-      g.forEach(function(p){ p.forEach(function(ref){ (ix[ref] = ix[ref] || []).push(gi); }); });
-    });
-    MT.idx = ix; MT.idxOf = MUT.data; return ix;
-  }
-
-  function night(){ return document.documentElement.getAttribute('data-layout') === 'night'; }
-
-  /* حدود الكلمات المطبوعة: نفس بيانات الضغط على الكلمة اللي في التطبيق، بتتحمّل مرة واحدة */
-  function wbLoad(){
-    if(MT.wb) return Promise.resolve(MT.wb);
-    if(MT.wbP) return MT.wbP;
-    MT.wbP = fetch('./wordboxes.json').then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ MT.wb = j || {}; return MT.wb; })
-      .catch(function(){ MT.wb = {}; return MT.wb; });
-    return MT.wbP;
-  }
-
-  /* زخرفة رقم الآية: نفس ترميز التطبيق (MED)، مستطيل الزخرفة المطبوعة في إحداثيات الصفحة */
-  function medRect(p, q){
-    if(typeof MED === 'undefined' || !MED) return null;
-    var t = (MED[p] || '').substr(q*6, 6); if(t.length < 6) return null;
-    var A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-';
-    var v0 = A.indexOf(t[0])*64 + A.indexOf(t[1]);
-    var v1 = A.indexOf(t[2])*64 + A.indexOf(t[3]);
-    var v2 = A.indexOf(t[4]), v3 = A.indexOf(t[5]);
-    if(v0 < 0 || v1 < 0 || v2 < 0 || v3 < 0) return null;
-    var w = v2 & 63, h = (v3 << 3) | (v2 >> 6);
-    return [v0-5, v1-13, v0+w+5, v1+h+13];
-  }
-
-  /* السطر اللي الكلمة قاعدة فيه */
-  function lineIdx(lines, y){
-    var best = -1, bd = 1e9;
-    for(var i=0;i<lines.length;i++){
-      if(y >= lines[i][0]-2 && y <= lines[i][1]+2) return i;
-      var c = Math.abs((lines[i][0]+lines[i][1])/2 - y);
-      if(c < bd){ bd = c; best = i; }
-    }
-    return best;
-  }
-
-  function glowEl(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return null;
-    var g = document.getElementById('mtGlow');
-    if(!g){
-      g = document.createElement('div');
-      g.id = 'mtGlow'; g.setAttribute('aria-hidden', 'true');
-      var t = document.getElementById('mtTint');
-      if(t && t.parentNode === wrap) wrap.insertBefore(g, t.nextSibling);
-      else wrap.appendChild(g);
-    }
-    return g;
-  }
-
-  function paint(){
-    var el = document.getElementById('mtTint'); if(!el) return;
-    var gl = glowEl();
-    if(!MT.on || !TG.open || !TG.k){
-      el.style.display = 'none'; el.innerHTML = '';
-      if(gl){ gl.style.display = 'none'; gl.innerHTML = ''; }
-      return;
-    }
-    if(!MT.wb && !MT.wbP) wbLoad().then(function(){ paint(); });
-    if(!MUT.data && !MT.busy){ MT.busy = true; Promise.resolve(mutLoad()).then(function(){ MT.busy = false; paint(); }); }
-
-    var p = TG.page, keys = pgAyahKeys(p);
-    var crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], yB = crop[1], xL = inkX[0], xR = inkX[1];
-    var k = TG.k, Wp = (xR-xL)*k, Hp = (yB-yT)*k, nite = night();
-    var px = function(x){ return (x - xL) * k; };
-    var py = function(y){ return (y - yT) * k; };
-    var box = function(cls, x0, y0, x1, y1, extra){
-      var X0 = Math.max(0, px(x0)), X1 = Math.min(Wp, px(x1));
-      var Y0 = Math.max(0, py(y0)), Y1 = Math.min(Hp, py(y1));
-      if(X1 - X0 < 1 || Y1 - Y0 < 1) return '';
-      return '<i class="'+cls+'" style="left:'+X0.toFixed(1)+'px;top:'+Y0.toFixed(1)+'px;width:'+(X1-X0).toFixed(1)+'px;height:'+(Y1-Y0).toFixed(1)+'px'+(extra||'')+'"></i>';
-    };
-    var place = function(g){
-      g.style.left = (TG.imgLeft + xL*k) + 'px';
-      g.style.top  = (TG.imgTop  + yT*k) + 'px';
-      g.style.width = Wp + 'px'; g.style.height = Hp + 'px';
-      if(nite) g.classList.add('mt-nite'); else g.classList.remove('mt-nite');
-    };
-
-    place(el);
-
-    var shade = {}, match = {}, differ = {};
-    if(MUT.data){
-      /* the colours are read off the very entries the sheet draws, so the page and the card can
-         never disagree - including the pairs closed from the books' own groups */
-      var mm = mutMap(), partnersOf = {};
-      var addP = function(a, b){ (partnersOf[a] = partnersOf[a] || {})[b] = 1; };
-      [mm.byS, mm.onceS].forEach(function(d){
-        Object.keys(d).forEach(function(su){
-          (d[su] || []).forEach(function(e){
-            var anchors = e.refs.slice();
-            e.kept.forEach(function(mp){
-              mp.forEach(function(r){
-                anchors.forEach(function(a){ addP(a, r); addP(r, a); });
-              });
-            });
-          });
-        });
-      });
-      /* آية واحدة ممكن يكون لها أكتر من شبيه: الصفحة بتترسم من أقربهم (أطول مقطع مشترك)،
-         مش من مجموع الفروق، وإلا الاتنين يلوّنوا الصفحة كلها */
-      keys.forEach(function(k2){
-        var ps = partnersOf[k2]; if(!ps) return;
-        var best = null, bestLen = 0, bestTot = -1, bestHere = 0;
-        var onPage = {}; keys.forEach(function(k3){ onPage[k3] = 1; });
-        Object.keys(ps).forEach(function(o){
-          var r = mutRuns(mutText(k2), mutText(o));
-          var tot = 0; r.runs.forEach(function(q){ tot += q.len; });
-          /* الشبيه اللي على نفس الصفحة هو الزوج اللي بيتقارن، مش آية بعيدة:
-             الصفحة بتلوّن مع اللي جنبها، والكارت لوحده بيفضل مع الزوج اللي في الكتب */
-          var here = onPage[o] ? 1 : 0;
-          if(here !== bestHere){ if(here > bestHere){ bestHere = here; bestTot = tot; bestLen = r.longest; best = o; } return; }
-          if(tot > bestTot || (tot === bestTot && r.longest > bestLen)){
-            bestTot = tot; bestLen = r.longest; best = o;
-          }
-        });
-        if(!best) return;
-        var a = autoPair(k2, best); if(!a || !a.g.length) return;
-        var set = match[k2] || (match[k2] = {});
-        var dset = differ[k2] || (differ[k2] = {});
-        for(var i=0;i<a.g.length;i++) set[a.g[i]] = 1;
-        for(var i2=0;i2<a.d.length;i2++) dset[a.d[i2]] = 1;
-        shade[k2] = 1;
-      });
-    }
-
-    /* ليلًا بس: زخرفة رقم الآيات اللي فيها كلمات متشابهة بتنوّر بهدوء */
-    if(gl){
-      var gg = '';
-      if(nite){
-        Object.keys(shade).forEach(function(key){
-          var q = keys.indexOf(key); if(q < 0) return;
-          var md = medRect(p, q); if(!md) return;
-          var cx = (md[0]+md[2])/2, cy = (md[1]+md[3])/2;
-          var sz = Math.max(md[2]-md[0], md[3]-md[1]) * GLOW;
-          gg += box('mt-g', cx-sz/2, cy-sz/2, cx+sz/2, cy+sz/2);
-        });
-        if(gg) place(gl);
-      }
-      gl.innerHTML = gg;
-      gl.style.display = gg ? 'block' : 'none';
-    }
-
-    var letters = '', bands = '', blob = '', W = MT.wb && MT.wb[String(p)], lines = pageLines(p);
-    /* نجمع كلمات الصفحة كلها سطر سطر: كل كلمة ومعاها نوعها (متشابه / مختلف) */
-    var perLine = {};
-    Object.keys(shade).forEach(function(key){
-      var mi = match[key] || {};
-      var df = differ[key] || {};
-      var w = W && W[key];
-      if(!w || !w.r || !w.r.length) return;
-      var per = {};
-      for(var i=0;i<w.r.length;i++){
-        var r = w.r[i], li = lineIdx(lines, (r[1]+r[3])/2);
-        if(li < 0) continue;
-        (per[li] = per[li] || []).push({i:i, b:r});
-        /* الآية كلها دهبي، والكلمات اللي بتختلف بس هي اللي بتبقى خضراء */
-        (perLine[li] = perLine[li] || []).push({b:r, k: (df[i] ? 'd' : 'm'), a:key});
-      }
-      Object.keys(per).forEach(function(lk){
-        var L = lines[+lk]; if(!L) return;
-        var lh = L[1] - L[0];
-        var arr = per[lk].sort(function(u,v){ return u.b[0] - v.b[0]; });
-        if(!arr.length) return;
-        /* ليلًا بس: حروف الآية اللي فيها تشابه بتاخد تدرّج الذهبي (multiply)، والباقي يفضل أبيض
-           زي صورتهم بالظبط - والدهبي بيفضل باين فوق الأخضر لأن الأخضر بيتفتح (lighten) تحته */
-        if(nite) letters += box('mt-la', arr[0].b[0]-2, L[0], arr[arr.length-1].b[2]+2, L[1],
-                                ';background-size:100% '+(lh*k).toFixed(1)+'px;background-position:0 0');
-      });
-    });
-    /* شريط واحد لكل مجموعة كلمات من نفس النوع، والشريط ما بيغطيش الكلمة اللي جنبه من النوع التاني */
-    Object.keys(perLine).forEach(function(lk){
-      var L = lines[+lk]; if(!L) return;
-      var arr = perLine[lk].sort(function(u,v){ return u.b[0] - v.b[0]; });
-      if(!arr.length) return;
-      var segs = function(test){
-        var out = [], cur = null, prev = null;
-        for(var t=0;t<arr.length;t++){
-          var it = arr[t];
-          if(!test(it)){ cur = null; prev = it; continue; }
-          if(cur && prev && test(prev) && it.a === cur.a && it.b[0] - prev.b[2] <= GAP){ cur.x1 = it.b[2]; }
-          else { cur = {x0: it.b[0], x1: it.b[2], a: it.a}; out.push(cur); }
-          prev = it;
-        }
-        return out;
-      };
-      var clip = function(r){
-        var left = null, right = null;
-        arr.forEach(function(u){
-          if(u.a === r.a) return;
-          if(u.b[2] <= r.x0 + 1 && (left === null || u.b[2] > left)) left = u.b[2];
-          if(u.b[0] >= r.x1 - 1 && (right === null || u.b[0] < right)) right = u.b[0];
-        });
-        return {x0: (left === null) ? r.x0 : Math.max(r.x0 - PADX, left + 1),
-                x1: (right === null) ? r.x1 : Math.min(r.x1 + PADX, right - 1)};
-      };
-      /* شريط واحد لكل آية في السطر، من أول كلمة لآخر كلمة، بنهايات مدوّرة زي المصحف؛
-         والأخضر بيتحط فوقه على الكلمات اللي بتختلف، بنفس الارتفاع بالظبط فما بينهم فاصل */
-      /* الشريط الدهبي: سطر كامل للآية. والأخضر: كبسولة قصيرة على كل كلمة مختلفة، جوّه الدهبي
-         وسايبة الدهبي يبان فوقها وتحتها، والكبسولة اللي جنبها بتتقاطع معاها شوية فبيبان فرجة
-         عند الوصل - زي صورتها بالظبط */
-      var gh = (L[1] - INSET) - (L[0] + INSET);
-      var ghTop = gh * 0.09, ghBot = gh * 0.07;   /* ٨ فوق و٦ تحت من ٩٠ في صورتها */
-      var ghH = gh - ghTop - ghBot;
-      var gRad = ghH * 0.40;
-      var gPad = gRad * 0.14;
-      var rad = ';border-radius:' + Math.max(4, Math.round(gh * k * 0.34)).toFixed(0) + 'px';
-      var radG = ';border-radius:' + Math.max(3, Math.round(gRad * k)).toFixed(0) + 'px';
-      var byA = {};
-      arr.forEach(function(it){ (byA[it.a] = byA[it.a] || []).push(it); });
-      Object.keys(byA).forEach(function(ak){
-        var ws = byA[ak];
-        var x0 = ws[0].b[0], x1 = ws[0].b[2];
-        ws.forEach(function(w){ if(w.b[0] < x0) x0 = w.b[0]; if(w.b[2] > x1) x1 = w.b[2]; });
-        var c = clip({a: ak, x0: x0, x1: x1});
-        bands += box('mt-match', c.x0, L[0] + INSET, c.x1, L[1] - INSET, rad);
-        /* الأخضر: بقع مدوّرة بتلمس الكلمات - كلمة لوحدها، أو كلمتين، أو تلاتة حسب السياق -
-           كل بقعة بنهايات دايرة كاملة، والبقعة اللي جنبها بتتقاطع معاها شوية فبيبان وصلة
-           رقيقة عند الوصل، والمقطع كله يفضل شريط واحد متصل من أوله لآخره. */
-        var runs = [], cur = null;
-        for(var wi = 0; wi < ws.length; wi++){
-          var w = ws[wi];
-          if(w.k === 'd'){ if(cur){ cur.push(w); } else { cur = [w]; runs.push(cur); } }
-          else { cur = null; }
-        }
-        var gaps = [];
-        for(var gj = 1; gj < ws.length; gj++){
-          var gg = ws[gj].b[0] - ws[gj-1].b[2];
-          if(gg > 0) gaps.push(gg);
-        }
-        gaps.sort(function(u,v){ return u - v; });
-        var medGap = gaps.length ? gaps[Math.floor(gaps.length/2)] : 12;
-        var gapMax = Math.max(medGap * 1.25, 8);
-        var gY0 = py(L[0] + INSET + ghTop), gY1 = py(L[1] - INSET - ghBot);
-        var gRr = (gY1 - gY0) / 2, gGap = (gY1 - gY0) * 0.075;
-        runs.forEach(function(run){
-          var segs = [], cs = [run[0]];
-          for(var q = 1; q < run.length; q++){
-            var gp = run[q].b[0] - run[q-1].b[2];
-            if(cs.length >= 3 || gp > gapMax){ segs.push(cs); cs = [run[q]]; }
-            else cs.push(run[q]);
-          }
-          segs.push(cs);
-          var xs = segs.map(function(sg){
-            return {a: sg[0].b[0], b: sg[sg.length-1].b[2]};
-          });
-          for(var bi = 0; bi < xs.length - 1; bi++){
-            var mid = (xs[bi].b + xs[bi+1].a) / 2;
-            xs[bi].b = mid - gGap/2; xs[bi+1].a = mid + gGap/2;
-          }
-          xs[0].a -= gRr * 0.20; xs[xs.length-1].b += gRr * 0.20;
-          var cl = clip({a: ak, x0: xs[0].a, x1: xs[xs.length-1].b});
-          xs[0].a = cl.x0; xs[xs.length-1].b = cl.x1;
-          var dd = '';
-          xs.forEach(function(x){
-            var X0 = Math.max(0, px(x.a)), X1 = Math.min(Wp, px(x.b));
-            if(X1 - X0 < 1.5) return;
-            var r = Math.min(gRr, (X1 - X0) / 2);
-            var ym = (gY0 + gY1) / 2;
-            if(X1 - X0 <= 2*r + 0.6){
-              dd += 'M'+X0.toFixed(1)+','+ym.toFixed(1)
-                  + 'a'+((X1-X0)/2).toFixed(1)+','+gRr.toFixed(1)+' 0 1 0 '+((X1-X0)).toFixed(1)+',0'
-                  + 'a'+((X1-X0)/2).toFixed(1)+','+gRr.toFixed(1)+' 0 1 0 '+(-(X1-X0)).toFixed(1)+',0Z';
-            } else {
-              dd += 'M'+(X0+r).toFixed(1)+','+gY0.toFixed(1)
-                  + 'H'+(X1-r).toFixed(1)
-                  + 'A'+r.toFixed(1)+','+r.toFixed(1)+' 0 0 1 '+(X1-r).toFixed(1)+','+gY1.toFixed(1)
-                  + 'H'+(X0+r).toFixed(1)
-                  + 'A'+r.toFixed(1)+','+r.toFixed(1)+' 0 0 1 '+(X0+r).toFixed(1)+','+gY0.toFixed(1)+'Z';
-            }
-          });
-          if(dd) blob += dd;
-        });
-      });
-    });
-    if(blob){
-      var box_ = ' width="'+Wp.toFixed(1)+'" height="'+Hp.toFixed(1)+'" viewBox="0 0 '+Wp.toFixed(1)+' '+Hp.toFixed(1)+'"><path d="'+blob+'"/></svg>';
-      /* ليلًا: الحروف اللي جوه البقعة بتاخد لون أخضر باهت بنفس إضاءة الحرف نفسه (color blend)
-         - زي صورتها: دهبي بره البقعة، وأخضر باهت جواها. لازم تتكتب قبل شريحة الـlighten
-         عشان لون البقعة نفسها يفضل زي ما هو */
-      if(nite) bands += '<svg class="mt-gsvg mt-gcol"'+box_;
-      bands += '<svg class="mt-gsvg"'+box_;
-    }
-    el.innerHTML = letters + bands;
-    el.style.display = (letters || bands) ? 'block' : 'none';
-  }
-  /* ---------- إضافة: دايرة ∞ بتشغّل الخيوط الدهبية والدهبي على الكلمة المختلفة ---------- */
-  function nmW(w){ return String(w||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,'')
-      .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A')
-      .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0629/g,'\u0647'); }
-  function lcsKeep(A,B){ var n=A.length,m=B.length,i,j;
-    var dp=[]; for(i=0;i<=n;i++){ dp.push(new Array(m+1)); for(j=0;j<=m;j++) dp[i][j]=0; }
-    for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--) dp[i][j] = (A[i]===B[j]) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
-    var keep=[]; for(i=0;i<n;i++) keep.push(false);
-    i=0;j=0; while(i<n&&j<m){ if(A[i]===B[j]){ keep[i]=true; i++; j++; } else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
-    return keep; }
-  function twinOf(key){
-    var ix = mutIndex(), gs = (ix && ix[key]) || [], any = null;
-    for(var i=0;i<gs.length;i++){
-      var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
-      var src = (MUT.data && MUT.data.s && MUT.data.s[gi]) || [];
-      var cited = src.some(function(t){ return t && t !== 'w'; });
-      var found = null;
-      grp.forEach(function(set){ set.forEach(function(r){ if(!found && r !== key) found = r; }); });
-      if(found){ if(cited) return found; if(!any) any = found; }
-    }
-    return any;
-  }
-  function wordIndex(){
-    var WB = MT.wb; if(!WB) return {};
-    if(MT.wbRef && MT.wbRefOf === WB) return MT.wbRef;
-    var ref = {};
-    Object.keys(WB).forEach(function(pg){ Object.keys(WB[pg]).forEach(function(kk){ ref[kk] = WB[pg][kk].w || []; }); });
-    MT.wbRef = ref; MT.wbRefOf = WB;
-    return ref;
-  }
-  function openTwin(ref){
-    var q = ref.split(':'), s2 = +q[0], a2 = +q[1], pg = null;
-    try{ pg = pageOfAyah(s2, a2); }catch(e){ pg = null; }
-    if(!pg) return;
-    try{ tgOpenPage(pg); }catch(e){}
-    var n = 0;
-    (function wait(){
-      if(TG.page === pg && TG.k > 0){ try{ ayHide(); }catch(e){} return; }   /* v3.00: she asked for no blue tint on landing */
-      if(++n < 60) setTimeout(wait, 80);
-    })();
-  }
-  /* v2.99: a strip jump remembers the page and place she jumped from, one entry per
-     jump, so a single swipe up brings her back there and the next swipe up carries on
-     with the normal ladder (close the reader). */
-  var JSTACK = [];
-  window.jumpClear = function(){ try{ JSTACK.length = 0; }catch(e){} };
-  /* v3.01: نقطة دخول واحدة للقفزة من الزخرفة الذهبية (نفس مسار الشريط القديم بالحرف) */
-  window.mtJumpTo = function(twin){
-    try{
-      JSTACK.push({ page:TG.page, surah:TG.surah, from:TG.from, to:TG.to, idx:TG.idx, cycle:TG.cycle,
-        hl: TG.hl ? { page:TG.hl.page, s:TG.hl.s, a:TG.hl.a, l1:TG.hl.l1, l2:TG.hl.l2 } : null, hlAyah: TG.hlAyah });
-      if(JSTACK.length > 12) JSTACK.shift();
-    }catch(e){}
-    try{ MT.goldTwin = twin; }catch(e){}
-    openTwin(twin);
-  };
-  window.mtJumpBack = function(){ try{ return window.jumpBack(); }catch(e){ return false; } };
-  window.jumpBack = function(){
-    if(!JSTACK.length) return false;
-    var s = JSTACK.pop();
-    TG.surah = s.surah; TG.from = s.from; TG.to = s.to; TG.idx = s.idx; TG.cycle = s.cycle;
-    TG.page = s.page;
-    TG.hl = s.hl; TG.hlAyah = s.hlAyah;
-    try{ tgRender(); }catch(e){}
-    try{ if(TG.hl) ayPaint(); else ayHide(); }catch(e){}
-    try{ if(typeof window.mtThreadPaint === 'function') window.mtThreadPaint(); }catch(e){}
-    return true;
-  };
-  /* tapping the round marker: a thin strip in the margin says where the thread goes,
-     fades on its own after ~2s, and takes her there if she taps it while it is visible */
-  function showTwinStrip(twin, mkEl){
-    try{
-      var oldS = document.getElementById('mtStrip'); if(oldS) oldS.remove();
-      var q = String(twin || '').split(':'); if(q.length < 2) return;
-      var s2 = +q[0], a2 = q[1], nm = '';
-      try{ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; }catch(e){}
-      var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
-      var r = mkEl.getBoundingClientRect();
-      var vh = window.innerHeight || 844;
-      var art = document.querySelector('#pgWrap img') || document.querySelector('#pgWrap canvas');
-      var artR = art ? art.getBoundingClientRect() : null;
-      /* v2.99: the strip sits on the marker's own line, just right of it, so the eye
-         joins the two; it crosses the gold frame but never covers an ayah word because
-         it lands in the gap between the lines. Near the bottom it lifts to stay clear
-         of the dock. */
-      var left = Math.round(r.right + 5);
-      var top = Math.round(r.top + r.height / 2 - 11);
-      if(artR && top + 22 > artR.bottom - 4) top = Math.round(artR.bottom - 26);
-      if(top < 8) top = 8;
-      if(left + 90 > (window.innerWidth || 390)) left = Math.max(8, (window.innerWidth || 390) - 96);
-      var nite = night();
-      var st = document.createElement('div'); st.id = 'mtStrip';
-      st.style.cssText = 'position:fixed;left:'+left+'px;top:'+top+'px;z-index:70;padding:0 9px;height:22px;box-sizing:border-box;'
-        +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
-        +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
-        +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
-        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:11px;'
-        +'opacity:0;transition:opacity .18s ease;';
-      st.textContent = txt;
-      document.body.appendChild(st);
-      requestAnimationFrame(function(){ st.style.opacity = '1'; });
-      var t1 = setTimeout(function(){ st.style.opacity = '0'; }, 2000);
-      var t2 = setTimeout(function(){ if(st.parentNode) st.remove(); }, 2450);
-      function go(ev){
-        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-        clearTimeout(t1); clearTimeout(t2); if(st.parentNode) st.remove();
-        try{ MT.goldTwin = twin; }catch(e){}
-        try{
-          JSTACK.push({ page:TG.page, surah:TG.surah, from:TG.from, to:TG.to, idx:TG.idx, cycle:TG.cycle,
-            hl: TG.hl ? { page:TG.hl.page, s:TG.hl.s, a:TG.hl.a, l1:TG.hl.l1, l2:TG.hl.l2 } : null,
-            hlAyah: TG.hlAyah });
-          if(JSTACK.length > 12) JSTACK.shift();
-        }catch(e){}
-        openTwin(twin);
-      }
-      st.addEventListener('pointerup', go, true);
-      st.addEventListener('click', go, true);
-    }catch(e){}
-  }
-  function paintThreads(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
-    var old = document.getElementById('mtThreads'); if(old) old.remove();
-    var oldG = document.getElementById('mtGold'); if(oldG) oldG.remove();
-    if(!MT.threads || !TG.open || !TG.k) return;
-    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintThreads(); }catch(e){} }); return; }
-    var ix = mutIndex(), keys = pgAyahKeys(TG.page) || [], k = TG.k, T = TG.imgTop, nite = night();
-    if(!ix || !keys.length) return;
-    var layer = document.createElement('div'); layer.id = 'mtThreads';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:9';
-    var grad = nite ? 'linear-gradient(180deg,#f6e6bd,#c9a35c 50%,#f6e6bd)' : 'linear-gradient(180deg,#b0822f,#6f4a0e 50%,#b0822f)';
-    var shad = nite ? 'box-shadow:0 .5px 1px rgba(0,0,0,.5);' : 'box-shadow:0 .5px 1px rgba(120,84,30,.45);';
-    var drawn = {};
-    function drawArrow(key, twin, force){
-      if(!force && !(ix[key]||[]).length) return;
-      var q = key.split(':'), boxes = ayBoxes(TG.page, +q[0], +q[1]);
-      if(!boxes || !boxes.length) return;
-      drawn[key] = 1;
-      var top = Math.min.apply(null, boxes.map(function(b){ return b[1]; }));
-      var bot = Math.max.apply(null, boxes.map(function(b){ return b[3]; }));
-      var h = Math.max(16, (bot-top)*k - 9), HW = 46;
-      var lineTop = T + top*k + 4.5, hitH = Math.max(52, h + 18), hitLeft = Math.max(0, 13.5-HW/2);
-      var isGold = !!(MT.gold === key || MT.goldTwin === key);
-      var el = document.createElement('div');
-      el.className = 'mt-thread';
-      el.style.cssText = 'left:'+hitLeft+'px;top:'+(lineTop-(hitH-h)/2)+'px;width:'+HW+'px;height:'+hitH+'px;background:transparent';
-      el.setAttribute('data-twin', twin);
-      el.setAttribute('data-key', key);
-      var line = document.createElement('i');
-      line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-1.5)+'px;top:'+((hitH-h)/2)+'px;width:3px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
-      el.appendChild(line);
-      var mk = document.createElement('b');
-      mk.className = 'mt-mk';
-      mk.style.cssText = 'position:absolute;z-index:2;left:'+(4-hitLeft)+'px;bottom:-3px;width:19px;height:19px;border-radius:50%;pointer-events:auto;'
-        + (isGold
-            ? 'background:linear-gradient(160deg,'+(nite?'#f2d79b 0%,#d9ae56 48%,#b8862c 100%':'#f7dd9d 0%,#dcb45c 48%,#b8862c 100%')+');'
-              +'border:1px solid '+(nite?'rgba(248,226,170,.92)':'rgba(150,108,28,.55)')+';'
-              +'box-shadow:0 0 5px rgba(226,182,86,'+(nite?'0.85':'0.72')+'),0 0 12px rgba(226,182,86,'+(nite?'0.55':'0.40')+'),0 1px 3px rgba(0,0,0,'+(nite?'0.45':'0.16')+');'
-            : 'background:linear-gradient(160deg,'+(nite?'#fbf2da 0%,#efdfba 55%,#e2cda2 100%':'#fdf8ea 0%,#f6ebd0 55%,#ecd9b4 100%')+');'
-              +'border:1px solid '+(nite?'rgba(196,158,86,.55)':'rgba(176,134,52,.55)')+';'
-              +'box-shadow:0 1px 2px rgba(90,64,20,'+(nite?'0.45':'0.22')+');');
-      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(isGold ? (nite?'#3a2a08':'#4a3410') : (nite?'#8a6a2a':'#96702c'))+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      el.appendChild(mk);
-      var touched = false, tX = 0, tY = 0;
-      function fire(ev){
-        if(touched) return; touched = true;
-        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-        setTimeout(function(){ touched = false; }, 700);
-        var tg = ev && ev.target, onMk = false;
-        try{ onMk = !!(tg && tg.closest && tg.closest('.mt-mk')); }catch(e){ onMk = false; }
-        if(onMk){ showTwinStrip(twin, mk); MT.gold = key; try{ paintThreads(); }catch(e){} return; }
-        MT.gold = key; try{ paintThreads(); }catch(e){} openTwin(twin);
-      }
-      el.addEventListener('pointerdown', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, true);
-      el.addEventListener('pointerup', fire, true);
-      el.addEventListener('click', fire, true);
-      el.addEventListener('touchstart', function(ev){
-        var t = ev.touches[0]; if(t){ tX = t.clientX; tY = t.clientY; }
-        try{ ev.stopPropagation(); }catch(e){}
-      }, {capture:true, passive:true});
-      el.addEventListener('touchend', function(ev){
-        var t = ev.changedTouches[0];
-        var moved = t ? (Math.abs(t.clientX-tX) + Math.abs(t.clientY-tY)) : 99;
-        try{ ev.stopPropagation(); }catch(e){}
-        if(moved < 14) fire(ev);
-      }, {capture:true, passive:false});
-      el.addEventListener('touchcancel', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, {capture:true, passive:true});
-      layer.appendChild(el);
-    }
-    keys.forEach(function(key){
-      if(!(ix[key]||[]).length) return;
-      var twin = twinOf(key); if(!twin) return;
-      drawArrow(key, twin, false);
-    });
-    /* the twin she jumped to keeps its own arrow gold on the page she lands on */
-    if(MT.goldTwin && !drawn[MT.goldTwin]){
-      var gt = twinOf(MT.goldTwin);
-      drawArrow(MT.goldTwin, gt || MT.goldTwin, true);
-    }
-    wrap.appendChild(layer);
-    paintGold();
-  }
-  var mtArtCache = {src:'', img:null, ready:false, err:''};
-  window.mtArtState = function(){ return JSON.stringify({src:mtArtCache.src, ready:mtArtCache.ready, err:mtArtCache.err}); };
-  function mtArt(){
-    var im = document.getElementById('tgImg'); if(!im) return null;
-    var src = im.currentSrc || im.src; if(!src) return null;
-    if(mtArtCache.src !== src){
-      mtArtCache.src = src; mtArtCache.img = null; mtArtCache.ready = false;
-      var ni = new Image(); ni.crossOrigin = 'anonymous';
-      ni.onload = function(){
-        mtArtCache.img = ni; mtArtCache.ready = true; mtArtCache.err = '';
-        mtArtCache.inkDark = true;
-        try{
-          var pc = document.createElement('canvas'); pc.width = 24; pc.height = 24;
-          var px = pc.getContext('2d', {willReadFrequently:true});
-          px.drawImage(ni, 0, 0, 24, 24);
-          var pd = px.getImageData(0, 0, 24, 24).data, sum = 0;
-          for(var q=0;q<pd.length;q+=4){ sum += (0.299*pd[q] + 0.587*pd[q+1] + 0.114*pd[q+2]) / 255; }
-          mtArtCache.inkDark = (sum / (pd.length/4)) > 0.5;
-        }catch(e){}
-        try{ paintGold(); }catch(e){ mtArtCache.err = 'repaint '+e.message; }
-      };
-      ni.onerror = function(){ mtArtCache.err = 'load failed'; };
-      ni.src = src;
-      return null;
-    }
-    return mtArtCache.ready ? mtArtCache.img : null;
-  }
-  /* deep gold with a polished sheen down each stroke: a glint at the top, dark in the belly,
-     a warmer gold at the foot, so the letters read as polished metal rather than flat colour */
-  var MT_GOLD = [[247,226,172],[214,170,86],[160,110,26],[126,86,14],[176,124,34]];
-  function mtGoldAt(t){
-    var n = MT_GOLD.length - 1, f = Math.max(0, Math.min(0.9999, t)) * n, i = Math.floor(f), u = f - i;
-    var a = MT_GOLD[i], b = MT_GOLD[Math.min(n, i+1)];
-    return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
-  }
-  /* The mushaf page is printed art, so the only way to colour the word itself is to take the
-     page's own pixels for that word and keep the ink, in gold. Paper turns transparent, the
-     strokes keep the gold, so nothing at all sits behind the word. */
-  function paintWordGold(x0, y0, x1, y1, nite){
-    var imgEl = document.getElementById('tgImg'); if(!imgEl) return null;
-    var iw = imgEl.getBoundingClientRect().width; if(!iw) return null;
-    var art = mtArt(); if(!art) return null;
-    var sc = art.naturalWidth / iw;
-    var w = Math.max(1, x1-x0), h = Math.max(1, y1-y0);
-    var dpr = Math.min(3, window.devicePixelRatio || 2);
-    var cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(w*dpr)); cv.height = Math.max(1, Math.round(h*dpr));
-    cv.style.cssText = 'position:absolute;left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px;pointer-events:none';
-    var cx = cv.getContext('2d', {willReadFrequently:true}); if(!cx) return null;
-    try{
-      cx.drawImage(art, (x0-TG.imgLeft)*sc, (y0-TG.imgTop)*sc, w*sc, h*sc, 0, 0, cv.width, cv.height);
-      var id = cx.getImageData(0, 0, cv.width, cv.height), d = id.data, W = cv.width;
-      for(var i=0;i<d.length;i+=4){
-        var L = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255;
-        var a = mtArtCache.inkDark ? (1 - L) : L;
-        a = (a - 0.20) / 0.58;
-        if(a <= 0){ d[i+3] = 0; continue; }
-        if(a > 1) a = 1;
-        var g = mtGoldAt(Math.floor((i/4) / W) / cv.height);
-        if(nite){ g = [Math.min(255,g[0]+12), Math.min(255,g[1]+9), Math.min(255,g[2]+4)]; }
-        d[i] = g[0]; d[i+1] = g[1]; d[i+2] = g[2]; d[i+3] = Math.round(255*a);
-      }
-      cx.putImageData(id, 0, 0);
-    }catch(e){ return null; }
-    return cv;
-  }
-  function paintGold(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
-    var old = document.getElementById('mtGold'); if(old) old.remove();
-    if(!MT.threads || !TG.open || !TG.k) return;
-    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintGold(); }catch(e){} }); return; }
-    var WB = MT.wb, p = TG.page, W = WB && WB[String(p)]; if(!W) return;
-    var imgP = document.getElementById('tgImg');
-    if(imgP && (!imgP.complete || !imgP.naturalWidth)){ imgP.addEventListener('load', function(){ try{ paintGold(); }catch(e){} }, {once:true}); return; }
-    var ref = wordIndex();
-    var k = TG.k, crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], xL = inkX[0], nite = night();
-    var layer = document.createElement('div'); layer.id = 'mtGold';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:8';
-    Object.keys(W).forEach(function(key){
-      var w = W[key]; if(!w || !w.r) return;
-      var twin = twinOf(key); if(!twin) return;
-      var other = ref[twin]; if(!other || !other.length) return;
-      var mine = (w.w || []).map(nmW);
-      if(!mine.length) return;
-      var keep = lcsKeep(mine, other.map(nmW));
-      var dN = 0; keep.forEach(function(v){ if(!v) dN++; });
-      var allGold = (dN === 0);
-      w.r.forEach(function(r, i){
-        if(!allGold && keep[i]) return;
-        var x0 = (r[0]-xL)*k, y0 = (r[1]-yT)*k, x1 = (r[2]-xL)*k, y1 = (r[3]-yT)*k;
-        var el = paintWordGold(x0, y0, x1, y1, nite);
-        if(!el) return;
-        el.dataset.k=key; el.dataset.twin=twin;
-        layer.appendChild(el);
-      });
-    });
-    /* v3.01: زخرفة رقم الآية اللي ليها شبيهة بتبان دهبي، وبتهدى وراها هالة خفيفة */
-    var keysR = pgAyahKeys(p) || [];
-    keysR.forEach(function(key, q){
-      if(!twinOf(key)) return;
-      var md = medRect(p, q); if(!md) return;
-      var gx0 = TG.imgLeft + md[0]*k, gy0 = TG.imgTop + md[1]*k;
-      var gx1 = TG.imgLeft + md[2]*k, gy1 = TG.imgTop + md[3]*k;
-      var gl2 = document.createElement('i');
-      gl2.style.cssText = 'position:absolute;left:'+(gx0-7)+'px;top:'+(gy0-7)+'px;width:'+((gx1-gx0)+14)+'px;height:'+((gy1-gy0)+14)+'px;border-radius:50%;pointer-events:none;'
-        + (nite ? 'background:radial-gradient(closest-side,rgba(255,214,130,.30),rgba(255,196,96,0) 78%);'
-                : 'background:radial-gradient(closest-side,rgba(214,170,80,.26),rgba(214,170,80,0) 78%);');
-      layer.appendChild(gl2);
-      var el2 = paintWordGold(gx0, gy0, gx1, gy1, nite);
-      if(el2){ el2.dataset.k = key; el2.dataset.r = '1'; layer.appendChild(el2); }
-    });
-    wrap.appendChild(layer);
-  }
-  window.mtThreads = function(on){ MT.threads = !!on; try{ paintThreads(); }catch(e){} };
-  window.mtThreadPaint = function(){ try{ paintThreads(); }catch(e){} };
-  window.mtGoldPaint = function(){ try{ paintGold(); }catch(e){} };
-  window.mtPaint = paint;
-
-  var b = document.getElementById('tsCol');
-  if(!b) return;
-  function paintBtn(){
-    b.classList.toggle('on', MT.on);
-    b.setAttribute('aria-pressed', MT.on ? 'true' : 'false');
-  }
-  /* the list and the colouring take turns; this is how the list switches the colouring off
-     without touching the setting she saved */
-  window.mtForce = function(on){ MT.on = !!on; paintBtn(); paint(); };
-  b.addEventListener('click', function(){
-    /* pressing the colours button puts the similar-ayah list away first, and the sheet is left
-       on تفسير so the two never disagree when she opens it again */
-    if(typeof TS !== 'undefined' && TS.open && TS.mode === 'mut'){
-      MT.resume = false; try{ tsClose(); }catch(e){}
-      try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(e){}
-    }
-    MT.on = !MT.on;
-    try{ localStorage.setItem('hifzi.mtcol', MT.on ? '1' : '0'); }catch(e){}
-    paintBtn(); paint();
-  });
-  try{ MT.on = localStorage.getItem('hifzi.mtcol') === '1'; }catch(e){}
-  paintBtn();
-  if(MT.on) paint();
-})();
 
 </script>
 
@@ -10643,31 +9887,19 @@ function paintAyahProgress(){
    try{
      var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important}';document.head.appendChild(st);
      if(q.get('th')==='night'){ try{ applyTheme('night'); }catch(e){} }
-     if(q.get('mt')){ MT.on=true; }
-     if(q.get('probe')){
-       setTimeout(function(){
-         var d=document.querySelector('#mtTint .mt-d'), t=document.getElementById('mtTint');
-         var o={n:document.querySelectorAll('#mtTint .mt-d').length, tint:t?t.getBoundingClientRect():null};
-         if(d){ var r=d.getBoundingClientRect(), cs=getComputedStyle(d);
-           o.dot={rect:[r.x,r.y,r.width,r.height], bg:cs.backgroundColor, disp:cs.display, vis:cs.visibility, op:cs.opacity, z:cs.zIndex}; }
-         document.title=JSON.stringify(o);
-       }, 4000);
-       return;
-     }
      if(q.get('dbg')){ var p=+(q.get('dbg')); document.title=JSON.stringify({crop:pgCrop(p),ink:pgInkX(p),lines:pageLines(p),keys:pgAyahKeys(p),bx:[ayBoxes(p,1,1),ayBoxes(p,1,2),ayBoxes(p,1,3)]}); return; }
      if(q.get('rp')){ tgOpenPage(+q.get('pg')||1);
-       var n=0, iv=setInterval(function(){ n++; try{ mtPaint(); }catch(e){} if(n>24) clearInterval(iv); }, 350);
+       var n=0, iv=setInterval(function(){ n++; if(n>24) clearInterval(iv); }, 350);
        return; }
      tsOpen();
-     if(q.get('col')){ setTimeout(function(){ try{ document.getElementById('tsCol').click(); }catch(e){} }, 500); }
    }catch(e){ document.title='ERR:'+e.message; }
  }, 1600);
 })();
 </script>
 
 <svg id="mnDefs" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden;pointer-events:none"><defs>
-<linearGradient id="mtxGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CE"/><stop offset="0.28" stop-color="#F2CE8C"/><stop offset="0.55" stop-color="#C39330"/><stop offset="0.78" stop-color="#E9C57A"/><stop offset="1" stop-color="#9E701C"/></linearGradient>
-<linearGradient id="mtxCream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.22" stop-color="#FFF3D2"/><stop offset="0.50" stop-color="#DCC189"/><stop offset="0.72" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CDB075"/></linearGradient>
+
+
 </defs></svg>
 <div id="mnDock" data-mode="list">
   <div id="mnRail" role="menu" aria-label="إضافات"></div>
@@ -10687,14 +9919,13 @@ function paintAyahProgress(){
     eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
     mic:'<rect x="9" y="3.2" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/>',
     mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
-    mtx:'<path d="M12 12C10.1 9.3 8.1 8 6.1 8a4 4 0 1 0 0 8c2 0 4-1.3 5.9-4"/><path d="M12 12c1.9 2.7 3.9 4 5.9 4a4 4 0 0 0 0-8c-2 0-4 1.3-5.9 4"/>',
   };
-  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mtx','الخيوط الدهبية'],['mut','متشابهات'],['bm','العلامة']];
+  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mut','متشابهات'],['bm','العلامة']];
   rail.innerHTML=ITEMS.map(function(it){
-    var mc=(it[0]==='mut'||it[0]==='mtx')?' mn-mut':'';
+    var mc=(it[0]==='mut')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
-      (it[0]==='mtx' ? '<g transform="translate(12 12) scale(0.78) translate(-12 -12)">'+ICON[it[0]]+'</g>' : ICON[it[0]])+'</svg></button>';
+      ICON[it[0]]+'</svg></button>';
   }).join('');
   var open=false;
   function setOpen(v){
@@ -11156,7 +10387,6 @@ function paintAyahProgress(){
     if(k==='wird') open();
     if(k==='eye') eyeTap();
     if(k==='mut') colTap();
-    if(k==='mtx'){ try{ window.mtThreads(!(window.MT&&MT.threads)); }catch(e){} paintChips(); }
   });
   /* العين: نفس زر التسميع اللي على الصفحة، بيفتح قراءة لو الصفحة مش مفتوحة */
   function eyeTap(){
@@ -11195,10 +10425,6 @@ function paintAyahProgress(){
     if(ey&&pb) ey.classList.toggle('sel',pb.classList.contains('on'));
     var bk=document.querySelector('.mn-chip[data-k="bm"]'), bmb=document.getElementById('bmBtn');
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
-    var mu=document.querySelector('.mn-chip[data-k="mut"]');
-    if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
-    var mx=document.querySelector('.mn-chip[data-k="mtx"]');
-    if(mx) mx.classList.toggle('sel', !!(window.MT && MT.threads));
   }
   function watchChips(){
     paintChips();
@@ -12177,134 +11403,5 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paintSleep(); paintQueue();
 })();
 </script>
-</body>
-<script>
-/* v3.01 — (ج) الذهبي دايماً: الزخرفة الذهبية والكلمات الدهبي بتترسم لوحدها على كل صفحة،
-   ودوسة الزخرفة بتطلّع سهم + شريط لكل شبيهة، والشريط بينقل، والسحب لفوق بيرجّع. */
-(function(){
-  if(window.__v301) return; window.__v301 = 1;
-  var lastPage = null, lastTheme = null, busy = false;
-  function night(){ return document.documentElement.getAttribute('data-layout') === 'night'; }
-  function twinsOf(key){
-    try{
-      var ix = mutIndex(), gs = (ix && ix[key]) || [], out = [], seen = {};
-      for(var i=0;i<gs.length;i++){
-        var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
-        grp.forEach(function(set){ set.forEach(function(r){ if(r !== key && !seen[r]){ seen[r]=1; out.push(r); } }); });
-      }
-      return out;
-    }catch(e){ return []; }
-  }
-  function closePanel(){
-    var p = document.getElementById('mtPanel'); if(p && p.parentNode) p.remove();
-  }
-  function openPanel(key, rect){
-    closePanel();
-    var twins = twinsOf(key); if(!twins.length) return;
-    var nite = night();
-    var gold = nite ? '#e9c877' : '#c8a04a';
-    var halo = nite ? 'rgba(0,0,0,.85)' : 'rgba(255,255,255,.95)';
-    var wrap = document.createElement('div'); wrap.id = 'mtPanel';
-    var ax = Math.round(rect.right + 2), ay = Math.round(rect.top + rect.height/2 - 7);
-    var W = window.innerWidth || 390;
-    wrap.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:74;';
-    var ar = document.createElement('div');
-    ar.style.cssText = 'position:absolute;left:'+ax+'px;top:'+ay+'px;width:14px;height:14px;pointer-events:none;';
-    ar.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" style="filter:drop-shadow(0 0 1.6px '+halo+')"><path d="M4.2 2.4 L10.2 7 L4.2 11.6" fill="none" stroke="'+gold+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    wrap.appendChild(ar);
-    twins.forEach(function(t, i){
-      var q = String(t).split(':'), s2 = +q[0], a2 = q[1], nm = '';
-      try{ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; }catch(e){}
-      var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
-      var st = document.createElement('div');
-      var left = ax + 20, top = Math.round(rect.top + rect.height/2 - 11 + i*26);
-      if(left + 96 > W) left = Math.max(8, W - 100);
-      if(top < 6) top = 6;
-      st.style.cssText = 'position:absolute;left:'+left+'px;top:'+top+'px;padding:0 9px;height:22px;box-sizing:border-box;'
-        +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
-        +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
-        +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
-        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:11px;';
-      st.textContent = txt;
-      st.addEventListener('pointerup', function(ev){
-        try{ ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-        closePanel();
-        try{ window.mtJumpTo(t); }catch(e){}
-      }, true);
-      wrap.appendChild(st);
-    });
-    wrap.addEventListener('pointerdown', function(ev){ if(ev.target === wrap) closePanel(); }, true);
-    var sy = null;
-    wrap.addEventListener('touchstart', function(ev){ sy = ev.touches[0].clientY; }, {passive:true});
-    wrap.addEventListener('touchmove', function(ev){
-      if(sy === null) return;
-      if(sy - ev.touches[0].clientY > 34){ sy = null; closePanel(); try{ if(window.mtJumpBack) window.mtJumpBack(); }catch(e){} }
-    }, {passive:true});
-    document.body.appendChild(wrap);
-  }
-  /* دوسة على زخرفة ذهبية: بنضرب على مستطيلات الكانفس المرسومة نفسها */
-  document.addEventListener('pointerup', function(ev){
-    try{
-      if(typeof TG === 'undefined' || !TG.open) return;
-      var cs = document.querySelectorAll('#mtGold canvas[data-r="1"]'), hit = null;
-      for(var i=0;i<cs.length;i++){
-        var r = cs[i].getBoundingClientRect();
-        if(ev.clientX >= r.left-6 && ev.clientX <= r.right+6 && ev.clientY >= r.top-6 && ev.clientY <= r.bottom+6){ hit = cs[i]; break; }
-      }
-      if(!hit) return;
-      ev.preventDefault(); ev.stopPropagation();
-      openPanel(hit.dataset.k, hit.getBoundingClientRect());
-    }catch(e){}
-  }, true);
-  function refresh(){
-    try{
-      if(typeof TG === 'undefined' || !TG.open || !TG.k) return;
-      if(busy) return;
-      if(!MT.on){
-        /* الوضع مقفول: مفيش دهبي ولا زخرفة ذهبية على الصفحة */
-        var g = document.getElementById('mtGold'); if(g) g.remove();
-        lastPage = null; lastTheme = null;
-        return;
-      }
-      if(TG.page === lastPage && night() === lastTheme && document.querySelector('#mtGold canvas[data-r="1"]')) return;
-      busy = true;
-      var p = TG.page, th = night(), tries = 0;
-      (function step(){
-        tries++;
-        try{
-          try{ window.mtPaint(); }catch(e){}
-          MT.threads = true;
-          if(typeof window.mtGoldPaint === 'function') window.mtGoldPaint();
-          var t = document.getElementById('mtThreads'); if(t) t.remove();
-          MT.threads = false;
-          fixNumbers();
-          if(document.querySelector('#mtGold canvas[data-r="1"]')){
-            lastPage = p; lastTheme = th; busy = false; return;
-          }
-        }catch(e){}
-        if(tries < 20) setTimeout(step, 320);
-        else { MT.threads = false; busy = false; }
-      })();
-    }catch(e){ busy = false; }
-  }
-  /* رقم الآية يفضل مقروء وسط الدهبي: بنمسح قرص الزخرفة الداخلي فيبان الرقم المطبوع زي ما هو
-     (غامق على الورق في النهار، فاتح على الصفحة الغامقة في الليل) والقوس الذهبي يفضل حواليه */
-  function fixNumbers(){
-    var cs = document.querySelectorAll('#mtGold canvas[data-r="1"]');
-    for(var i=0;i<cs.length;i++){
-      var c = cs[i]; if(c.__fx) continue;
-      try{
-        var ctx = c.getContext('2d'); if(!ctx) continue;
-        var w = c.width, h = c.height, R = Math.min(w, h) * 0.40;
-        ctx.save(); ctx.globalCompositeOperation = 'destination-out';
-        ctx.beginPath(); ctx.arc(w/2, h/2, R, 0, Math.PI*2); ctx.fill(); ctx.restore();
-        c.__fx = 1;
-      }catch(e){}
-    }
-  }
-  window.mtGoldRefresh = refresh;
-  setInterval(refresh, 500);
-})();
-</script>
-</body>
+</body></body>
 </html>
