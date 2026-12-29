@@ -1769,6 +1769,25 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
+
+/* تنبيه ورد الحفظ: الدرع نفسه بينوّر وينطفى لحد ما تخلّص ورد اليوم، وبعدها يبقى معبّى ثابت */
+@keyframes wirdPulseDay{
+  0%,100%{ stroke:#E8BE57; filter:drop-shadow(0 0 4px rgba(226,176,66,.95)) drop-shadow(0 0 10px rgba(220,168,58,.6)); }
+  50%{ stroke:#C9A24A; filter:drop-shadow(0 0 1px rgba(201,162,74,.45)); }
+}
+@keyframes wirdPulseNight{
+  0%,100%{ stroke:#FFFDF4; filter:drop-shadow(0 0 5px rgba(255,238,182,.95)) drop-shadow(0 0 12px rgba(255,214,120,.65)); }
+  50%{ stroke:#D9C79A; filter:drop-shadow(0 0 1px rgba(217,199,154,.4)); }
+}
+.mn-chip[data-k="wird"].wird-pulse svg{ animation: wirdPulseDay 2.6s ease-in-out infinite; }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-pulse svg{ animation-name: wirdPulseNight; }
+.mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#C08A22; stroke:#C08A22; }
+.mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#FDF8EC; }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#F2D493; stroke:#F2D493; }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#141813; }
+.mn-chip[data-k="wird"].wird-done{ border-color:#CAA24A; box-shadow:0 0 0 1px rgba(202,162,74,.30), 0 4px 12px rgba(120,88,26,.28); }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done{ border-color:#D8B563; box-shadow:0 0 0 1px rgba(216,181,99,.35), 0 4px 12px rgba(0,0,0,.45); }
+
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
 #wirdCard{position:absolute;inset:0;z-index:13;display:none;font-family:'UH9',system-ui,sans-serif}
@@ -1963,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.90ش</div>
+      <div class="foot">v2.91ش</div>
     </div>
   </div>
 
@@ -8349,7 +8368,7 @@ async function ayZipIndex(blob){
   const tail = await blob.slice(blob.size-tailLen).arrayBuffer();
   const u8 = new Uint8Array(tail), dv = new DataView(tail);
   let eocd = -1;
-  for(let i=tail.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
+  for(let i=u8.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
   if(eocd<0) return [];
   const count = dv.getUint16(eocd+10, true);
   const cdSize = dv.getUint32(eocd+12, true);
@@ -8413,6 +8432,39 @@ function aySegDur(buf){
   }
   return d;
 }
+function ayStripId3(u8){
+  let s0 = 0, e0 = u8.length;
+  if(e0 > 10 && u8[0]===0x49 && u8[1]===0x44 && u8[2]===0x33){
+    const sz = ((u8[6]&0x7f)<<21) | ((u8[7]&0x7f)<<14) | ((u8[8]&0x7f)<<7) | (u8[9]&0x7f);
+    s0 = 10 + sz + ((u8[5] & 0x10) ? 10 : 0);
+  }
+  if(e0 - s0 >= 128 && u8[e0-128]===0x54 && u8[e0-127]===0x41 && u8[e0-126]===0x47) e0 -= 128;
+  return u8.subarray(s0, e0);
+}
+async function ayGlueZip(blob, byNum, cnt){
+  const parts = [], out = {};
+  let off = 0;
+  const push = async function(k, e){
+    if(!e) return;
+    let start = e.off;
+    if(start === undefined || start === null){
+      if(e.lho === undefined) return;
+      const lh = new DataView(await blob.slice(e.lho, e.lho + 30).arrayBuffer());
+      if(lh.getUint32(0, true) !== 0x04034b50) return;
+      start = e.lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
+    }
+    const raw = new Uint8Array(await blob.slice(start, start + e.size).arrayBuffer());
+    const cut = ayStripId3(raw);
+    if(!cut.length) return;
+    parts.push(cut);
+    out[k] = {off: off, size: cut.length};
+    off += cut.length;
+  };
+  await push(0, byNum[0]);
+  for(let i=1;i<=cnt;i++){ if(!byNum[i]) return null; await push(i, byNum[i]); }
+  if(!parts.length) return null;
+  return {blob: new Blob(parts, {type:'audio/mpeg'}), byNum: out};
+}
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -8428,7 +8480,7 @@ async function aySetup(rid, n, rec){
     ent.forEach(function(e){
       if(e.method !== 0) return;                   /* only stored entries are used as-is */
       const m = /(\d{6})\.mp3$/i.exec(e.name);
-      if(m) byNum[+m[1].slice(3)] = e;
+      if(m) byNum[+m[1].slice(3)] = {off:null, size:e.csize, csize:e.csize, lho:e.lho, name:e.name};
     });
   }
   const list = [];
@@ -8441,19 +8493,38 @@ async function aySetup(rid, n, rec){
   /* A glued set is one mp3 stream already in ayah order, so the whole surah goes to the
      element in one piece: no source is swapped at a boundary, so nothing cuts the sound. */
   AY.cont = !!rec.index;
+  /* a zip set is glued here, so it plays down the same one-stream path: no source is swapped
+     at an ayah boundary, so nothing cuts the sound between ayahs */
+  let srcBlob = blob;
+  if(!AY.cont){
+    try{
+      const g = await ayGlueZip(blob, byNum, cnt);
+      if(g && g.byNum[1]){
+        srcBlob = g.blob;
+        Object.keys(byNum).forEach(function(k){ delete byNum[k]; });
+        Object.keys(g.byNum).forEach(function(k){ byNum[k] = g.byNum[k]; });
+        list.length = 0;
+        for(let i=0;i<cnt;i++) list.push(byNum[i+1]);
+        AY.blob = srcBlob; AY.list = list;
+        AY.bas = byNum[0] || null;
+        AY.stage = AY.bas ? 'bas' : 'ayah';
+        AY.cont = true;
+      }
+    }catch(e){ AY.cont = false; }
+  }
   if(AY.cont){
     const segs = (AY.bas ? [AY.bas] : []).concat(list);
     const t0 = [], dur = [];
     let t = 0;
     for(let i=0;i<segs.length;i++){
       let d = 0;
-      try{ d = aySegDur(await blob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+      try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
       t0.push(t); dur.push(d); t += d;
     }
     if(t > 0){
       AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
       if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
-      AY.url = URL.createObjectURL(blob);
+      AY.url = URL.createObjectURL(srcBlob);
       S.blobUrl = AY.url;
       audio.src = AY.url;
     }else{ AY.cont = false; }
@@ -11138,9 +11209,11 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   function same(a,b){
     if(!a||!b) return false;
     if(a===b) return true;
+    /* the browser often runs two words into one: «بسمالله» for «بسم» */
+    if(b.length>=4 && a.length>b.length && a.indexOf(b)===0) return true;
     var L=Math.max(a.length,b.length), d=dist(a,b);
     if(L>=10 && d<=2) return true;
-    if(L>=6 && d<=1) return true;
+    if(L>=4 && d<=1) return true;
     return false;
   }
 
@@ -11355,12 +11428,24 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
       if(words[idx].silent){ idx++; continue; }
       var t=toks[tokPos];
       if(same(t,words[idx].n)){ tokPos++; idx++; stuck=false; paint(); continue; }
+      /* the word she is on may have been dropped, run together or misspelled by the browser:
+         if the word she just said belongs a little further on, carry on from there instead of
+         stopping the whole run on it */
+      var fwd=0;
+      for(var k=1;k<=4 && idx+k<words.length;k++){
+        if(!words[idx+k].silent && same(t,words[idx+k].n)){ fwd=k; break; }
+      }
+      if(fwd){
+        idx+=fwd; tokPos++; stuck=false;
+        while(idx<words.length && words[idx].silent) idx++;
+        paint(); continue;
+      }
       if(idx>0 && same(t,words[idx-1].n)){ tokPos++; continue; }
       if(idx>1 && same(t,words[idx-2].n)){ tokPos++; continue; }
-      /* مش الكلمة اللي عليها الدور: مكانها ينوّر والصفحة تستنى */
+      /* not a word near hers: her place lights up, and the rest of the phrase is kept so the
+         next word she says can still be placed */
       if(!stuck){ stuck=true; paintGlow(); }
-      tokPos=toks.length;
-      break;
+      tokPos++;
     }
     while(idx<words.length && words[idx].silent) idx++;
     if(idx>=words.length && words.length) donePage();
@@ -11417,7 +11502,16 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
         toast('التسميع بالصوت محتاج نت.');
       }
     };
-    rec.onend=function(){ if(on&&rec){ try{ rec.start(); }catch(e){} } };
+    rec.onend=function(){
+      /* the browser ends a session on its own after a pause or a timeout: start it again, and
+         try once more if the first attempt is refused, so the run never dies on its own */
+      if(!on) return;
+      setTimeout(function(){
+        if(!on||!rec) return;
+        try{ rec.start(); }
+        catch(e){ setTimeout(function(){ if(on&&rec){ try{ rec.start(); }catch(e2){} } },700); }
+      },180);
+    };
     try{ rec.start(); }
     catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); return false; }
     return true;
@@ -11752,5 +11846,27 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paintSleep(); paintQueue();
 })();
 </script>
-</body></body>
+</body><script>
+/* تنبيه ورد الحفظ على الدرع نفسه — بينوّر وينطفى لحد ما تخلّص ورد اليوم،
+   وبعدها يبقى معبّى ثابت لحد بكره. */
+(function(){
+  function pad(n){ return (n<10?'0':'')+n; }
+  function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+  function isDone(){
+    try{ var o=JSON.parse(localStorage.getItem('hifzi.wird')||'null');
+      var d=o&&o.days&&o.days[dayKey()]; return !!(d && d.closed); }catch(e){ return false; }
+  }
+  function paint(){
+    var c=document.querySelector('.mn-chip[data-k="wird"]'); if(!c) return;
+    var dn=isDone();
+    c.classList.toggle('wird-pulse', !dn);
+    c.classList.toggle('wird-done', dn);
+  }
+  paint();
+  setInterval(paint, 2500);
+  document.addEventListener('visibilitychange', paint);
+})();
+</script>
+</body>
+
 </html>
