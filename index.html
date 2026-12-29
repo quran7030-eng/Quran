@@ -10275,6 +10275,41 @@ function paintAyahProgress(){
       if(++n < 60) setTimeout(wait, 80);
     })();
   }
+  /* tapping the round marker: a thin strip in the margin says where the thread goes,
+     fades on its own after ~2s, and takes her there if she taps it while it is visible */
+  function showTwinStrip(twin, mkEl){
+    try{
+      var oldS = document.getElementById('mtStrip'); if(oldS) oldS.remove();
+      var q = String(twin || '').split(':'); if(q.length < 2) return;
+      var s2 = +q[0], a2 = q[1], nm = '';
+      try{ if(s2 !== +TG.surah){ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; } }catch(e){}
+      var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
+      var r = mkEl.getBoundingClientRect();
+      var top = r.bottom + 2, vh = window.innerHeight || 844;
+      if(top + 78 > vh - 8) top = Math.max(8, vh - 86);
+      var nite = night();
+      var st = document.createElement('div'); st.id = 'mtStrip';
+      st.style.cssText = 'position:fixed;left:22px;top:'+top+'px;width:76px;height:22px;z-index:70;'
+        +'transform-origin:top left;transform:rotate(90deg);'
+        +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
+        +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
+        +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
+        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:0 8px 8px 0;'
+        +'opacity:0;transition:opacity .18s ease;';
+      st.textContent = txt;
+      document.body.appendChild(st);
+      requestAnimationFrame(function(){ st.style.opacity = '1'; });
+      var t1 = setTimeout(function(){ st.style.opacity = '0'; }, 2000);
+      var t2 = setTimeout(function(){ if(st.parentNode) st.remove(); }, 2450);
+      function go(ev){
+        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
+        clearTimeout(t1); clearTimeout(t2); if(st.parentNode) st.remove();
+        openTwin(twin);
+      }
+      st.addEventListener('pointerup', go, true);
+      st.addEventListener('click', go, true);
+    }catch(e){}
+  }
   function paintThreads(){
     var wrap = document.getElementById('pgWrap'); if(!wrap) return;
     var old = document.getElementById('mtThreads'); if(old) old.remove();
@@ -10303,11 +10338,22 @@ function paintAyahProgress(){
       var line = document.createElement('i');
       line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-w/2)+'px;top:'+((hitH-h)/2)+'px;width:'+w+'px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
       el.appendChild(line);
+      var mk = document.createElement('b');
+      mk.className = 'mt-mk';
+      mk.style.cssText = 'position:absolute;z-index:2;left:'+(4-hitLeft)+'px;bottom:-3px;width:19px;height:19px;border-radius:50%;pointer-events:auto;'
+        +'background:'+(nite?'#1b2320':'#fffaf0')+';'
+        +'border:1.4px solid '+(nite?'rgba(226,196,137,.85)':'rgba(168,124,36,.75)')+';'
+        +'box-shadow:0 1px 4px rgba(0,0,0,'+(nite?'0.5':'0.18')+'),0 0 0 3px '+(nite?'rgba(226,196,137,.13)':'rgba(201,162,90,.14)')+';';
+      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(nite?'#E2C489':'#A87C24')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      el.appendChild(mk);
       var touched = false, tX = 0, tY = 0;
       function fire(ev){
         if(touched) return; touched = true;
         try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
         setTimeout(function(){ touched = false; }, 700);
+        var tg = ev && ev.target, onMk = false;
+        try{ onMk = !!(tg && tg.closest && tg.closest('.mt-mk')); }catch(e){ onMk = false; }
+        if(onMk){ showTwinStrip(twin, mk); return; }
         openTwin(twin);
       }
       el.addEventListener('pointerdown', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, true);
