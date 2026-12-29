@@ -1167,26 +1167,6 @@ html[data-layout="night"] .ptsm-p{background:#0d0f12}
   -webkit-user-select:none;-moz-user-select:none;user-select:none;
   -webkit-user-drag:none;
 }
-#mtTint{position:absolute;display:none;pointer-events:none}
-#mtTint i{position:absolute;display:block;border-radius:7px}
-#mtTint .mt-band{background:#F6EFDA;mix-blend-mode:multiply}
-/* الذهبي للكلمات المتشابهة، والأخضر للكلمات المختلفة بس */
-#mtTint .mt-match{background:#F6F0DB;mix-blend-mode:multiply}
-#mtTint .mt-diff{background:#D1E4D6;mix-blend-mode:multiply}
-#mtTint .mt-la{background-image:linear-gradient(180deg,#FFFFF1 0%,#FFFCBE 14%,#FED17C 34%,#FFFFDB 50%,#F3C675 62%,#C69753 100%);mix-blend-mode:multiply}
-#mtTint .mt-lg{background:#B8D69E;mix-blend-mode:multiply}
-#mtTint.mt-nite .mt-match{background:none;mix-blend-mode:normal}
-#mtTint.mt-nite .mt-diff{background:#4A3A1E;mix-blend-mode:lighten}
-#mtTint svg.mt-gsvg{position:absolute;left:0;top:0;overflow:visible;mix-blend-mode:multiply}
-#mtTint svg.mt-gsvg path{fill:#D1E4D6}
-#mtTint.mt-nite svg.mt-gsvg{mix-blend-mode:lighten}
-#mtTint.mt-nite svg.mt-gsvg path{fill:#2A382B}
-#mtTint.mt-nite svg.mt-gcol{mix-blend-mode:color}
-#mtTint.mt-nite svg.mt-gcol path{fill:#B1C19B}
-#mtGlow{position:absolute;display:none;pointer-events:none}
-#mtGlow i{position:absolute;display:block;border-radius:50%}
-#mtGlow .mt-g{background:radial-gradient(closest-side,rgba(198,156,72,.46),rgba(198,156,72,.22) 58%,rgba(198,156,72,0) 100%);mix-blend-mode:multiply}
-#mtGlow.mt-nite .mt-g{background:radial-gradient(closest-side,rgba(255,224,160,.23),rgba(255,206,120,.11) 58%,rgba(255,196,96,0) 100%);mix-blend-mode:screen}
 .pgwrap img,#pgTsm img{pointer-events:none}
 .ptsm-r{position:absolute;height:1px;transform:scaleY(.34);transform-origin:top left;background:#f0f0f0}
 html[data-layout="night"] .ptsm-r{background:#1c1f24}
@@ -1306,7 +1286,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .ts-msg{font-size:12.5px;color:var(--muted);text-align:center;padding:22px 0}
 .mut-retry{text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #tsBody.mut-empty{display:flex;align-items:center;justify-content:center}
-.ts-foot{flex:0 0 auto;padding:9px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ts-foot{flex:0 0 auto;padding:9px 18px 12px;border-top:1px solid var(--line)}
 .ts-dl{width:100%;padding:11px;border-radius:13px;border:1px solid color-mix(in srgb,var(--gold) 48%,transparent);
   color:var(--gold);font-size:12.5px;background:color-mix(in srgb,var(--gold) 7%,transparent)}
 .ts-dl:disabled{opacity:.55}
@@ -1465,6 +1445,26 @@ body.reading .tg-bar,body.reading .tg-cycle{display:none}
 /* ألوان المتشابهات على الصفحة: فوق الصورة وتحت مربع «معًا» الأزرق.
    الشرايط بتتضرب في الصفحة (multiply) عشان حبر الكلمات يفضل حبر الصفحة نفسه؛
    وليلًا الحروف هي اللي بتتلوّن، والشريط الأخضر بيتفتح (lighten) فما بيغطيش الحروف. */
+#mtTint{position:absolute;display:none;pointer-events:none}
+#mtTint i{position:absolute;display:block;border-radius:7px}
+#mtTint .mt-band{background:#F6EFDA;mix-blend-mode:multiply}
+/* الذهبي للكلمات المتشابهة، والأخضر للكلمات المختلفة بس */
+#mtTint .mt-match{background:#F6F0DB;mix-blend-mode:multiply}
+#mtTint .mt-diff{background:#D1E4D6;mix-blend-mode:multiply}
+#mtTint .mt-la{background-image:linear-gradient(180deg,#FFFFF1 0%,#FFFCBE 14%,#FED17C 34%,#FFFFDB 50%,#F3C675 62%,#C69753 100%);mix-blend-mode:multiply}
+#mtTint .mt-lg{background:#B8D69E;mix-blend-mode:multiply}
+#mtTint.mt-nite .mt-match{background:none;mix-blend-mode:normal}
+#mtTint.mt-nite .mt-diff{background:#4A3A1E;mix-blend-mode:lighten}
+#mtTint svg.mt-gsvg{position:absolute;left:0;top:0;overflow:visible;mix-blend-mode:multiply}
+#mtTint svg.mt-gsvg path{fill:#D1E4D6}
+#mtTint.mt-nite svg.mt-gsvg{mix-blend-mode:lighten}
+#mtTint.mt-nite svg.mt-gsvg path{fill:#2A382B}
+#mtTint.mt-nite svg.mt-gcol{mix-blend-mode:color}
+#mtTint.mt-nite svg.mt-gcol path{fill:#B1C19B}
+#mtGlow{position:absolute;display:none;pointer-events:none}
+#mtGlow i{position:absolute;display:block;border-radius:50%}
+#mtGlow .mt-g{background:radial-gradient(closest-side,rgba(198,156,72,.46),rgba(198,156,72,.22) 58%,rgba(198,156,72,0) 100%);mix-blend-mode:multiply}
+#mtGlow.mt-nite .mt-g{background:radial-gradient(closest-side,rgba(255,224,160,.23),rgba(255,206,120,.11) 58%,rgba(255,196,96,0) 100%);mix-blend-mode:screen}
 #ayahHl{position:absolute;display:none;pointer-events:none;border-radius:6px;z-index:2;
   background:rgba(174,206,242,.62);mix-blend-mode:multiply;
   box-shadow:0 0 0 1px rgba(120,164,214,.55) inset;
@@ -1769,26 +1769,6 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
-/* تنبيه ورد الحفظ: الدرع نفسه بينوّر وينطفى لحد ما تخلّص ورد اليوم، وبعدها يبقى معبّى ثابت */
-@keyframes wirdPulseDay{
-  0%,100%{ stroke:#E8BE57; filter:drop-shadow(0 0 4px rgba(226,176,66,.95)) drop-shadow(0 0 10px rgba(220,168,58,.6)); }
-  50%{ stroke:#C9A24A; filter:drop-shadow(0 0 1px rgba(201,162,74,.45)); }
-}
-@keyframes wirdPulseNight{
-  0%,100%{ stroke:#FFFDF4; filter:drop-shadow(0 0 5px rgba(255,238,182,.95)) drop-shadow(0 0 12px rgba(255,214,120,.65)); }
-  50%{ stroke:#D9C79A; filter:drop-shadow(0 0 1px rgba(217,199,154,.4)); }
-}
-.mn-chip[data-k="wird"].wird-pulse svg{ animation: wirdPulseDay 2.6s ease-in-out infinite; }
-html[data-layout="night"] .mn-chip[data-k="wird"].wird-pulse svg{ animation-name: wirdPulseNight; }
-.mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#C08A22; stroke:#C08A22; }
-.mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#FDF8EC; }
-html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#F2D493; stroke:#F2D493; }
-html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#141813; }
-.mn-chip[data-k="wird"].wird-done{ border-color:#CAA24A; box-shadow:0 0 0 1px rgba(202,162,74,.30), 0 4px 12px rgba(120,88,26,.28); }
-html[data-layout="night"] .mn-chip[data-k="wird"].wird-done{ border-color:#D8B563; box-shadow:0 0 0 1px rgba(216,181,99,.35), 0 4px 12px rgba(0,0,0,.45); }
-
-
-
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
 #wirdCard{position:absolute;inset:0;z-index:13;display:none;font-family:'UH9',system-ui,sans-serif}
@@ -1983,7 +1963,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v5.05ش</div>
+      <div class="foot">v2.90ش</div>
     </div>
   </div>
 
@@ -2199,7 +2179,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
       <div class="ts-mutrow">
       <button class="ts-chipx" id="tsMut" data-m="mut">متشابهات</button>
       <button class="ts-colx" id="tsCol" aria-label="ألوان المتشابهات" aria-pressed="false"><span class="ts-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle class="c1" cx="9.56" cy="10.37" r="5.13"/><circle class="c2" cx="14.28" cy="13.47" r="5.13"/></svg></span></button>
-            </div>
+      </div>
       <button class="ts-chipx" id="tsTsm" data-m="tsm" aria-label="أخف الآيات وابدأ التسميع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/></svg></button>
       <button class="ts-dl" id="tsGo" style="display:none">افتح صفحة الآية</button>
       <button class="ts-dl" id="tsDl">نزّل التفسير كامل — ١٫٥ م.ب</button>
@@ -3526,7 +3506,6 @@ function sideStep(dx){ return dx < 0 ? -1 : 1; }
       return 'player';
     }
     const tg = document.getElementById('tg');
-    if(tg && tg.classList.contains('open') && window.jumpBack && window.jumpBack()) return 'jumpback';
     if(tg && tg.classList.contains('open')){
       if(window.tgForceClose) window.tgForceClose();
       document.body.classList.remove('reading');
@@ -4537,10 +4516,6 @@ function surahStartPage(s){
 
 /* ---------- screen ---------- */
 function tgRender(){
-  /* the same guard on the drawing side: nothing is drawn for a page that does not exist */
-  if(!TG.page || TG.page < 1 || TG.page > 604){
-    try{ TG.page = surahStartPage(TG.surah || 1) || 1; }catch(e){ TG.page = 1; }
-  }
   /* a box from another page or another surah must never survive a redraw */
   if(TG.hl && (TG.hl.page !== TG.page || TG.hl.s !== TG.surah)) ayHide();
   const r = tgReciter();
@@ -4602,7 +4577,6 @@ function tgOpen(s){
   if(!history.state || !history.state.tg){ try{ history.pushState({tg:1},''); }catch(e){} }
 }
 function tgForceClose(){
-  try{ if(window.jumpClear) window.jumpClear(); }catch(e){}
   /* Leaving the reader is navigation, not a stop: the recitation keeps playing,
      and a «معًا» cycle keeps advancing in the background. Only an explicit surah
      pick (openPlayer → prepareSurah) or the stop button ends it. */
@@ -6523,23 +6497,19 @@ function mutFollow(){
 }
 window.mutOpen = mutOpen; window.mutReveal = mutReveal; window.mutFollow = mutFollow;
 function tsClose(){ TS.open = false; TS.jump = null; TS.focusAyah = null;
-  /* v5.05: the colours belong to the sheet. Closing it puts the page back exactly as it was,
-     so a plain read is always clean and nothing she cannot see stays switched on. */
-  try{
-    if(window.MT && MT.on){
-      MT.on = false;
-      var cb = document.getElementById('tsCol');
-      if(cb){ cb.classList.remove('on'); cb.setAttribute('aria-pressed','false'); }
-      if(typeof window.mtPaint === 'function') window.mtPaint();
-    }
-  }catch(e){}
   if(typeof MUT !== 'undefined') MUT.colLink = null; $('#tsWrap').classList.remove('open'); $('#ts').style.transform=''; $('#ts').style.transition='';
   try{ mtMutRelease(); }catch(e){}
 }
 /* one of the two works at a time: the list takes the screen, the colouring waits its turn and
    comes back by itself when she leaves the list, with the setting she saved untouched */
-function mtMutSolo(){}
-function mtMutRelease(){}
+function mtMutSolo(){
+  if(typeof MT === 'undefined' || typeof window.mtForce !== 'function') return;
+  if(MT.on){ MT.resume = true; window.mtForce(false); }
+}
+function mtMutRelease(){
+  if(typeof MT === 'undefined' || typeof window.mtForce !== 'function') return;
+  if(MT.resume){ MT.resume = false; window.mtForce(true); }
+}
 async function tsAll(){
   const btn = $('#tsDl');
   if(btn.dataset.arm !== '1'){
@@ -6576,7 +6546,7 @@ async function tsAll(){
       if(Math.abs(dx)<12 && Math.abs(dy)<12 && Date.now()-t0 < 700){
         /* colours running: the finger lands on an ayah through the sheet. The same ayah closes
            its card, another ayah moves the card to it without closing first */
-        if(false){
+        if(typeof MT !== 'undefined' && MT.on && typeof MUT !== 'undefined' && MUT.colLink){
           let hit = null;
           try{ hit = tgHitAyah(e.clientX, e.clientY); }catch(err){}
           if(hit){
@@ -7012,7 +6982,7 @@ window.tgJumpAyah = tgJumpAyah;
 function tgTapAyah(s,a){
   /* with the colours running, an ayah the books give no similar has no card: the tap does
      nothing at all and the page is left exactly as it is */
-  if(false) return;
+  if(typeof MT !== 'undefined' && MT.on && typeof mutColEntry === 'function' && !mutColEntry(s + ':' + a)) return;
   /* the same ayah tapped again is an undo: the mark comes off and the sheet closes, and no
      tafsir opens — the surah is not compared, because a page turn or a bookmark can leave
      TG.surah on another surah and the tap would then fall through to the sheet */
@@ -7029,7 +6999,7 @@ function tgTapAyah(s,a){
   tgRender();
   /* colours running: the tap opens that ayah's own card, and the colouring stays on underneath
      so the page keeps its colours behind the sheet */
-  MUT.colLink = null;
+  MUT.colLink = (typeof MT !== 'undefined' && MT.on) ? (s + ':' + a) : null;
   tsOpen();
   if(MUT.colLink){ try{ tsSetMode('mut'); }catch(e){} }
 }
@@ -7800,8 +7770,10 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     setTimeout(()=>window.removeEventListener('click', stop, true), 450);
     if(TS.mode === 'mut'){
       /* landed on «ألوان»: the list closes and the page colouring comes back */
+      MT.resume = false;
       try{ tsClose(); }catch(err){}
       try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(err){}
+      if(typeof window.mtForce === 'function') window.mtForce(true);
     } else {
       /* landed on «متشابهات»: the list opens and the colouring stands down by itself */
       try{ tsSetMode('mut'); }catch(err){}
@@ -7823,8 +7795,11 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
     if(mutOpen()){
       /* the same work the colours control does when she presses it: the list goes away, the
          sheet is left on تفسير, and the page colouring comes on and stays on */
+      try{ MT.resume = false; }catch(e){}
       try{ tsClose(); }catch(e){}
       try{ TS.mode = 'tafsir'; tsPaintSeg(); }catch(e){}
+      try{ window.mtForce(true); }catch(e){}
+      try{ localStorage.setItem('hifzi.mtcol', '1'); }catch(e){}
       return;
     }
     if(colOn()){
@@ -8011,9 +7986,7 @@ function tgLayout(){
   img.style.top=(topPad-yT*k)+'px';
   TG.k=k; TG.imgLeft=left; TG.imgTop=(topPad-yT*k);
   if(typeof ayPaint === 'function') ayPaint();
-  /* v5.05: the colours overlay is redrawn with the page. Without this the boxes stayed on the
-     page that painted them first, so every page carried the same pattern. */
-  if(typeof mtPaint === 'function'){ try{ mtPaint(); }catch(e){} }
+  if(typeof mtPaint === 'function') mtPaint();
   if(typeof window.ptsLayout === 'function') window.ptsLayout();
 }
 window.addEventListener('resize', ()=>{ if(TG.open) tgLayout(); });
@@ -8180,14 +8153,6 @@ function closeSearch(){ SR.open=false; const el=$('#search'); if(el) el.classLis
   document.querySelectorAll('#srTabs .sr-tab').forEach(b=>b.addEventListener('click',()=>{ SR.tab=b.dataset.tab; SR.q=''; const i=$('#srInput'); if(i) i.value=''; srRender(); }));
 })();
 function tgOpenPage(page){
-  /* a page that is not a page must never reach the screen: a missing, empty or out-of-range
-     value used to be drawn as it came, which left the reader blank with a ٠ in the badge and
-     nothing to tap that would bring the page back. It falls back to the surah's first page. */
-  page = Math.round(+page);
-  if(!page || page < 1 || page > 604){
-    page = 1;
-    try{ page = surahStartPage((TG && TG.surah) || (typeof S !== 'undefined' && S.surah) || 1) || 1; }catch(e){ page = 1; }
-  }
   if(SR.open) closeSearch();
   /* opening a page means she is back in the book, so the back cover goes away */
   if(typeof endCoverOff === 'function') endCoverOff();
@@ -8384,7 +8349,7 @@ async function ayZipIndex(blob){
   const tail = await blob.slice(blob.size-tailLen).arrayBuffer();
   const u8 = new Uint8Array(tail), dv = new DataView(tail);
   let eocd = -1;
-  for(let i=u8.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
+  for(let i=tail.length-22; i>=0; i--){ if(u8[i]===0x50&&u8[i+1]===0x4b&&u8[i+2]===0x05&&u8[i+3]===0x06){ eocd=i; break; } }
   if(eocd<0) return [];
   const count = dv.getUint16(eocd+10, true);
   const cdSize = dv.getUint32(eocd+12, true);
@@ -8448,42 +8413,6 @@ function aySegDur(buf){
   }
   return d;
 }
-/* v3.01: a zip set (one mp3 per ayah) is glued into one stream before it reaches the element.
-   Swapping audio.src at every ayah end cut the output and made the metallic tick she heard;
-   with one stream the boundaries are the same code path as the glued sets. */
-function ayStripId3(u8){
-  let s0 = 0, e0 = u8.length;
-  if(e0 > 10 && u8[0]===0x49 && u8[1]===0x44 && u8[2]===0x33){
-    const sz = ((u8[6]&0x7f)<<21) | ((u8[7]&0x7f)<<14) | ((u8[8]&0x7f)<<7) | (u8[9]&0x7f);
-    s0 = 10 + sz + ((u8[5] & 0x10) ? 10 : 0);
-  }
-  if(e0 - s0 >= 128 && u8[e0-128]===0x54 && u8[e0-127]===0x41 && u8[e0-126]===0x47) e0 -= 128;
-  return u8.subarray(s0, e0);
-}
-async function ayGlueZip(blob, byNum, cnt){
-  const parts = [], out = {};
-  let off = 0;
-  const push = async function(k, e){
-    if(!e) return;
-    let start = e.off;
-    if(start === undefined || start === null){
-      if(e.lho === undefined) return;
-      const lh = new DataView(await blob.slice(e.lho, e.lho + 30).arrayBuffer());
-      if(lh.getUint32(0, true) !== 0x04034b50) return;
-      start = e.lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
-    }
-    const raw = new Uint8Array(await blob.slice(start, start + e.size).arrayBuffer());
-    const cut = ayStripId3(raw);
-    if(!cut.length) return;
-    parts.push(cut);
-    out[k] = {off: off, size: cut.length};
-    off += cut.length;
-  };
-  await push(0, byNum[0]);
-  for(let i=1;i<=cnt;i++){ if(!byNum[i]) return null; await push(i, byNum[i]); }
-  if(!parts.length) return null;
-  return {blob: new Blob(parts, {type:'audio/mpeg'}), byNum: out};
-}
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -8499,7 +8428,7 @@ async function aySetup(rid, n, rec){
     ent.forEach(function(e){
       if(e.method !== 0) return;                   /* only stored entries are used as-is */
       const m = /(\d{6})\.mp3$/i.exec(e.name);
-      if(m) byNum[+m[1].slice(3)] = {off:null, size:e.csize, csize:e.csize, lho:e.lho, name:e.name};
+      if(m) byNum[+m[1].slice(3)] = e;
     });
   }
   const list = [];
@@ -8512,37 +8441,19 @@ async function aySetup(rid, n, rec){
   /* A glued set is one mp3 stream already in ayah order, so the whole surah goes to the
      element in one piece: no source is swapped at a boundary, so nothing cuts the sound. */
   AY.cont = !!rec.index;
-  /* v3.01: a zip set is glued here, so it plays down the same one-stream path */
-  let srcBlob = blob;
-  if(!AY.cont){
-    try{
-      const g = await ayGlueZip(blob, byNum, cnt);
-      if(g && g.byNum[1]){
-        srcBlob = g.blob;
-        Object.keys(byNum).forEach(function(k){ delete byNum[k]; });
-        Object.keys(g.byNum).forEach(function(k){ byNum[k] = g.byNum[k]; });
-        list.length = 0;
-        for(let i=0;i<cnt;i++) list.push(byNum[i+1]);
-        AY.blob = srcBlob; AY.list = list;
-        AY.bas = byNum[0] || null;
-        AY.stage = AY.bas ? 'bas' : 'ayah';
-        AY.cont = true;
-      }
-    }catch(e){ AY.cont = false; }
-  }
   if(AY.cont){
     const segs = (AY.bas ? [AY.bas] : []).concat(list);
     const t0 = [], dur = [];
     let t = 0;
     for(let i=0;i<segs.length;i++){
       let d = 0;
-      try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+      try{ d = aySegDur(await blob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
       t0.push(t); dur.push(d); t += d;
     }
     if(t > 0){
       AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
       if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
-      AY.url = URL.createObjectURL(srcBlob);
+      AY.url = URL.createObjectURL(blob);
       S.blobUrl = AY.url;
       audio.src = AY.url;
     }else{ AY.cont = false; }
@@ -9952,7 +9863,7 @@ function paintAyahProgress(){
    وشريط أخضر ورا الكلمات المتشابهة بس، ومفيش حاجة ورا باقي السطور.
    وزخرفة رقم كل آية بتنوّر بهدوء طول ما الألوان شغالة، وبترجع عادية أول ما تتقفل. */
 (function(){
-  var MT = window.MT = {on:false, threads:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
+  var MT = window.MT = {on:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
 
   /* فهارس الكلمات المتشابهة لكل زوج آيات، محسوبة بنفس التطبيع و LCS اللي اتعملت بيهم
      المعاينات: «آية>آية=0.3.5;…» — الفهرسة على ترتيب كلمات الآية في صفحتها. */
@@ -10086,7 +9997,7 @@ function paintAyahProgress(){
       return;
     }
     if(!MT.wb && !MT.wbP) wbLoad().then(function(){ paint(); });
-    if(!MUT.data && !MT.busy){ MT.busy = true; Promise.resolve(mutLoad()).then(function(d){ if(!MUT.data && d) MUT.data = d; MT.busy = false; paint(); }).catch(function(){ MT.busy = false; }); }
+    if(!MUT.data && !MT.busy){ MT.busy = true; Promise.resolve(mutLoad()).then(function(){ MT.busy = false; paint(); }); }
 
     var p = TG.page, keys = pgAyahKeys(p);
     var crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], yB = crop[1], xL = inkX[0], xR = inkX[1];
@@ -10313,293 +10224,6 @@ function paintAyahProgress(){
     el.innerHTML = letters + bands;
     el.style.display = (letters || bands) ? 'block' : 'none';
   }
-  /* ---------- إضافة: دايرة ∞ بتشغّل الخيوط الدهبية والدهبي على الكلمة المختلفة ---------- */
-  function nmW(w){ return String(w||'').replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g,'')
-      .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A')
-      .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/\u0629/g,'\u0647'); }
-  function lcsKeep(A,B){ var n=A.length,m=B.length,i,j;
-    var dp=[]; for(i=0;i<=n;i++){ dp.push(new Array(m+1)); for(j=0;j<=m;j++) dp[i][j]=0; }
-    for(i=n-1;i>=0;i--) for(j=m-1;j>=0;j--) dp[i][j] = (A[i]===B[j]) ? dp[i+1][j+1]+1 : Math.max(dp[i+1][j],dp[i][j+1]);
-    var keep=[]; for(i=0;i<n;i++) keep.push(false);
-    i=0;j=0; while(i<n&&j<m){ if(A[i]===B[j]){ keep[i]=true; i++; j++; } else if(dp[i+1][j]>=dp[i][j+1]) i++; else j++; }
-    return keep; }
-  function twinOf(key){
-    var ix = mutIndex(), gs = (ix && ix[key]) || [], any = null;
-    for(var i=0;i<gs.length;i++){
-      var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
-      var src = (MUT.data && MUT.data.s && MUT.data.s[gi]) || [];
-      var cited = src.some(function(t){ return t && t !== 'w'; });
-      var found = null;
-      grp.forEach(function(set){ set.forEach(function(r){ if(!found && r !== key) found = r; }); });
-      if(found){ if(cited) return found; if(!any) any = found; }
-    }
-    return any;
-  }
-  function wordIndex(){
-    var WB = MT.wb; if(!WB) return {};
-    if(MT.wbRef && MT.wbRefOf === WB) return MT.wbRef;
-    var ref = {};
-    Object.keys(WB).forEach(function(pg){ Object.keys(WB[pg]).forEach(function(kk){ ref[kk] = WB[pg][kk].w || []; }); });
-    MT.wbRef = ref; MT.wbRefOf = WB;
-    return ref;
-  }
-  function openTwin(ref){
-    var q = ref.split(':'), s2 = +q[0], a2 = +q[1], pg = null;
-    try{ pg = pageOfAyah(s2, a2); }catch(e){ pg = null; }
-    if(!pg) return;
-    try{ tgOpenPage(pg); }catch(e){}
-    var n = 0;
-    (function wait(){
-      if(TG.page === pg && TG.k > 0){ try{ ayHide(); }catch(e){} return; }   /* v3.00: she asked for no blue tint on landing */
-      if(++n < 60) setTimeout(wait, 80);
-    })();
-  }
-  /* v2.99: a strip jump remembers the page and place she jumped from, one entry per
-     jump, so a single swipe up brings her back there and the next swipe up carries on
-     with the normal ladder (close the reader). */
-  var JSTACK = [];
-  window.jumpClear = function(){ try{ JSTACK.length = 0; }catch(e){} };
-  window.jumpBack = function(){
-    if(!JSTACK.length) return false;
-    var s = JSTACK.pop();
-    TG.surah = s.surah; TG.from = s.from; TG.to = s.to; TG.idx = s.idx; TG.cycle = s.cycle;
-    TG.page = s.page;
-    TG.hl = s.hl; TG.hlAyah = s.hlAyah;
-    try{ tgRender(); }catch(e){}
-    try{ if(TG.hl) ayPaint(); else ayHide(); }catch(e){}
-    try{ if(typeof window.mtThreadPaint === 'function') window.mtThreadPaint(); }catch(e){}
-    return true;
-  };
-  /* tapping the round marker: a thin strip in the margin says where the thread goes,
-     fades on its own after ~2s, and takes her there if she taps it while it is visible */
-  function showTwinStrip(twin, mkEl){
-    try{
-      var oldS = document.getElementById('mtStrip'); if(oldS) oldS.remove();
-      var q = String(twin || '').split(':'); if(q.length < 2) return;
-      var s2 = +q[0], a2 = q[1], nm = '';
-      try{ var sn = (typeof SURAHS !== 'undefined') ? SURAHS[s2-1] : ''; if(sn) nm = sn + ' '; }catch(e){}
-      var txt = (nm || 'آية ') + (typeof arDigits === 'function' ? arDigits(a2) : a2);
-      var r = mkEl.getBoundingClientRect();
-      var vh = window.innerHeight || 844;
-      var art = document.querySelector('#pgWrap img') || document.querySelector('#pgWrap canvas');
-      var artR = art ? art.getBoundingClientRect() : null;
-      /* v2.99: the strip sits on the marker's own line, just right of it, so the eye
-         joins the two; it crosses the gold frame but never covers an ayah word because
-         it lands in the gap between the lines. Near the bottom it lifts to stay clear
-         of the dock. */
-      var left = Math.round(r.right + 5);
-      var top = Math.round(r.top + r.height / 2 - 11);
-      if(artR && top + 22 > artR.bottom - 4) top = Math.round(artR.bottom - 26);
-      if(top < 8) top = 8;
-      if(left + 90 > (window.innerWidth || 390)) left = Math.max(8, (window.innerWidth || 390) - 96);
-      var nite = night();
-      var st = document.createElement('div'); st.id = 'mtStrip';
-      st.style.cssText = 'position:fixed;left:'+left+'px;top:'+top+'px;z-index:70;padding:0 9px;height:22px;box-sizing:border-box;'
-        +'display:flex;align-items:center;justify-content:center;white-space:nowrap;'
-        +'font-family:"Noto Naskh Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;font-size:12.5px;line-height:1;'
-        +'background:'+(nite?'#161d1a':'#fbf4e4')+';color:'+(nite?'#e6d7b4':'#6b501c')+';'
-        +'border:1px solid '+(nite?'rgba(214,176,96,.45)':'rgba(190,150,70,.45)')+';border-radius:11px;'
-        +'opacity:0;transition:opacity .18s ease;';
-      st.textContent = txt;
-      document.body.appendChild(st);
-      requestAnimationFrame(function(){ st.style.opacity = '1'; });
-      var t1 = setTimeout(function(){ st.style.opacity = '0'; }, 2000);
-      var t2 = setTimeout(function(){ if(st.parentNode) st.remove(); }, 2450);
-      function go(ev){
-        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-        clearTimeout(t1); clearTimeout(t2); if(st.parentNode) st.remove();
-        try{ MT.goldTwin = twin; }catch(e){}
-        try{
-          JSTACK.push({ page:TG.page, surah:TG.surah, from:TG.from, to:TG.to, idx:TG.idx, cycle:TG.cycle,
-            hl: TG.hl ? { page:TG.hl.page, s:TG.hl.s, a:TG.hl.a, l1:TG.hl.l1, l2:TG.hl.l2 } : null,
-            hlAyah: TG.hlAyah });
-          if(JSTACK.length > 12) JSTACK.shift();
-        }catch(e){}
-        openTwin(twin);
-      }
-      st.addEventListener('pointerup', go, true);
-      st.addEventListener('click', go, true);
-    }catch(e){}
-  }
-  function paintThreads(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
-    var old = document.getElementById('mtThreads'); if(old) old.remove();
-    var oldG = document.getElementById('mtGold'); if(oldG) oldG.remove();
-    if(!MT.threads || !TG.open || !TG.k) return;
-    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintThreads(); }catch(e){} }); return; }
-    var ix = mutIndex(), keys = pgAyahKeys(TG.page) || [], k = TG.k, T = TG.imgTop, nite = night();
-    if(!ix || !keys.length) return;
-    var layer = document.createElement('div'); layer.id = 'mtThreads';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:9';
-    var grad = nite ? 'linear-gradient(180deg,#f6e6bd,#c9a35c 50%,#f6e6bd)' : 'linear-gradient(180deg,#b0822f,#6f4a0e 50%,#b0822f)';
-    var shad = nite ? 'box-shadow:0 .5px 1px rgba(0,0,0,.5);' : 'box-shadow:0 .5px 1px rgba(120,84,30,.45);';
-    var drawn = {};
-    function drawArrow(key, twin, force){
-      if(!force && !(ix[key]||[]).length) return;
-      var q = key.split(':'), boxes = ayBoxes(TG.page, +q[0], +q[1]);
-      if(!boxes || !boxes.length) return;
-      drawn[key] = 1;
-      var top = Math.min.apply(null, boxes.map(function(b){ return b[1]; }));
-      var bot = Math.max.apply(null, boxes.map(function(b){ return b[3]; }));
-      var h = Math.max(16, (bot-top)*k - 9), HW = 46;
-      var lineTop = T + top*k + 4.5, hitH = Math.max(52, h + 18), hitLeft = Math.max(0, 13.5-HW/2);
-      var isGold = !!(MT.gold === key || MT.goldTwin === key);
-      var el = document.createElement('div');
-      el.className = 'mt-thread';
-      el.style.cssText = 'left:'+hitLeft+'px;top:'+(lineTop-(hitH-h)/2)+'px;width:'+HW+'px;height:'+hitH+'px;background:transparent';
-      el.setAttribute('data-twin', twin);
-      el.setAttribute('data-key', key);
-      var line = document.createElement('i');
-      line.style.cssText = 'position:absolute;left:'+(13.5-hitLeft-1.5)+'px;top:'+((hitH-h)/2)+'px;width:3px;height:'+h+'px;border-radius:2px;background:'+grad+';'+shad+'pointer-events:none';
-      el.appendChild(line);
-      var mk = document.createElement('b');
-      mk.className = 'mt-mk';
-      mk.style.cssText = 'position:absolute;z-index:2;left:'+(4-hitLeft)+'px;bottom:-3px;width:19px;height:19px;border-radius:50%;pointer-events:auto;'
-        + (isGold
-            ? 'background:linear-gradient(160deg,'+(nite?'#f2d79b 0%,#d9ae56 48%,#b8862c 100%':'#f7dd9d 0%,#dcb45c 48%,#b8862c 100%')+');'
-              +'border:1px solid '+(nite?'rgba(248,226,170,.92)':'rgba(150,108,28,.55)')+';'
-              +'box-shadow:0 0 5px rgba(226,182,86,'+(nite?'0.85':'0.72')+'),0 0 12px rgba(226,182,86,'+(nite?'0.55':'0.40')+'),0 1px 3px rgba(0,0,0,'+(nite?'0.45':'0.16')+');'
-            : 'background:linear-gradient(160deg,'+(nite?'#fbf2da 0%,#efdfba 55%,#e2cda2 100%':'#fdf8ea 0%,#f6ebd0 55%,#ecd9b4 100%')+');'
-              +'border:1px solid '+(nite?'rgba(196,158,86,.55)':'rgba(176,134,52,.55)')+';'
-              +'box-shadow:0 1px 2px rgba(90,64,20,'+(nite?'0.45':'0.22')+');');
-      mk.innerHTML = '<svg viewBox="0 0 19 19" width="19" height="19" style="display:block"><path d="M11.4 5.4 L7 9.5 L11.4 13.6" fill="none" stroke="'+(isGold ? (nite?'#3a2a08':'#4a3410') : (nite?'#8a6a2a':'#96702c'))+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      el.appendChild(mk);
-      var touched = false, tX = 0, tY = 0;
-      function fire(ev){
-        if(touched) return; touched = true;
-        try{ if(ev.cancelable) ev.preventDefault(); ev.stopPropagation(); }catch(e){}
-        setTimeout(function(){ touched = false; }, 700);
-        var tg = ev && ev.target, onMk = false;
-        try{ onMk = !!(tg && tg.closest && tg.closest('.mt-mk')); }catch(e){ onMk = false; }
-        if(onMk){ showTwinStrip(twin, mk); MT.gold = key; try{ paintThreads(); }catch(e){} return; }
-        MT.gold = key; try{ paintThreads(); }catch(e){} openTwin(twin);
-      }
-      el.addEventListener('pointerdown', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, true);
-      el.addEventListener('pointerup', fire, true);
-      el.addEventListener('click', fire, true);
-      el.addEventListener('touchstart', function(ev){
-        var t = ev.touches[0]; if(t){ tX = t.clientX; tY = t.clientY; }
-        try{ ev.stopPropagation(); }catch(e){}
-      }, {capture:true, passive:true});
-      el.addEventListener('touchend', function(ev){
-        var t = ev.changedTouches[0];
-        var moved = t ? (Math.abs(t.clientX-tX) + Math.abs(t.clientY-tY)) : 99;
-        try{ ev.stopPropagation(); }catch(e){}
-        if(moved < 14) fire(ev);
-      }, {capture:true, passive:false});
-      el.addEventListener('touchcancel', function(ev){ try{ ev.stopPropagation(); }catch(e){} }, {capture:true, passive:true});
-      layer.appendChild(el);
-    }
-    keys.forEach(function(key){
-      if(!(ix[key]||[]).length) return;
-      var twin = twinOf(key); if(!twin) return;
-      drawArrow(key, twin, false);
-    });
-    /* the twin she jumped to keeps its own arrow gold on the page she lands on */
-    if(MT.goldTwin && !drawn[MT.goldTwin]){
-      var gt = twinOf(MT.goldTwin);
-      drawArrow(MT.goldTwin, gt || MT.goldTwin, true);
-    }
-    wrap.appendChild(layer);
-    paintGold();
-  }
-  var mtArtCache = {src:'', img:null, ready:false, err:''};
-  window.mtArtState = function(){ return JSON.stringify({src:mtArtCache.src, ready:mtArtCache.ready, err:mtArtCache.err}); };
-  function mtArt(){
-    var im = document.getElementById('tgImg'); if(!im) return null;
-    var src = im.currentSrc || im.src; if(!src) return null;
-    if(mtArtCache.src !== src){
-      mtArtCache.src = src; mtArtCache.img = null; mtArtCache.ready = false;
-      var ni = new Image(); ni.crossOrigin = 'anonymous';
-      ni.onload = function(){
-        mtArtCache.img = ni; mtArtCache.ready = true; mtArtCache.err = '';
-        mtArtCache.inkDark = true;
-        try{
-          var pc = document.createElement('canvas'); pc.width = 24; pc.height = 24;
-          var px = pc.getContext('2d', {willReadFrequently:true});
-          px.drawImage(ni, 0, 0, 24, 24);
-          var pd = px.getImageData(0, 0, 24, 24).data, sum = 0;
-          for(var q=0;q<pd.length;q+=4){ sum += (0.299*pd[q] + 0.587*pd[q+1] + 0.114*pd[q+2]) / 255; }
-          mtArtCache.inkDark = (sum / (pd.length/4)) > 0.5;
-        }catch(e){}
-        try{ paintGold(); }catch(e){ mtArtCache.err = 'repaint '+e.message; }
-      };
-      ni.onerror = function(){ mtArtCache.err = 'load failed'; };
-      ni.src = src;
-      return null;
-    }
-    return mtArtCache.ready ? mtArtCache.img : null;
-  }
-  /* deep gold with a polished sheen down each stroke: a glint at the top, dark in the belly,
-     a warmer gold at the foot, so the letters read as polished metal rather than flat colour */
-  var MT_GOLD = [[247,226,172],[214,170,86],[160,110,26],[126,86,14],[176,124,34]];
-  function mtGoldAt(t){
-    var n = MT_GOLD.length - 1, f = Math.max(0, Math.min(0.9999, t)) * n, i = Math.floor(f), u = f - i;
-    var a = MT_GOLD[i], b = MT_GOLD[Math.min(n, i+1)];
-    return [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
-  }
-  /* The mushaf page is printed art, so the only way to colour the word itself is to take the
-     page's own pixels for that word and keep the ink, in gold. Paper turns transparent, the
-     strokes keep the gold, so nothing at all sits behind the word. */
-  function paintWordGold(x0, y0, x1, y1, nite){
-    var imgEl = document.getElementById('tgImg'); if(!imgEl) return null;
-    var iw = imgEl.getBoundingClientRect().width; if(!iw) return null;
-    var art = mtArt(); if(!art) return null;
-    var sc = art.naturalWidth / iw;
-    var w = Math.max(1, x1-x0), h = Math.max(1, y1-y0);
-    var dpr = Math.min(3, window.devicePixelRatio || 2);
-    var cv = document.createElement('canvas');
-    cv.width = Math.max(1, Math.round(w*dpr)); cv.height = Math.max(1, Math.round(h*dpr));
-    cv.style.cssText = 'position:absolute;left:'+x0+'px;top:'+y0+'px;width:'+w+'px;height:'+h+'px;pointer-events:none';
-    var cx = cv.getContext('2d', {willReadFrequently:true}); if(!cx) return null;
-    try{
-      cx.drawImage(art, (x0-TG.imgLeft)*sc, (y0-TG.imgTop)*sc, w*sc, h*sc, 0, 0, cv.width, cv.height);
-      var id = cx.getImageData(0, 0, cv.width, cv.height), d = id.data, W = cv.width;
-      for(var i=0;i<d.length;i+=4){
-        var L = (0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2]) / 255;
-        var a = mtArtCache.inkDark ? (1 - L) : L;
-        a = (a - 0.20) / 0.58;
-        if(a <= 0){ d[i+3] = 0; continue; }
-        if(a > 1) a = 1;
-        var g = mtGoldAt(Math.floor((i/4) / W) / cv.height);
-        if(nite){ g = [Math.min(255,g[0]+12), Math.min(255,g[1]+9), Math.min(255,g[2]+4)]; }
-        d[i] = g[0]; d[i+1] = g[1]; d[i+2] = g[2]; d[i+3] = Math.round(255*a);
-      }
-      cx.putImageData(id, 0, 0);
-    }catch(e){ return null; }
-    return cv;
-  }
-  function paintGold(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
-    var old = document.getElementById('mtGold'); if(old) old.remove();
-    if(!MT.threads || !TG.open || !TG.k) return;
-    if(!MT.wb && !MT.wbP){ wbLoad().then(function(){ try{ paintGold(); }catch(e){} }); return; }
-    var WB = MT.wb, p = TG.page, W = WB && WB[String(p)]; if(!W) return;
-    var imgP = document.getElementById('tgImg');
-    if(imgP && (!imgP.complete || !imgP.naturalWidth)){ imgP.addEventListener('load', function(){ try{ paintGold(); }catch(e){} }, {once:true}); return; }
-    var ref = wordIndex();
-    var k = TG.k, crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], xL = inkX[0], nite = night();
-    var layer = document.createElement('div'); layer.id = 'mtGold';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:8';
-    Object.keys(W).forEach(function(key){
-      var w = W[key]; if(!w || !w.r) return;
-      var twin = twinOf(key); if(!twin) return;
-      var other = ref[twin]; if(!other || !other.length) return;
-      var mine = (w.w || []).map(nmW);
-      if(!mine.length) return;
-      var keep = lcsKeep(mine, other.map(nmW));
-      var dN = 0; keep.forEach(function(v){ if(!v) dN++; });
-      if(dN / mine.length > 0.5) return;
-      w.r.forEach(function(r, i){
-        if(keep[i]) return;
-        var x0 = (r[0]-xL)*k, y0 = (r[1]-yT)*k, x1 = (r[2]-xL)*k, y1 = (r[3]-yT)*k;
-        var el = paintWordGold(x0, y0, x1, y1, nite);
-        if(!el) return;
-        layer.appendChild(el);
-      });
-    });
-    wrap.appendChild(layer);
-  }
   window.mtPaint = paint;
 
   var b = document.getElementById('tsCol');
@@ -10622,14 +10246,10 @@ function paintAyahProgress(){
     try{ localStorage.setItem('hifzi.mtcol', MT.on ? '1' : '0'); }catch(e){}
     paintBtn(); paint();
   });
-  /* v5.05: the colouring never comes back on its own. A saved flag from an older build used
-     to turn it on at every launch, so every page she opened was painted before she asked.
-     The control is the only way on, and it starts off every time the app opens. */
-  MT.on = false;
+  try{ MT.on = localStorage.getItem('hifzi.mtcol') === '1'; }catch(e){}
   paintBtn();
   if(MT.on) paint();
 })();
-
 
 </script>
 
@@ -10640,20 +10260,28 @@ function paintAyahProgress(){
    try{
      var st=document.createElement('style');st.textContent='*{transition:none!important;animation:none!important}';document.head.appendChild(st);
      if(q.get('th')==='night'){ try{ applyTheme('night'); }catch(e){} }
+     if(q.get('mt')){ MT.on=true; }
+     if(q.get('probe')){
+       setTimeout(function(){
+         var d=document.querySelector('#mtTint .mt-d'), t=document.getElementById('mtTint');
+         var o={n:document.querySelectorAll('#mtTint .mt-d').length, tint:t?t.getBoundingClientRect():null};
+         if(d){ var r=d.getBoundingClientRect(), cs=getComputedStyle(d);
+           o.dot={rect:[r.x,r.y,r.width,r.height], bg:cs.backgroundColor, disp:cs.display, vis:cs.visibility, op:cs.opacity, z:cs.zIndex}; }
+         document.title=JSON.stringify(o);
+       }, 4000);
+       return;
+     }
      if(q.get('dbg')){ var p=+(q.get('dbg')); document.title=JSON.stringify({crop:pgCrop(p),ink:pgInkX(p),lines:pageLines(p),keys:pgAyahKeys(p),bx:[ayBoxes(p,1,1),ayBoxes(p,1,2),ayBoxes(p,1,3)]}); return; }
      if(q.get('rp')){ tgOpenPage(+q.get('pg')||1);
-       var n=0, iv=setInterval(function(){ n++; if(n>24) clearInterval(iv); }, 350);
+       var n=0, iv=setInterval(function(){ n++; try{ mtPaint(); }catch(e){} if(n>24) clearInterval(iv); }, 350);
        return; }
      tsOpen();
+     if(q.get('col')){ setTimeout(function(){ try{ document.getElementById('tsCol').click(); }catch(e){} }, 500); }
    }catch(e){ document.title='ERR:'+e.message; }
  }, 1600);
 })();
 </script>
 
-<svg id="mnDefs" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden;pointer-events:none"><defs>
-
-
-</defs></svg>
 <div id="mnDock" data-mode="list">
   <div id="mnRail" role="menu" aria-label="إضافات"></div>
   <button id="mnBtn" type="button" aria-label="إضافات" aria-expanded="false" aria-haspopup="menu">
@@ -11180,8 +10808,6 @@ function paintAyahProgress(){
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
     if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
-    var mx=document.querySelector('.mn-chip[data-k="mtx"]');
-    if(mx) mx.classList.toggle('sel', !!(window.MT && MT.threads));
   }
   function watchChips(){
     paintChips();
@@ -11476,7 +11102,6 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   var layer=null, rulesEl=null, coversEl=null, glowEl=null, toastEl=null, toastT=null;
   var on=false, page=0, rows=[], words=[], orns=[], idx=0, stuck=false;
   var rec=null, finals='', interim='', tokPos=0, turnT=null, autoTurn=false, built=false;
-  var miss=0, stuckAt=0, lastHeard=0, tick=null, restarts=0, gotRes=false;
   var wbCache=null, wbP=null;
 
   /* ---------- نص ---------- */
@@ -11510,17 +11135,13 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   }
   /* الكلمة اللي سمعها المتصفح والكلمة المطبوعة: نفس الكلمة بفارق حرف أو حرفين في الرسم
      العثماني (الصلوة/الصلاة)، لكن مش أي كلمة قريبة من أي كلمة */
-  /* v2.98: الرسم العثماني مش زي اللي المتصفح بيكتبه — «ظُلُمَٰتٍ» مطبوعة «ظلمت» والمنطوق «ظلمات».
-     العتبة بقت على طول الكلمة مش على تطابق تام، وأول حرف لازم يتفق عشان ما تتقبلش كلمة غريبة. */
   function same(a,b){
     if(!a||!b) return false;
     if(a===b) return true;
-    var la=a.length, lb=b.length, L=Math.max(la,lb), d=dist(a,b);
-    if(a.charAt(0)!==b.charAt(0)) return false;
-    if(L<=3) return false;
-    if(L<=5) return d<=1;
-    if(L<=8) return d<=2;
-    return d<=3;
+    var L=Math.max(a.length,b.length), d=dist(a,b);
+    if(L>=10 && d<=2) return true;
+    if(L>=6 && d<=1) return true;
+    return false;
   }
 
   function toast(t){
@@ -11726,22 +11347,20 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   }
 
   /* ---------- قراءة الكلام ---------- */
-  /* v2.98: توكن مش مطابق بيتشال لوحده وباقي الجملة بتكمل — قبل كده كان بيرمي الجملة كلها
-     ويقف عند أول كلمة، فالصفحة ما كانتش بتتفتح خالص. وفيه بحث بكلمة لقدام لو ساب كلمة. */
   function scan(){
     if(!on) return;
     var toks=nrm(finals+' '+interim).split(' ').filter(Boolean);
     if(tokPos>toks.length) tokPos=toks.length;
-    var guard=0;
-    while(idx<words.length && tokPos<toks.length && guard++<600){
+    while(idx<words.length && tokPos<toks.length){
       if(words[idx].silent){ idx++; continue; }
       var t=toks[tokPos];
-      if(same(t,words[idx].n)){ tokPos++; idx++; miss=0; stuck=false; paint(); continue; }
+      if(same(t,words[idx].n)){ tokPos++; idx++; stuck=false; paint(); continue; }
       if(idx>0 && same(t,words[idx-1].n)){ tokPos++; continue; }
       if(idx>1 && same(t,words[idx-2].n)){ tokPos++; continue; }
-      if(idx+1<words.length && same(t,words[idx+1].n)){ idx++; tokPos++; miss=0; stuck=false; paint(); continue; }
-      tokPos++; miss++;
-      if(miss>=3 && !stuck){ stuck=true; stuckAt=Date.now(); paintGlow(); }
+      /* مش الكلمة اللي عليها الدور: مكانها ينوّر والصفحة تستنى */
+      if(!stuck){ stuck=true; paintGlow(); }
+      tokPos=toks.length;
+      break;
     }
     while(idx<words.length && words[idx].silent) idx++;
     if(idx>=words.length && words.length) donePage();
@@ -11780,7 +11399,6 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
     try{ rec=new SR(); }catch(e){ return false; }
     rec.lang='ar-SA'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
     rec.onresult=function(e){
-      gotRes=true; restarts=0; lastHeard=Date.now();
       var f='', it='';
       for(var i=e.resultIndex;i<e.results.length;i++){
         var res=e.results[i];
@@ -11795,38 +11413,14 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
       var er=e&&e.error;
       if(er==='not-allowed'||er==='service-not-allowed'){
         toast('محتاجة إذن المايك عشان التسميع بالصوت يشتغل.'); stop();
-      } else if(er==='audio-capture'){
-        toast('مش لاقي المايك — يمكن تطبيق تاني شغال عليه.'); stop();
       } else if(er==='network'){
         toast('التسميع بالصوت محتاج نت.');
       }
     };
-    /* v2.98: إعادة التشغيل مسموحة ٣ مرات من غير أي نتيجة، وبعدها بنقف برسالة
-       بدل ما يفضل يعيد ويعلق للأبد */
-    rec.onend=function(){
-      if(!on||!rec) return;
-      if(!gotRes) restarts++; else restarts=0;
-      gotRes=false;
-      if(restarts>=3){ toast('التسميع بالصوت وقف — جرّبي تاني.'); stop(); return; }
-      try{ rec.start(); }catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); stop(); }
-    };
+    rec.onend=function(){ if(on&&rec){ try{ rec.start(); }catch(e){} } };
     try{ rec.start(); }
     catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); return false; }
     return true;
-  }
-  /* v2.98: مؤقّت الحارس — تخطي الكلمة العالقة بعد ٥ ثواني، ووقف عند صمت ٢٠ ثانية،
-     ووقف أول ما تسيب شاشة القراءة (المايك ما يفضلش مفتوح وهو مخفي) */
-  function tickStart(){
-    if(tick) clearInterval(tick);
-    lastHeard=Date.now();
-    tick=setInterval(function(){
-      if(!on) return;
-      var now=Date.now();
-      var tgEl=document.getElementById('tg');
-      if(!tgEl||!tgEl.classList.contains('open')){ stop(); return; }
-      if(stuck && now-stuckAt>5000){ idx++; miss=0; stuck=false; paint(); lastHeard=now; return; }
-      if(now-lastHeard>20000){ toast('مفيش صوت من ٢٠ ثانية — وقفت التسميع.'); stop(); }
-    },1000);
   }
   function start(){
     if(on) return;
@@ -11852,12 +11446,10 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
     micSel(true);
     build(false);
     setTimeout(function(){ if(on) startRec(); },120);
-    tickStart();
   }
   function stop(){
     if(!on) return;
     on=false; stuck=false; built=false;
-    if(tick){ clearInterval(tick); tick=null; }
     clearTimeout(turnT); turnT=null;
     if(rec){
       try{ rec.onend=null; rec.onresult=null; rec.onerror=null; rec.abort(); }catch(e){}
@@ -12160,27 +11752,5 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paintSleep(); paintQueue();
 })();
 </script>
-</body>
-<script>
-/* v5.02: تنبيه ورد الحفظ على الدرع نفسه — بينوّر وينطفى لحد ما تخلّص ورد اليوم،
-   وبعدها يبقى معبّى ثابت لحد بكره. */
-(function(){
-  function pad(n){ return (n<10?'0':'')+n; }
-  function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
-  function isDone(){
-    try{ var o=JSON.parse(localStorage.getItem('hifzi.wird')||'null');
-      var d=o&&o.days&&o.days[dayKey()]; return !!(d && d.closed); }catch(e){ return false; }
-  }
-  function paint(){
-    var c=document.querySelector('.mn-chip[data-k="wird"]'); if(!c) return;
-    var dn=isDone();
-    c.classList.toggle('wird-pulse', !dn);
-    c.classList.toggle('wird-done', dn);
-  }
-  paint();
-  setInterval(paint, 2500);
-  document.addEventListener('visibilitychange', paint);
-})();
-</script>
-</body>
+</body></body>
 </html>
