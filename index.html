@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.96ش</div>
+      <div class="foot">v2.97ش</div>
     </div>
   </div>
 
@@ -4076,7 +4076,8 @@ async function downloadAyahSet(rid, n){
     const b = parts[k];
     /* v2.95: each ayah file carries an ID3 header and a TAG block at its tail. Glued as they
        are, the decoder drops a slice at every boundary - that is the tick between ayahs. */
-    const cut = ayStripId3(new Uint8Array(b));
+    const strip = ayStripId3(new Uint8Array(b));
+    const cut = (k === names[names.length-1]) ? strip : ayTrimTail(strip, 2);
     index.push({k, off:total, size:cut.byteLength});
     chunks.push(cut); total += cut.byteLength;
   });
@@ -8488,6 +8489,35 @@ function ayStripId3(u8){
   if(e0 - s0 >= 128 && u8[e0-128]===0x54 && u8[e0-127]===0x41 && u8[e0-126]===0x47) e0 -= 128;
   return u8.subarray(s0, e0);
 }
+/* v2.97: the first frames of an ayah file carry the tail of the ayah before it in the bit
+   reservoir (their main_data_begin points back into bytes that are not in the file). Glued
+   as they are, the decoder fills that gap from the previous ayah and plays its last slice
+   again - the light sound she hears at every join. That same slice sits at the end of the
+   previous file, so the tail is dropped there and the slice plays exactly once: no repeat,
+   no silence, one continuous stream. */
+function ayFrames(u8){
+  const out = [];
+  const BR = {1:32,2:40,3:48,4:56,5:64,6:80,7:96,8:112,9:128,10:160,11:192,12:224,13:256,14:320};
+  const SR = {0:44100,1:48000,2:32000};
+  let i = 0;
+  while(i + 4 <= u8.length){
+    if(u8[i]===0xFF && (u8[i+1] & 0xE0)===0xE0){
+      const br = (u8[i+2]>>4)&0xF, sr = (u8[i+2]>>2)&3, pad = (u8[i+2]>>1)&1;
+      if(BR[br] && SR[sr] !== undefined){
+        const flen = Math.floor(144*BR[br]*1000/SR[sr]) + pad;
+        if(flen > 4){ out.push({off:i, len:flen}); i += flen; continue; }
+      }
+    }
+    i++;
+  }
+  return out;
+}
+function ayTrimTail(u8, n){
+  n = n || 2;
+  const f = ayFrames(u8);
+  if(!f.length || f.length <= n) return u8;
+  return u8.subarray(0, f[f.length - n].off);
+}
 async function ayGlueZip(blob, byNum, cnt){
   const parts = [], out = {};
   let off = 0;
@@ -8501,8 +8531,9 @@ async function ayGlueZip(blob, byNum, cnt){
       start = e.lho + 30 + lh.getUint16(26, true) + lh.getUint16(28, true);
     }
     const raw = new Uint8Array(await blob.slice(start, start + e.size).arrayBuffer());
-    const cut = ayStripId3(raw);
-    if(!cut.length) return;
+    const strip = ayStripId3(raw);
+    if(!strip.length) return;
+    const cut = (k === cnt) ? strip : ayTrimTail(strip, 2);
     parts.push(cut);
     out[k] = {off: off, size: cut.length};
     off += cut.length;
@@ -8544,15 +8575,15 @@ async function aySetup(rid, n, rec){
      at an ayah boundary, so nothing cuts the sound between ayahs */
   let srcBlob = blob;
   if(AY.cont){
-    /* v2.95: a record downloaded before this build still has each file's ID3 header and its
-       TAG tail inside it, and that is what ticks at every ayah boundary. Detect it from the
-       last part and rebuild the stream clean once - no re-download, nothing else touched. */
+    /* v2.95 dropped each file's ID3 header and TAG tail; v2.97 drops the slice of the ayah
+       before that its first frames replay. A record saved by an older build is rebuilt here
+       once, from the parts it already holds - no re-download, nothing else touched. */
     try{
-      let dirty = false;
+      let dirty = (rec.trimv !== 1);
       const lastP = byNum[cnt] || byNum[0];
       if(lastP && lastP.size >= 128 && lastP.off !== null && lastP.off !== undefined){
         const tb = new Uint8Array(await blob.slice(lastP.off + lastP.size - 128, lastP.off + lastP.size).arrayBuffer());
-        dirty = (tb[0]===0x54 && tb[1]===0x41 && tb[2]===0x47);
+        if(tb[0]===0x54 && tb[1]===0x41 && tb[2]===0x47) dirty = true;
       }
       if(dirty){
         const g = await ayGlueZip(blob, byNum, cnt);
@@ -8565,6 +8596,11 @@ async function aySetup(rid, n, rec){
           AY.blob = srcBlob; AY.list = list;
           AY.bas = byNum[0] || null;
           AY.stage = AY.bas ? 'bas' : 'ayah';
+          /* the rebuilt stream is kept, so the work is done once and never again */
+          try{
+            const idx = Object.keys(byNum).map(function(k){ return {k:+k, off:byNum[k].off, size:byNum[k].size}; });
+            idbPut(keyOf(rid,n), {blob: srcBlob, size: srcBlob.size, at: rec.at || Date.now(), ayah: 1, index: idx, trimv: 1});
+          }catch(e){}
         }
       }
     }catch(e){}
