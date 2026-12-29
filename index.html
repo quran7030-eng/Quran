@@ -1162,7 +1162,12 @@ html[data-layout="night"] .ptsm-p{background:#0d0f12}
 /* Her own long press copies one ayah, so the browser's own image menu, its selection callout
    and its drag ghost must never come up over the mushaf page. The image itself takes no
    pointer events: the finger belongs to the page, which is what carries the gesture. */
-.pgwrap,.pgwrap img,#pgTsm,#pgTsm img,#mtTint{position:absolute;display:none;pointer-events:none}
+.pgwrap,.pgwrap img,#pgTsm,#pgTsm img,#ayahHl{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;-moz-user-select:none;user-select:none;
+  -webkit-user-drag:none;
+}
+#mtTint{position:absolute;display:none;pointer-events:none}
 #mtTint i{position:absolute;display:block;border-radius:7px}
 #mtTint .mt-band{background:#F6EFDA;mix-blend-mode:multiply}
 /* الذهبي للكلمات المتشابهة، والأخضر للكلمات المختلفة بس */
@@ -1182,11 +1187,6 @@ html[data-layout="night"] .ptsm-p{background:#0d0f12}
 #mtGlow i{position:absolute;display:block;border-radius:50%}
 #mtGlow .mt-g{background:radial-gradient(closest-side,rgba(198,156,72,.46),rgba(198,156,72,.22) 58%,rgba(198,156,72,0) 100%);mix-blend-mode:multiply}
 #mtGlow.mt-nite .mt-g{background:radial-gradient(closest-side,rgba(255,224,160,.23),rgba(255,206,120,.11) 58%,rgba(255,196,96,0) 100%);mix-blend-mode:screen}
-#ayahHl{
-  -webkit-touch-callout:none;
-  -webkit-user-select:none;-moz-user-select:none;user-select:none;
-  -webkit-user-drag:none;
-}
 .pgwrap img,#pgTsm img{pointer-events:none}
 .ptsm-r{position:absolute;height:1px;transform:scaleY(.34);transform-origin:top left;background:#f0f0f0}
 html[data-layout="night"] .ptsm-r{background:#1c1f24}
@@ -1983,7 +1983,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v5.02ش</div>
+      <div class="foot">v5.04ش</div>
     </div>
   </div>
 
@@ -4537,6 +4537,10 @@ function surahStartPage(s){
 
 /* ---------- screen ---------- */
 function tgRender(){
+  /* the same guard on the drawing side: nothing is drawn for a page that does not exist */
+  if(!TG.page || TG.page < 1 || TG.page > 604){
+    try{ TG.page = surahStartPage(TG.surah || 1) || 1; }catch(e){ TG.page = 1; }
+  }
   /* a box from another page or another surah must never survive a redraw */
   if(TG.hl && (TG.hl.page !== TG.page || TG.hl.s !== TG.surah)) ayHide();
   const r = tgReciter();
@@ -8163,6 +8167,14 @@ function closeSearch(){ SR.open=false; const el=$('#search'); if(el) el.classLis
   document.querySelectorAll('#srTabs .sr-tab').forEach(b=>b.addEventListener('click',()=>{ SR.tab=b.dataset.tab; SR.q=''; const i=$('#srInput'); if(i) i.value=''; srRender(); }));
 })();
 function tgOpenPage(page){
+  /* a page that is not a page must never reach the screen: a missing, empty or out-of-range
+     value used to be drawn as it came, which left the reader blank with a ٠ in the badge and
+     nothing to tap that would bring the page back. It falls back to the surah's first page. */
+  page = Math.round(+page);
+  if(!page || page < 1 || page > 604){
+    page = 1;
+    try{ page = surahStartPage((TG && TG.surah) || (typeof S !== 'undefined' && S.surah) || 1) || 1; }catch(e){ page = 1; }
+  }
   if(SR.open) closeSearch();
   /* opening a page means she is back in the book, so the back cover goes away */
   if(typeof endCoverOff === 'function') endCoverOff();
