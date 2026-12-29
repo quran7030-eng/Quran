@@ -1983,7 +1983,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v5.04ش</div>
+      <div class="foot">v5.05ش</div>
     </div>
   </div>
 
@@ -6523,6 +6523,16 @@ function mutFollow(){
 }
 window.mutOpen = mutOpen; window.mutReveal = mutReveal; window.mutFollow = mutFollow;
 function tsClose(){ TS.open = false; TS.jump = null; TS.focusAyah = null;
+  /* v5.05: the colours belong to the sheet. Closing it puts the page back exactly as it was,
+     so a plain read is always clean and nothing she cannot see stays switched on. */
+  try{
+    if(window.MT && MT.on){
+      MT.on = false;
+      var cb = document.getElementById('tsCol');
+      if(cb){ cb.classList.remove('on'); cb.setAttribute('aria-pressed','false'); }
+      if(typeof window.mtPaint === 'function') window.mtPaint();
+    }
+  }catch(e){}
   if(typeof MUT !== 'undefined') MUT.colLink = null; $('#tsWrap').classList.remove('open'); $('#ts').style.transform=''; $('#ts').style.transition='';
   try{ mtMutRelease(); }catch(e){}
 }
@@ -7807,7 +7817,7 @@ const MED={"1":"4wD2n83nEjn88-GPn82FGPn88mJeo88AJkn85pN4n8","2":"BfF3n8BgGko88JI
   const EDGE = 26, MOVE = 12, MAXT = 800;
   let on = false, x0 = 0, y0 = 0, t0 = 0;
   function mutOpen(){ return (typeof TS !== 'undefined' && TS.open && TS.mode === 'mut'); }
-  function colOn(){ return false; }
+  function colOn(){ return (typeof MT !== 'undefined' && MT.on); }
   function busy(){ return mutOpen() || colOn(); }
   function flip(){
     if(mutOpen()){
@@ -8001,6 +8011,9 @@ function tgLayout(){
   img.style.top=(topPad-yT*k)+'px';
   TG.k=k; TG.imgLeft=left; TG.imgTop=(topPad-yT*k);
   if(typeof ayPaint === 'function') ayPaint();
+  /* v5.05: the colours overlay is redrawn with the page. Without this the boxes stayed on the
+     page that painted them first, so every page carried the same pattern. */
+  if(typeof mtPaint === 'function'){ try{ mtPaint(); }catch(e){} }
   if(typeof window.ptsLayout === 'function') window.ptsLayout();
 }
 window.addEventListener('resize', ()=>{ if(TG.open) tgLayout(); });
@@ -10609,7 +10622,10 @@ function paintAyahProgress(){
     try{ localStorage.setItem('hifzi.mtcol', MT.on ? '1' : '0'); }catch(e){}
     paintBtn(); paint();
   });
-  try{ MT.on = localStorage.getItem('hifzi.mtcol') === '1'; }catch(e){}
+  /* v5.05: the colouring never comes back on its own. A saved flag from an older build used
+     to turn it on at every launch, so every page she opened was painted before she asked.
+     The control is the only way on, and it starts off every time the app opens. */
+  MT.on = false;
   paintBtn();
   if(MT.on) paint();
 })();
