@@ -1769,25 +1769,6 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
 
-/* الدهبي على الكلمة المختلفة نفسها: مفيش كبسولة ولا صندوق، الحروف بس */
-#mtTint .mt-goldw{position:absolute;display:block;border-radius:3px;
-  background-image:linear-gradient(180deg,#3A2302 0%,#6E4A0C 34%,#C9A24A 52%,#5E3E08 74%,#2E1B01 100%);
-  mix-blend-mode:screen;pointer-events:none}
-#mtTint.mt-nite .mt-goldw{mix-blend-mode:multiply}
-#mtTint svg.mt-gsvg path{fill:transparent}
-#mtTint .mt-la{display:none}
-
-/* أيقونة ∞ (متشابهات) ودايرة ألوان: دهبي لامع مطفي، وكريمي لامع شغال، وكريمي أغمق لما ألوان يبقى شغال */
-#mnRail .mn-chip[data-k="mut"] svg{stroke:url(#mtGold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-#mnRail .mn-chip[data-k="mut"].sel svg{stroke:url(#mtCream)}
-#mnRail .mn-chip[data-k="mut"].dim svg{stroke:url(#mtDim)}
-#mnRail .mn-chip[data-k="colx"] svg .c1{fill:#F2E5CA}
-#mnRail .mn-chip[data-k="colx"] svg .c2{fill:#BDC2AD}
-#mnRail .mn-chip[data-k="colx"].sel{border-color:transparent;background:#CAA24A;box-shadow:0 4px 12px rgba(120,88,26,.28)}
-#mnRail .mn-chip[data-k="colx"].sel svg .c1{fill:#E9D19F}
-#mnRail .mn-chip[data-k="colx"].sel svg .c2{fill:#808B67}
-html[data-layout="night"] #mnRail .mn-chip[data-k="colx"].sel{background:#CAA24A;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
 #wirdCard{position:absolute;inset:0;z-index:13;display:none;font-family:'UH9',system-ui,sans-serif}
@@ -9882,7 +9863,7 @@ function paintAyahProgress(){
    وشريط أخضر ورا الكلمات المتشابهة بس، ومفيش حاجة ورا باقي السطور.
    وزخرفة رقم كل آية بتنوّر بهدوء طول ما الألوان شغالة، وبترجع عادية أول ما تتقفل. */
 (function(){
-  var MT = window.MT = {on:false, threads:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
+  var MT = window.MT = {on:false, idx:null, idxOf:null, busy:false, pairs:null, wb:null, wbP:null};
 
   /* فهارس الكلمات المتشابهة لكل زوج آيات، محسوبة بنفس التطبيع و LCS اللي اتعملت بيهم
      المعاينات: «آية>آية=0.3.5;…» — الفهرسة على ترتيب كلمات الآية في صفحتها. */
@@ -10013,7 +9994,6 @@ function paintAyahProgress(){
     if(!MT.on || !TG.open || !TG.k){
       el.style.display = 'none'; el.innerHTML = '';
       if(gl){ gl.style.display = 'none'; gl.innerHTML = ''; }
-      try{ paintThreads(); }catch(e){}
       return;
     }
     if(!MT.wb && !MT.wbP) wbLoad().then(function(){ paint(); });
@@ -10101,7 +10081,7 @@ function paintAyahProgress(){
       gl.style.display = gg ? 'block' : 'none';
     }
 
-    var letters = '', bands = '', blob = '', gold = '', W = MT.wb && MT.wb[String(p)], lines = pageLines(p);
+    var letters = '', bands = '', blob = '', W = MT.wb && MT.wb[String(p)], lines = pageLines(p);
     /* نجمع كلمات الصفحة كلها سطر سطر: كل كلمة ومعاها نوعها (متشابه / مختلف) */
     var perLine = {};
     Object.keys(shade).forEach(function(key){
@@ -10217,7 +10197,6 @@ function paintAyahProgress(){
             if(X1 - X0 < 1.5) return;
             var r = Math.min(gRr, (X1 - X0) / 2);
             var ym = (gY0 + gY1) / 2;
-            gold += '<i class="mt-goldw" style="left:'+X0.toFixed(1)+'px;top:'+gY0.toFixed(1)+'px;width:'+(X1-X0).toFixed(1)+'px;height:'+(gY1-gY0).toFixed(1)+'px"></i>';
             if(X1 - X0 <= 2*r + 0.6){
               dd += 'M'+X0.toFixed(1)+','+ym.toFixed(1)
                   + 'a'+((X1-X0)/2).toFixed(1)+','+gRr.toFixed(1)+' 0 1 0 '+((X1-X0)).toFixed(1)+',0'
@@ -10242,68 +10221,9 @@ function paintAyahProgress(){
       if(nite) bands += '<svg class="mt-gsvg mt-gcol"'+box_;
       bands += '<svg class="mt-gsvg"'+box_;
     }
-    el.innerHTML = letters + bands + gold;
+    el.innerHTML = letters + bands;
     el.style.display = (letters || bands) ? 'block' : 'none';
-    try{ paintThreads(); }catch(e){}
   }
-  /* الخيط الدهبي: خط رفيع على شمال الآيات اللي ليها شبيه، بيتحرك مع الصفحة والثيم */
-  function paintThreads(){
-    var wrap = document.getElementById('pgWrap'); if(!wrap) return;
-    var old = document.getElementById('mtThreads'); if(old) old.remove();
-    if(!MT.threads || !TG.open || !TG.k) return;
-    var idx = mutIndex(), keys = pgAyahKeys(TG.page) || [], k = TG.k, T = TG.imgTop, nite = night();
-    if(!idx || !keys.length) return;
-    var layer = document.createElement('div'); layer.id = 'mtThreads';
-    layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:6';
-    var grad = nite ? 'linear-gradient(180deg,#f6e6bd,#c9a35c 50%,#f6e6bd)' : 'linear-gradient(180deg,#b0822f,#6f4a0e 50%,#b0822f)';
-    var shad = nite ? 'box-shadow:0 .5px 1px rgba(0,0,0,.5);' : 'box-shadow:0 .5px 1px rgba(120,84,30,.45);';
-    /* شبيه الآية: أول آية في مجموعة موثّقة (مش مجموعة محسوبة آليًا) */
-    function twinOf(key){
-      var gs = idx[key] || [], any = null;
-      for(var i=0;i<gs.length;i++){
-        var gi = gs[i], grp = (MUT.data && MUT.data.g && MUT.data.g[gi]) || [];
-        var src = (MUT.data && MUT.data.s && MUT.data.s[gi]) || [];
-        var cited = src.some(function(t){ return t && t !== 'w'; });
-        var found = null;
-        grp.forEach(function(set){ set.forEach(function(r){ if(!found && r !== key) found = r; }); });
-        if(found){ if(cited) return found; if(!any) any = found; }
-      }
-      return any;
-    }
-    function openTwin(ref){
-      var q = ref.split(':'), s2 = +q[0], a2 = +q[1];
-      var pg = null;
-      try{ pg = pageOfAyah(s2, a2); }catch(e){ pg = null; }
-      if(!pg) return;
-      try{ tgOpenPage(pg); }catch(e){}
-      var n = 0;
-      (function wait(){
-        if(TG.page === pg && TG.k > 0){ try{ ayShow(a2); }catch(e){} return; }
-        if(++n < 60) setTimeout(wait, 80);
-      })();
-    }
-    keys.forEach(function(key){
-      if(!(idx[key]||[]).length) return;
-      var twin = twinOf(key); if(!twin) return;
-      var q = key.split(':'), boxes = ayBoxes(TG.page, +q[0], +q[1]);
-      if(!boxes || !boxes.length) return;
-      var top = Math.min.apply(null, boxes.map(function(b){ return b[1]; }));
-      var bot = Math.max.apply(null, boxes.map(function(b){ return b[3]; }));
-      var h = Math.max(16, (bot-top)*k - 9), w = 3;
-      var el = document.createElement('div');
-      el.style.cssText = 'position:absolute;border-radius:2px;width:'+w+'px;left:'+(13.5-w/2)+'px;top:'+(T+top*k+4.5)+'px;height:'+h+'px;background:'+grad+';'+shad+'pointer-events:auto;cursor:pointer';
-      el.setAttribute('data-twin', twin);
-      el.addEventListener('click', function(ev){
-        ev.preventDefault(); ev.stopPropagation();
-        try{ document.querySelectorAll('#mnRail .mn-chip').forEach(function(c){ c.blur(); }); }catch(e){}
-        openTwin(twin);
-      }, true);
-      layer.appendChild(el);
-    });
-    wrap.appendChild(layer);
-  }
-  window.mtThreads = function(on){ MT.threads = !!on; try{ paintThreads(); }catch(e){} };
-  window.mtThreadPaint = paintThreads;
   window.mtPaint = paint;
 
   var b = document.getElementById('tsCol');
@@ -10362,11 +10282,6 @@ function paintAyahProgress(){
 })();
 </script>
 
-<svg id="mnDefs" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden;pointer-events:none"><defs>
-<linearGradient id="mtGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4CE"/><stop offset="0.28" stop-color="#F2CE8C"/><stop offset="0.55" stop-color="#C39330"/><stop offset="0.78" stop-color="#E9C57A"/><stop offset="1" stop-color="#9E701C"/></linearGradient>
-<linearGradient id="mtCream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.22" stop-color="#FFF3D2"/><stop offset="0.50" stop-color="#DCC189"/><stop offset="0.72" stop-color="#FFFFFF"/><stop offset="1" stop-color="#CDB075"/></linearGradient>
-<linearGradient id="mtDim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE0BC"/><stop offset="0.5" stop-color="#D9C49A"/><stop offset="1" stop-color="#C6AE80"/></linearGradient>
-</defs></svg>
 <div id="mnDock" data-mode="list">
   <div id="mnRail" role="menu" aria-label="إضافات"></div>
   <button id="mnBtn" type="button" aria-label="إضافات" aria-expanded="false" aria-haspopup="menu">
@@ -10384,12 +10299,11 @@ function paintAyahProgress(){
     wird:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/><path d="M9 12l2.2 2.2L15 10"/>',
     eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
     mic:'<rect x="9" y="3.2" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/>',
-    mut:'<path d="M12 12C10.1 9.3 8.1 8 6.1 8a4 4 0 1 0 0 8c2 0 4-1.3 5.9-4"/><path d="M12 12c1.9 2.7 3.9 4 5.9 4a4 4 0 0 0 0-8c-2 0-4 1.3-5.9 4"/>',
-    colx:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
+    mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
   };
-  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mut','متشابهات'],['colx','ألوان المتشابهات'],['bm','العلامة']];
+  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mut','متشابهات'],['bm','العلامة']];
   rail.innerHTML=ITEMS.map(function(it){
-    var mc=(it[0]==='mut'||it[0]==='colx')?' mn-mut':'';
+    var mc=(it[0]==='mut')?' mn-mut':'';
     return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
       ICON[it[0]]+'</svg></button>';
@@ -10853,8 +10767,7 @@ function paintAyahProgress(){
     if(k==='bm'){ var bb=document.getElementById('bmBtn'); if(bb) bb.click(); else if(typeof bmJump==='function') bmJump(); }
     if(k==='wird') open();
     if(k==='eye') eyeTap();
-    if(k==='mut'){ try{ window.mtThreads(!(window.MT&&MT.threads)); }catch(e){} paintChips(); }
-    if(k==='colx') colTap();
+    if(k==='mut') colTap();
   });
   /* العين: نفس زر التسميع اللي على الصفحة، بيفتح قراءة لو الصفحة مش مفتوحة */
   function eyeTap(){
@@ -10894,9 +10807,7 @@ function paintAyahProgress(){
     var bk=document.querySelector('.mn-chip[data-k="bm"]'), bmb=document.getElementById('bmBtn');
     if(bk&&bmb) bk.classList.toggle('sel', !bmb.classList.contains('none'));
     var mu=document.querySelector('.mn-chip[data-k="mut"]');
-    if(mu){ mu.classList.toggle('sel', !!(window.MT && MT.threads)); mu.classList.toggle('dim', !!(window.MT && MT.on) && !(window.MT && MT.threads)); }
-    var cx=document.querySelector('.mn-chip[data-k="colx"]');
-    if(cx) cx.classList.toggle('sel', !!(window.MT && MT.on));
+    if(mu) mu.classList.toggle('sel', !!(window.MT && MT.on));
   }
   function watchChips(){
     paintChips();
