@@ -2004,7 +2004,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.7ش</div>
+      <div class="foot">v3.8ش</div>
     </div>
   </div>
 
@@ -3897,7 +3897,9 @@ function paintMediaPosition(){
 async function prepareSurah(n){
   /* her bookmark, or the row of the surah already in the player: the same file is already in
      the element, so nothing below may pause it - the panel refreshes and the sound goes on */
-  const loaded = !!S.blobUrl && audio.src === S.blobUrl;     /* a whole surah sits in the element */
+  const loaded = !!S.blobUrl && (audio.src === S.blobUrl
+                 || (window.AY && AY.basClip && audio.src === AY.basUrl));   /* v3.8: the surah is
+                 in the element, or its basmala clip is, while the stream waits in AY.url */
   const playingTG = (typeof TG !== 'undefined') && (TG.playing || TG.list.length);
   const sameSurah = (n === S.surah);
   S.sel = n;
@@ -3953,6 +3955,7 @@ async function dropBroken(rid, n){
 }
 window.dropBroken = dropBroken;
 function audioTooShort(n){
+  if(window.AY && AY.basClip) return false;   /* v3.8: the basmala clip is short on purpose */
   const cnt = AY_COUNT[n-1] || 0;
   const d = audio.duration;
   return isFinite(d) && d > 0 && d < Math.max(6, cnt * 1.2);
@@ -4317,7 +4320,7 @@ $('#playBtn').addEventListener('click', async ()=>{
    Media Session block above is what keeps the Android media notification and lock screen alive. */
 audio.addEventListener('play', ()=>{ S.stopped = false; document.body.classList.add('playing'); updateMediaSession(); paintMediaState(); if(window.paintStop) window.paintStop(); });
 audio.addEventListener('pause', ()=>{ document.body.classList.remove('playing'); paintMediaState(); if(window.paintStop) window.paintStop(); });
-audio.addEventListener('loadedmetadata', ()=>{ $('#tDur').textContent = fmtTime(audio.duration); });
+audio.addEventListener('loadedmetadata', ()=>{ $('#tDur').textContent = fmtTime((window.AY && AY.on && AY.total) ? AY.total : audio.duration); });
 audio.addEventListener('timeupdate', ()=>{
   if(!audio.duration) return;
   if((S.sel || S.surah) !== S.surah) return;   /* the panel is showing another surah */
@@ -4326,7 +4329,9 @@ audio.addEventListener('timeupdate', ()=>{
     const p = (window.ayLocalP ? window.ayLocalP() : Math.min(1, audio.currentTime/audio.duration));
     if(!window.__dialTurn) setRing((AY.idx + p)/Math.max(1,AY.count));
     $('#tCur').textContent = ayInBasmala() ? '٠:٠٠' : fmtTime(Math.max(0, audio.currentTime - aySurahZero()));
-    $('#tDur').textContent = fmtTime(audio.duration);
+    /* v3.8: while the basmala clip is in the element its own length is not the surah's, so
+       the total she reads stays the surah's total */
+    $('#tDur').textContent = fmtTime(AY.total || audio.duration);
     paintMediaPosition();
     return;
   }
@@ -8435,13 +8440,16 @@ function tgOpenPage(page){
    (or coming back to the app) just re-reads where the reciter is. */
 const AY = {on:false, rid:null, n:null, blob:null, list:null, count:0, idx:0, stage:'ayah',
             bas:null, shift:0, off:0, elapsed:0, url:null, raf:0,
-            cont:false, segs:null, t0:null, dur:null, total:0, segIx:null};
+            cont:false, segs:null, t0:null, dur:null, total:0, segIx:null,
+            basUrl:null, basClip:false};        /* v3.8: the basmala as its own clip, like «معًا» */
 window.AY = AY;
 const ayPad3 = n => String(n).padStart(3,'0');
 function ayTeardown(){
   AY.on=false; AY.blob=null; AY.list=null; AY.count=0; AY.idx=0; AY.stage='ayah'; AY.bas=null;
   AY.shift=0; AY.off=0; AY.elapsed=0;
   AY.cont=false; AY.segs=null; AY.t0=null; AY.dur=null; AY.total=0; AY.segIx=null; AY_SCALED=false;
+  AY.basClip=false;
+  if(AY.basUrl){ try{ URL.revokeObjectURL(AY.basUrl); }catch(e){} AY.basUrl=null; }
   if(AY.url){ try{ URL.revokeObjectURL(AY.url); }catch(e){} AY.url=null; }
 }
 window.ayTeardown = ayTeardown;
@@ -8707,8 +8715,24 @@ async function aySetup(rid, n, rec){
       }else{ AY.cont = false; }
     }
   }
+  /* v3.8: the basmala is its own clip in «استماع» too, exactly as it is in «معًا» - her
+     decision, «نفس بداية معًا». It is cut from the surah's own recording, so the voice and the
+     room are the same, and it carries no extra silence of its own. A reciter whose first ayah
+     file already carries the basmala gets no clip (her rule: add nothing that is there). */
+  if(AY.cont && AY.bas && typeof AY.bas.off === 'number' && AY_BAS_IN_FILE[S.reciter] !== true){
+    try{
+      const basRaw = await srcBlob.slice(AY.bas.off, AY.bas.off + AY.bas.size).arrayBuffer();
+      const bw = await ayWavFromBuffers([basRaw]);
+      if(bw && bw.blob && bw.total > 0) AY.basUrl = URL.createObjectURL(bw.blob);
+    }catch(e){ AY.basUrl = null; }
+  }
   ayCardBuild();
-  if(!AY.cont) await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
+  if(AY.cont && AY.basUrl){
+    /* the element holds the basmala clip until it has sounded; the surah's own stream is
+       already built and waits in AY.url */
+    AY.basClip = true; AY.stage = 'bas'; AY.segIx = 0;
+    try{ audio.src = AY.basUrl; }catch(e){}
+  }else if(!AY.cont) await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
   if(!AY.raf) AY.raf = requestAnimationFrame(ayFrame);
   return true;
 }
@@ -8722,6 +8746,34 @@ async function aySetSrc(e){
 }
 async function ayNext(){
   if(!AY.on) return;
+  /* v3.8: the basmala clip has ended. The surah starts at ayah 1's own place in the stream,
+     after the same light breath «معًا» takes - one seek, one play, and no rewind afterwards,
+     so nothing of the first letter is heard twice. */
+  if(AY.cont && AY.basClip){
+    AY.basClip = false; AY.stage = 'ayah';
+    AY.lagSkip = performance.now() + 900;
+    try{ audio.src = AY.url; }catch(e){}
+    await new Promise(function(res){
+      let fin = false;
+      const go = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('loadedmetadata', go); }catch(e){} res(); };
+      try{ audio.addEventListener('loadedmetadata', go); }catch(e){}
+      setTimeout(go, 1500);
+    });
+    if(!AY.on) return;
+    const z = (AY.t0 && AY.t0.length > 1) ? AY.t0[1] : 0;
+    try{ audio.currentTime = z; }catch(e){}
+    AY.segIx = 1; AY.idx = 0;
+    ayCardBuild(); ayPaintNow(); if(window.paintAyahProgress) window.paintAyahProgress();
+    await new Promise(function(r){ setTimeout(r, 350); });
+    if(!AY.on) return;
+    if(audio.paused){
+      try{ await audio.play(); }catch(e){}
+      /* if the element had not finished loading when the seek was made, it starts from the top
+         of the stream - that is the basmala again, so the position is put right at once */
+      try{ if(audio.currentTime < z - 0.25) audio.currentTime = z; }catch(e){}
+    }
+    return;
+  }
   if(AY.cont){
     /* one stream: the end of the surah is the only boundary left */
     if(S.loop){
@@ -8763,6 +8815,12 @@ function ayStop(){
   if(!AY.on) return;
   AY.lagSkip = performance.now() + 800;
   AY.idx = 0; AY.elapsed = 0; AY.stage = AY.bas ? 'bas' : 'ayah'; AY.segIx = null;
+  /* v3.8: going back to the beginning is the same start she gets when she opens the surah
+     fresh: the basmala clip first, then the surah */
+  if(AY.cont && AY.basUrl){
+    AY.basClip = true; AY.stage = 'bas'; AY.segIx = 0;
+    try{ audio.src = AY.basUrl; }catch(e){}
+  }
   ayCardBuild();
   try{ audio.currentTime = 0; }catch(e){}
 }
@@ -8871,6 +8929,9 @@ function ayRescale(){
 window.ayRescale = ayRescale;
 function ayTrackCont(){
   if(!AY.cont || !AY.t0 || !AY.t0.length) return;
+  /* v3.8: while the basmala clip is in the element the stream's timeline does not apply to it:
+     the stage turns over on the clip's own ended event, never on a clock comparison */
+  if(AY.basClip) return;
   /* while her hand is on the dial the card follows the dial, not the audio: the frame loop
      must not pull it back to the paused position */
   if(window.__dialTurn) return;
@@ -9108,6 +9169,9 @@ function paintAyahProgress(){
       }catch(e){}
     };
     AY.lagSkip = performance.now() + 800;
+    /* v3.8: the dial moves inside the surah's stream, so if the basmala clip is still in the
+       element the stream goes back in first - the seek must land on the stream, not the clip */
+    if(AY.basClip){ AY.basClip = false; try{ audio.src = AY.url; }catch(e){} }
     try{ audio.currentTime = target; }catch(e){}
     if(steps !== 0 || wasPlaying){
       const pr = audio.play();
