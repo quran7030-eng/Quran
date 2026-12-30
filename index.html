@@ -1033,6 +1033,7 @@ body.reading #tgTafsirTop{display:flex}
 /* v3.3: when the colours are on, the space around the two circles is filled with the light gold
    she picked from the picture (#FBEECB). The two circles and the ring stay exactly as they were. */
 .ts-colx.on .ts-ic{background:rgba(251,243,223,.85);box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
+html[data-layout="night"] .ts-colx.on .ts-ic{background:rgba(216,181,99,.26)}  /* v3.7: أهدى للعين بالليل */
 .ts-colx.on .ts-ic .c1{fill:#E9D19F}
 .ts-colx.on .ts-ic .c2{fill:#808B67}
 #tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
@@ -1776,7 +1777,7 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
 .mn-chip.mn-mut.sel{ border-color:#D8B563; background:rgba(251,243,223,.85); box-shadow:0 4px 12px rgba(120,88,26,.22); }
 .mn-chip.mn-mut.sel .c1{ fill:#E9D19F; }
 .mn-chip.mn-mut.sel .c2{ fill:#808B67; }
-html[data-layout="night"] .mn-chip.mn-mut.sel{ border-color:#D8B563; background:rgba(251,243,223,.85);
+html[data-layout="night"] .mn-chip.mn-mut.sel{ border-color:#D8B563; background:rgba(216,181,99,.26);
   box-shadow:0 4px 12px rgba(0,0,0,.40); }
 
 
@@ -2003,7 +2004,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.5ش</div>
+      <div class="foot">v3.7ش</div>
     </div>
   </div>
 
@@ -4324,7 +4325,7 @@ audio.addEventListener('timeupdate', ()=>{
     /* the ring carries the whole surah; the clock is the ayah being recited */
     const p = (window.ayLocalP ? window.ayLocalP() : Math.min(1, audio.currentTime/audio.duration));
     if(!window.__dialTurn) setRing((AY.idx + p)/Math.max(1,AY.count));
-    $('#tCur').textContent = fmtTime(audio.currentTime);
+    $('#tCur').textContent = ayInBasmala() ? '٠:٠٠' : fmtTime(Math.max(0, audio.currentTime - aySurahZero()));
     $('#tDur').textContent = fmtTime(audio.duration);
     paintMediaPosition();
     return;
@@ -4872,13 +4873,22 @@ async function tgClipUrl(){
   TG.buf[k] = url;
   return url;
 }
+/* v3.7: which everyayah folders already carry the basmala inside their first-ayah file.
+   Measured, not guessed: the basmala clip and 048001/049001/050001 were decoded to 16k mono and
+   cross-correlated at every offset in the first 6s - for these three the clip is NOT inside the
+   ayah file (best correlation 0.16, i.e. no match), so the clip must be played.
+   A folder whose file does carry it gets `true` and the clip is never played there. */
+const AY_BAS_IN_FILE = {'minshawi-m':false, 'qatami':false, 'dosari':false};
 async function tgClipNeeded(a){
   /* التوبة has no basmala, and الفاتحة's first ayah is the basmala itself */
   const ps = TG.pSurah || TG.surah;
   if(ps === 9 || ps === 1) return false;
   if(a !== 1 || TG.from !== 1) return false;
+  /* her rule: if the surah's recording already has its basmala, add nothing */
+  const rid = S.reciter;
+  if(AY_BAS_IN_FILE[rid] === true) return false;
   const url = await tgClipUrl(); if(!url) return false;
-  return true;                 /* her decision: once before every surah she starts from its beginning */
+  return true;
 }
 async function tgSrcFor(a){
   const k = ayKey(S.reciter,(TG.pSurah || TG.surah),a);
@@ -4963,6 +4973,11 @@ async function tgPlayIndex(){
       });
       TG.clip = false;
       if(!TG.playing || TG.list[TG.idx] !== a) return;   /* she stopped it or moved on */
+      /* v3.7: a light breath between the basmala and the first ayah - her request, «سكتة خفيفة».
+         Digital silence, nothing playing: no click at either edge, and the ayah's box stays
+         hidden until its own audio starts, so the card and the highlighting cannot jump. */
+      await new Promise(function(r){ setTimeout(r, 350); });
+      if(!TG.playing || TG.list[TG.idx] !== a) return;
     }
   }
   audio.src = src;
@@ -8923,13 +8938,31 @@ function ayLocalP(){
   }
   return audio.duration ? Math.min(1, (audio.currentTime||0)/audio.duration) : 0;
 }
+/* v3.7: while the basmala is sounding the clock stands still - her rule, «البسملة تشتغل من
+   غير ما يتحرك العداد ويبدأ يعد مع بداية السورة». It reads ٠:٠٠ through the basmala, then
+   counts from zero with ayah 1 and never resets again inside the surah. */
+function ayInBasmala(){
+  try{
+    if(window.AY && AY.on && AY.stage === 'bas') return true;
+    if(typeof TG !== 'undefined' && TG && TG.clip) return true;
+  }catch(e){}
+  return false;
+}
+window.ayInBasmala = ayInBasmala;
+/* v3.7: where the surah's own clock starts. In «استماع» the basmala is the first segment of the
+   same stream, so the surah begins at t0[1] and the clock must count from there, not from 0. */
+function aySurahZero(){
+  try{ if(window.AY && AY.cont && AY.t0 && AY.t0.length) return AY.t0[AY.bas ? 1 : 0] || 0; }catch(e){}
+  return 0;
+}
+window.aySurahZero = aySurahZero;
 window.ayLocalP = ayLocalP;
 function paintAyahProgress(){
   if(!AY.on || !audio.duration) return;
   const p = ayLocalP();
   if(!window.__dialTurn) setRing((AY.idx + p)/Math.max(1,AY.count));
   const tc = document.getElementById('tCur');
-  if(tc) tc.textContent = fmtTime(AY.elapsed + audio.currentTime);
+  if(tc) tc.textContent = ayInBasmala() ? '٠:٠٠' : fmtTime(AY.elapsed + Math.max(0, audio.currentTime - aySurahZero()));
 }
 /* ---------- the dial: the big ring in «استماع» turns like a knob ----------
    A finger on the ring turns it: clockwise walks forward through the ayahs, anticlockwise
@@ -10232,6 +10265,10 @@ function paintAyahProgress(){
     }
     if(!MT.wb && !MT.wbP) wbLoad().then(function(){ paint(); });
     if(!MUT.data && !MT.busy){ MT.busy = true; Promise.resolve(mutLoad()).then(function(){ MT.busy = false; paint(); }); }
+    /* v3.7: the colouring compares each ayah with its twin, so it needs the mushaf text. That text
+       used to arrive only when the tafsir sheet was opened once, which is why the menu button
+       looked dead on a cold start. Load it here and paint again as soon as it lands. */
+    if(!SR.data && !MT.textBusy){ MT.textBusy = true; Promise.resolve(srLoadText()).then(function(){ MT.textBusy = false; paint(); }); }
 
     var p = TG.page, keys = pgAyahKeys(p);
     var crop = pgCrop(p), inkX = pgInkX(p), yT = crop[0], yB = crop[1], xL = inkX[0], xR = inkX[1];
@@ -10665,6 +10702,14 @@ function paintAyahProgress(){
     var f=pageFirstAyah(pages[idx]);
     return f||{s:1,a:1};
   }
+  /* أي وحدة بتحتوي الصفحة دي: بتتحوّل المكان الحقيقي لما الوحدة تتغيّر، مش الرقم */
+  function farIndexAtPage(k,pg){
+    pg=Math.max(1,pg|0);
+    if(k==='sura'){ var best=0; for(var i=1;i<=114;i++){ if(surahStartPage(i)<=pg) best=i-1; else break; } return best; }
+    var pages=(UNITS[k]||UNITS.hizb).pages(), best=0;
+    for(var j=0;j<pages.length;j++){ if(pages[j]<=pg) best=j; else break; }
+    return best;
+  }
   function unitPage(k,idx){
     if(k==='sura') return surahStartPage(Math.max(1,Math.min(114,idx+1)));
     var pages=(UNITS[k]||UNITS.hizb).pages();
@@ -10889,6 +10934,10 @@ function paintAyahProgress(){
   function openSettings(){
     DRAFT={lines:W.cfg.lines, unit:(W.cfg.unit||'line'), from:{s:W.cfg.from.s,a:W.cfg.from.a},
            far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay}};
+    /* v3.6: what the sheet opened with, so a save never writes back a position that moved
+       while the sheet was open (finishing the wird moves both positions) */
+    DRAFT.far0={unit:DRAFT.far.unit, from:DRAFT.far.from, perDay:DRAFT.far.perDay};
+    DRAFT.from0={s:DRAFT.from.s, a:DRAFT.from.a};
     paintSettings();
   }
   function paintSettings(){
@@ -10948,15 +10997,21 @@ function paintAyahProgress(){
     var D=DRAFT;
     W.cfg.lines=D.lines;
     W.cfg.unit=D.unit||'line';
-    W.cfg.from={s:D.from.s,a:D.from.a};
-    W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
+    /* v3.6: only what she actually changed is written. A position that moved while the sheet
+       was open (finishing the wird advances it) is never written back to its old value. */
+    if(!D.from0 || D.from.s!==D.from0.s || D.from.a!==D.from0.a) W.cfg.from={s:D.from.s,a:D.from.a};
+    if(!D.far0 || D.far.unit!==D.far0.unit || D.far.from!==D.far0.from || D.far.perDay!==D.far0.perDay)
+      W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
     /* v3.1: the settings apply from today. Today's plan is rebuilt from them and its progress
        starts from zero, and the day is no longer marked superseded - so finishing it writes the
        new position forward, never the old one. Every later day is unchanged: it is built once
        from the settings, and «تم الورد» never writes an old position back. */
     try{
       var td=W.days[dayKey()];
-      if(td){
+      /* v3.6: a day that is already finished stays finished - the shield's done state, today's
+         mark in the calendar and the streak are hers, not the settings'. The new settings then
+         take effect from the next day. */
+      if(td && !td.closed){
         td.sup=false; td.closed=false; td.moved=false; td.ok=[0,0,0];
         td.plan={ unit:(W.cfg.unit||'line'), lines:linesFor(W.cfg),
                   from:{s:W.cfg.from.s,a:W.cfg.from.a},
@@ -11000,7 +11055,9 @@ function paintAyahProgress(){
     wrap.querySelector('.wback').addEventListener('click',function(){ wrap.remove(); });
     wrap.addEventListener('click',function(e){
       var u=e.target.closest?e.target.closest('[data-u]'):null;
-      if(u){ D.far.unit=u.getAttribute('data-u'); D.far.from=Math.min(D.far.from,unitCount(D.far.unit)-1); wrap.remove(); paintSettings(); return; }
+      if(u){ var nu=u.getAttribute('data-u');
+        if(nu!==D.far.unit){ var pg=unitPage(D.far.unit,D.far.from); D.far.from=farIndexAtPage(nu,pg); }
+        D.far.unit=nu; D.far.from=Math.min(D.far.from,unitCount(D.far.unit)-1); wrap.remove(); paintSettings(); return; }
       var s=e.target.closest?e.target.closest('[data-s]'):null;
       if(s){ D.from.s=+s.getAttribute('data-s'); D.from.a=1; wrap.remove(); paintSettings(); return; }
       var f=e.target.closest?e.target.closest('[data-f]'):null;
