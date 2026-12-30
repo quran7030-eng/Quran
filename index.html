@@ -2004,7 +2004,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.12ش</div>
+      <div class="foot">v3.14ش</div>
     </div>
   </div>
 
@@ -2712,9 +2712,120 @@ function buildReciterList(){
   const sh = wrap.closest('.sheet');
   if(sh && sh.dataset.h0){ sh.style.minHeight = Math.max(+sh.dataset.h0, Math.round(sh.offsetHeight)) + 'px'; }
 }
+/* v3.14: where «استماع» is right now, in a shape that survives a change of voice - the ayah
+   it is inside when the surah is ayah-synced, and how far through the surah it has got. */
+function recPosNow(){
+  try{
+    if(window.AY && AY.on && AY.cont && AY.t0 && AY.total > 0){
+      const bas = AY.bas ? 1 : 0;
+      const seg = (AY.segIx == null) ? 0 : AY.segIx;
+      return { ayah: Math.max(1, Math.min(AY.count, seg - bas + 1)),
+               frac: Math.min(1, Math.max(0, (audio.currentTime || 0) / AY.total)) };
+    }
+    if(isFinite(audio.duration) && audio.duration > 0)
+      return { ayah: 0, frac: Math.min(1, Math.max(0, (audio.currentTime || 0) / audio.duration)) };
+  }catch(e){}
+  return null;
+}
+function ayMetaWait(){
+  return new Promise(function(res){
+    if(audio.readyState >= 1){ res(); return; }
+    let fin = false;
+    const go = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('loadedmetadata', go); }catch(e){} res(); };
+    try{ audio.addEventListener('loadedmetadata', go); }catch(e){}
+    setTimeout(go, 2500);
+  });
+}
+function aySeekWait(t){
+  return new Promise(function(res){
+    try{ audio.currentTime = t; }catch(e){ res(false); return; }
+    if(Math.abs((audio.currentTime || 0) - t) < 0.05){ res(true); return; }
+    let fin = false;
+    const d = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('seeked', d); }catch(e){} res(true); };
+    try{ audio.addEventListener('seeked', d); }catch(e){}
+    setTimeout(function(){ if(fin) return; fin = true; res(false); }, 900);
+  });
+}
+/* v3.14: the new voice takes over the sound she is already hearing, from the same place.
+   Nothing is reset - the round, the repeat and the notification stay as they are - and the
+   old file is taken out of the element, which is what made the pick look like it did nothing. */
+async function switchReciterLive(id, pos){
+  const n = S.surah;
+  if(!n) return;
+  try{ if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop(); }catch(e){}
+  S.reciter = id;
+  try{ localStorage.setItem('hifzi.rec', id); }catch(e){}
+  renderReciterChip(); refreshRows(); updateMediaSession();
+  try{ audio.pause(); }catch(e){}
+  try{ audio.removeAttribute('src'); audio.load(); }catch(e){}
+  ayTeardown();
+  if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} S.blobUrl = null; }
+  await loadSaved(n);
+  paintMediaState();
+  /* an ayah-synced voice lands on the same ayah exactly; a plain surah file has no ayah
+     marks, so it lands on the same fraction of the surah instead */
+  const synced = !!(window.AY && AY.on && AY.cont && AY.t0);
+  let target = 0, seg = null;
+  if(synced && pos && pos.ayah){
+    const bas = AY.bas ? 1 : 0;
+    seg = Math.max(0, Math.min(AY.segs.length - 1, pos.ayah + bas - 1));
+    target = AY.t0[seg] + 0.001;
+  }else{
+    if(!synced && !S.blobUrl && !audio.src) return;   /* nothing to play: the download row is up */
+    /* a plain surah file has no timeline until its own metadata arrives: the fraction can
+       only be turned into a position after that */
+    await ayMetaWait();
+    const d = synced ? AY.total : (audio.duration || 0);
+    target = (pos && pos.frac ? pos.frac : 0) * d;
+  }
+  /* the basmala clip is not the surah, and she is not at the start: the stream goes in */
+  if(AY.basClip){
+    AY.basClip = false; AY.stage = 'ayah';
+    try{ audio.src = AY.url; }catch(e){}
+  }
+  await ayMetaWait();
+  AY.lagSkip = performance.now() + 1200;
+  if(seg != null){
+    AY.segIx = seg; AY.stage = 'ayah';
+    AY.idx = Math.min(AY.count - 1, Math.max(0, seg - (AY.bas ? 1 : 0)));
+    ayCardBuild(); ayPaintNow(); if(window.paintAyahProgress) window.paintAyahProgress();
+  }
+  await aySeekWait(target);
+  if(S.surah !== n || S.reciter !== id) return;
+  try{ await audio.play(); }catch(e){}
+  paintMediaState();
+}
+/* v3.14: a voice change has to put the new voice in the element. prepareSurah keeps what is
+   already there on purpose (it is how a surah being listened to is never cut), so this path
+   loads the new reciter's copy itself. */
+async function reloadSurahForReciter(n){
+  S.surah = n;
+  try{ audio.pause(); audio.removeAttribute('src'); audio.load(); }catch(e){}
+  ayTeardown();
+  if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} S.blobUrl = null; }
+  S.cycle = 0; setRing(0);
+  const cur = document.getElementById('tCur'); if(cur) cur.textContent = '٠:٠٠';
+  const dur = document.getElementById('tDur'); if(dur) dur.textContent = '—';
+  updateCycle(); updateDlRow(); if(window.paintStop) window.paintStop();
+  if(isSaved(S.reciter, n)) await loadSaved(n);
+  else fetchSize(n);
+}
 function selectReciter(id){
   closeSheet('#recSheet');
   if(id===S.reciter) return;
+  /* v3.14: وهي بتسمع في «استماع»، القارئ الجديد بيكمل من نفس الموضع. «معًا» ما بيتلمسش. */
+  const tgLive = (typeof TG !== 'undefined') && !!TG.playing;
+  const live = !tgLive && !!S.surah && !audio.paused && !audio.ended;
+  if(live){
+    if(!isSaved(id, S.surah)){
+      /* the pick cannot sound, so nothing is changed: her recitation is not interrupted by it */
+      const r = RECITERS.find(x => x.id === id) || {name:''};
+      toast('سورة ' + SURAHS[S.surah-1] + ' مش محمّلة عند ' + r.name + ' — الصوت مكمّل زي ما هو');
+      return;
+    }
+    switchReciterLive(id, recPosNow());
+    return;
+  }
   /* a new voice never inherits the old one's playback: the recitation stops, the repeat
      starts from the first round, and the notification is cleared instead of sitting paused */
   try{
@@ -2728,8 +2839,8 @@ function selectReciter(id){
   }catch(e){}
   S.reciter = id;
   localStorage.setItem('hifzi.rec', id);
-  renderReciterChip(); refreshRows();
-  if(S.surah) prepareSurah(S.surah);
+  renderReciterChip(); refreshRows(); updateMediaSession();
+  if(S.surah) reloadSurahForReciter(S.surah);
 }
 function applyTheme(id){
   const t = THEMES.find(x=>x.id===id) || THEMES[0];
@@ -11679,6 +11790,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   var layer=null, rulesEl=null, coversEl=null, glowEl=null, toastEl=null, toastT=null;
   var on=false, page=0, rows=[], words=[], orns=[], idx=0, stuck=false;
   var rec=null, finals='', interim='', tokPos=0, turnT=null, autoTurn=false, built=false;
+  var recLive=false, recT=null, recTries=0;   /* v3.13: المايك ما يقفش بين الآيات */
   var wbCache=null, wbP=null;
 
   /* ---------- نص ---------- */
@@ -12009,19 +12121,42 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
       }
     };
     rec.onend=function(){
-      /* the browser ends a session on its own after a pause or a timeout: start it again, and
-         try once more if the first attempt is refused, so the run never dies on its own */
+      /* v3.13: المتصفح بيقفل الجلسة لوحده عند أول سكتة، وده كان بيخلّي التسميع يقف بعد أول
+         آية. الجلسة بترجع تفتح في نفس اللحظة (مفيش ١٨٠ مللي ضايعة)، ولو رفضت بتتبني من جديد. */
+      recLive=false;
       if(!on) return;
-      setTimeout(function(){
-        if(!on||!rec) return;
-        try{ rec.start(); }
-        catch(e){ setTimeout(function(){ if(on&&rec){ try{ rec.start(); }catch(e2){} } },700); }
-      },180);
+      restartRec(0);
     };
-    try{ rec.start(); }
-    catch(e){ toast('المايك مش راضي يفتح — جرّبي تاني.'); return false; }
+    recLive=false;
+    try{ rec.start(); recLive=true; recTries=0; }
+    catch(e){ restartRec(120); }
     return true;
   }
+  /* v3.13: إعادة فتح المايك فورًا، ولو الجلسة ماتت بيتبني كائن جديد، ومراقب كل ثانية يضمن
+     إنه ما بيسيبش التسميع ميت في النص من غير ما يقولها */
+  function restartRec(delay){
+    if(!on) return;
+    if(recT) clearTimeout(recT);
+    recT=setTimeout(function(){
+      recT=null;
+      if(!on) return;
+      if(!rec){ startRec(); return; }
+      try{ rec.start(); recLive=true; recTries=0; }
+      catch(e){
+        recTries++;
+        if(recTries<=2){ restartRec(60); return; }
+        try{ rec.abort(); }catch(e2){}
+        rec=null; recTries=0;
+        startRec();
+      }
+    }, delay||0);
+  }
+  setInterval(function(){
+    if(!on) return;
+    if(recLive || recT) return;
+    if(!rec){ startRec(); return; }
+    restartRec(0);
+  }, 1000);
   function start(){
     if(on) return;
     if(!SR){ toast('التسميع بالصوت محتاج متصفح بيسمع الكلام (كروم).'); return; }
@@ -12051,6 +12186,8 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
     if(!on) return;
     on=false; stuck=false; built=false;
     clearTimeout(turnT); turnT=null;
+    if(recT){ clearTimeout(recT); recT=null; }
+    recLive=false; recTries=0;
     if(rec){
       try{ rec.onend=null; rec.onresult=null; rec.onerror=null; rec.abort(); }catch(e){}
       rec=null;
@@ -12091,7 +12228,7 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
 
   window.VSM={ get on(){ return on; }, toggle:toggle, start:start, stop:stop,
     feed:function(t){ if(!on) return; finals+=' '+t; scan(); },
-    state:function(){ return { on:on, page:page, idx:idx, total:words.length, stuck:stuck, rows:rows.length }; } };
+    state:function(){ return { on:on, page:page, idx:idx, total:words.length, stuck:stuck, rows:rows.length, live:recLive }; } };
 })();
 </script>
 <style>
