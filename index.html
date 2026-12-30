@@ -1030,7 +1030,9 @@ body.reading #tgTafsirTop{display:flex}
 .ts-colx .ts-ic circle{transition:fill .18s}
 .ts-colx .ts-ic .c1{fill:#F2E5CA}
 .ts-colx .ts-ic .c2{fill:#BDC2AD}
-.ts-colx.on .ts-ic{box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
+/* v3.3: when the colours are on, the space around the two circles is filled with the light gold
+   she picked from the picture (#FBEECB). The two circles and the ring stay exactly as they were. */
+.ts-colx.on .ts-ic{background:#FBEECB;box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
 .ts-colx.on .ts-ic .c1{fill:#E9D19F}
 .ts-colx.on .ts-ic .c2{fill:#808B67}
 #tsMut.ts-chipx{display:block;width:max-content;align-self:center;margin:2px auto 8px;padding:8px 15px;
@@ -1787,6 +1789,17 @@ html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:first-child
 html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#141813; }
 .mn-chip[data-k="wird"].wird-done{ border-color:#CAA24A; box-shadow:0 0 0 1px rgba(202,162,74,.30), 0 4px 12px rgba(120,88,26,.28); }
 html[data-layout="night"] .mn-chip[data-k="wird"].wird-done{ border-color:#D8B563; box-shadow:0 0 0 1px rgba(216,181,99,.35), 0 4px 12px rgba(0,0,0,.45); }
+/* v3.2/v3.3: in the done state only, the inside of the circular button turns cream - see-through,
+   so the page behind still shows through it - while the shield and the ring around it stay dark
+   gold exactly as they were. The not-done chip is untouched. */
+.mn-chip[data-k="wird"].wird-done{ background:rgba(251,243,223,.85); border-color:#C08A22;
+  box-shadow:0 0 0 1px rgba(192,138,34,.38), 0 4px 12px rgba(120,88,26,.22); }
+.mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#C08A22; stroke:#C08A22; }
+.mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#FDF8EC; }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done{ background:rgba(251,243,223,.85); border-color:#C08A22;
+  box-shadow:0 0 0 1px rgba(192,138,34,.50), 0 4px 12px rgba(0,0,0,.45); }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:first-child{ fill:#C08A22; stroke:#C08A22; }
+html[data-layout="night"] .mn-chip[data-k="wird"].wird-done svg path:last-child{ stroke:#FDF8EC; }
 
 /* ===== الكارت المختصر للورد اليومي (v2.69ش) =====
    ضغطة خفيفة على داير «ورد الحفظ» تفتحه، والمطوّلة تفتح صفحة ورد الحفظ الأصلية زي ما هي. */
@@ -1982,7 +1995,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.0ش</div>
+      <div class="foot">v3.3ش</div>
     </div>
   </div>
 
@@ -7058,7 +7071,10 @@ try{ BM3 = JSON.parse(localStorage.getItem('hifzi.bm3')||'null') || {}; }catch(e
 (function seedBm3(){
   if(BM3 && (BM3.read || BM3.listen || BM3.together)) return;
   if(!BM) return;
-  ['read','listen','together'].forEach(function(k){ BM3[k] = BM; });
+  /* v3.2: only the section the old single bookmark actually came from gets it - copying it into
+     all three made every section look as if she had saved a place there */
+  const k = BM.sec || 'listen';
+  BM3[k] = BM;
   try{ localStorage.setItem('hifzi.bm3', JSON.stringify(BM3)); }catch(e){}
 })();
 function bmSync(){
@@ -7099,16 +7115,8 @@ function bmCur(){
     try{ localStorage.setItem('hifzi.lastRefSec', own); }catch(e){}
     return {sec:own, s:R[own].s, p:R[own].p || 0};
   }
-  /* the icon on the main screen is the way back to the place she last kept, whichever list she
-     kept it in. Without this the icon went dark - and did nothing - whenever the section in
-     front of her was not the one she had saved in. */
-  let last = null;
-  try{ last = localStorage.getItem('hifzi.lastRefSec'); }catch(e){}
-  const order = [last, 'read', 'together', 'listen'].filter(Boolean);
-  for(let i=0;i<order.length;i++){
-    const k = order[i];
-    if(R[k] && R[k].s) return {sec:k, s:R[k].s, p:R[k].p || 0};
-  }
+  /* v3.2: her rule - the icon is lit only where the section in front of her has a place, and dark
+     where it has none. It must not borrow another section's place: that kept it lit everywhere. */
   return null;
 }
 function bmPaint(){
@@ -10908,7 +10916,7 @@ function paintAyahProgress(){
         '<span class="sval"><b>'+ar(D.far.perDay)+'</b> '+U.one+'</span>'+
         '<button class="sstep" data-step="perDay" data-d="-1">−</button></div></div>'+
       '<button class="wsave" id="wrSave">حفظ</button>'+
-      '<p class="wsnote">المراجعة القريبة تتحول لوحدها لما تخلصي السورة اللي بتحفظيها.<br>وأي تغيير في الإعدادات يمشي من بكرة، واللي فات مايتغيرش.</p>'+
+      '<p class="wsnote">المراجعة القريبة تتحول لوحدها لما تخلصي السورة اللي بتحفظيها.<br>وأي تغيير في الإعدادات بيبدأ من النهاردة، وورد النهاردة بيبدأ من الأول.</p>'+
       '</div></div>';
     elWird.appendChild(wrap);
     wrap.querySelector('.wback').addEventListener('click',closeSettings);
@@ -10934,11 +10942,21 @@ function paintAyahProgress(){
     W.cfg.unit=D.unit||'line';
     W.cfg.from={s:D.from.s,a:D.from.a};
     W.cfg.far={unit:D.far.unit, from:Math.max(0,Math.min(unitCount(D.far.unit)-1,D.far.from)), perDay:D.far.perDay};
-    /* the settings take over from the next day: the day that is already open keeps its plan and
-       is not carried forward, otherwise it would hand the old start back for ever */
-    try{ var td=W.days[dayKey()]; if(td) td.sup=true; }catch(e){}
+    /* v3.1: the settings apply from today. Today's plan is rebuilt from them and its progress
+       starts from zero, and the day is no longer marked superseded - so finishing it writes the
+       new position forward, never the old one. Every later day is unchanged: it is built once
+       from the settings, and «تم الورد» never writes an old position back. */
+    try{
+      var td=W.days[dayKey()];
+      if(td){
+        td.sup=false; td.closed=false; td.moved=false; td.ok=[0,0,0];
+        td.plan={ unit:(W.cfg.unit||'line'), lines:linesFor(W.cfg),
+                  from:{s:W.cfg.from.s,a:W.cfg.from.a},
+                  far:{unit:W.cfg.far.unit, from:W.cfg.far.from, perDay:W.cfg.far.perDay} };
+      }
+    }catch(e){}
     save(); closeSettings(); render();
-    toastIt('اتحفظ · بيمشي من بكرة');
+    toastIt('اتحفظ · بيبدأ من النهاردة');
   }
   /* ---------- pickers ---------- */
   function openPick(which){
