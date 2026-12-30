@@ -1032,7 +1032,7 @@ body.reading #tgTafsirTop{display:flex}
 .ts-colx .ts-ic .c2{fill:#BDC2AD}
 /* v3.3: when the colours are on, the space around the two circles is filled with the light gold
    she picked from the picture (#FBEECB). The two circles and the ring stay exactly as they were. */
-.ts-colx.on .ts-ic{background:rgba(251,243,223,.85);box-shadow:inset 0 0 0 1px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}
+.ts-colx.on .ts-ic{background:rgba(251,243,223,.85);box-shadow:inset 0 0 0 1.4px #D8B563,inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(130,95,25,.35)}  /* v3.11: الحلقة الدهبي بنفس تُخن الأبيض */
 html[data-layout="night"] .ts-colx.on .ts-ic{background:rgba(216,181,99,.26)}  /* v3.7: أهدى للعين بالليل */
 .ts-colx.on .ts-ic .c1{fill:#E9D19F}
 .ts-colx.on .ts-ic .c2{fill:#808B67}
@@ -2004,7 +2004,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.9ش</div>
+      <div class="foot">v3.11ش</div>
     </div>
   </div>
 
@@ -3913,14 +3913,22 @@ async function prepareSurah(n){
     if(window.paintStop) window.paintStop();
     return;
   }
-  /* something is already loaded or being recited: picking another surah is navigation, so the
-     sound is left exactly as it is and only the play button replaces it */
+  /* v3.11: وهي مشغّلة سورة، لو اختارت سورة تانية من القايمة، الصوت بيتبدّل عليها ويبدأ من
+     أولها (بنفس بداية البسملة النضيفة). لو مفيش حاجة شغالة، الاختيار يفضل تنقّل زي ما كان
+     والصوت ما يتغيّرش. */
+  /* v3.11: البناء ده كله في «استماع» بس - معًا ما بيتلمسش. فشرط التبديل هو صوت استماع
+     نفسه شغال، مش أي صوت في التطبيق. */
+  const wasPlaying = !audio.paused;
   if(loaded || playingTG){
-    if(!sameSurah){ setRing(0); $('#tCur').textContent = '٠:٠٠'; if(!loaded) $('#tDur').textContent = '—'; }
-    updateCycle(); updateDlRow();
-    if(window.paintStop) window.paintStop();
-    if(!isSaved(S.reciter,n)) fetchSize(n);
-    return;
+    if(!sameSurah && wasPlaying){
+      /* the sound moves to the surah she picked: the reload below replaces it */
+    }else{
+      if(!sameSurah){ setRing(0); $('#tCur').textContent = '٠:٠٠'; if(!loaded) $('#tDur').textContent = '—'; }
+      updateCycle(); updateDlRow();
+      if(window.paintStop) window.paintStop();
+      if(!isSaved(S.reciter,n)) fetchSize(n);
+      return;
+    }
   }
   S.surah = n;
   audio.pause(); audio.removeAttribute('src'); audio.load();
@@ -3930,7 +3938,11 @@ async function prepareSurah(n){
   setRing(0); $('#tCur').textContent = '٠:٠٠'; $('#tDur').textContent = '—';
   updateCycle(); updateDlRow();
   if(isSaved(S.reciter,n)) await loadSaved(n);
-  else fetchSize(n);
+  else { fetchSize(n); return; }
+  if(wasPlaying && window.AY && AY.on){
+    S.cycle = 1; updateCycle();
+    try{ await audio.play(); }catch(e){}
+  }
 }
 
 /* a saved copy that cannot give a real timeline (or whose audio is only a few seconds) is
@@ -8668,9 +8680,21 @@ async function ayBasClip(rawBuf){
   });
   if(!ab || !ab.length) return null;
   let ch = ab.getChannelData(0);
-  let z = 0;
-  while(z < ch.length && ch[z] === 0) z++;
-  if(z > 0 && z < ch.length) ch = ch.subarray(z);
+  /* v3.10: the encoders leave a few milliseconds of near silence, with a small transient at its
+     edge, before the first letter - she hears that as a tick and a pause before the basmala.
+     The clip now starts at the first audible sample (2 ms of pre-roll keep the attack) and takes
+     a 5 ms fade-in, so there is neither silence nor a click at its head. */
+  let peak = 0;
+  for(let i=0;i<ch.length;i++){ const av = ch[i] < 0 ? -ch[i] : ch[i]; if(av > peak) peak = av; }
+  if(peak > 0){
+    const thr = peak * 0.02;
+    let st = 0;
+    while(st < ch.length && (ch[st] < 0 ? -ch[st] : ch[st]) < thr) st++;
+    st = Math.max(0, st - Math.round(ab.sampleRate * 0.002));
+    if(st > 0 && st < ch.length) ch = ch.subarray(st);
+    const fi = Math.min(ch.length, Math.round(ab.sampleRate * 0.005));
+    for(let q=0;q<fi;q++) ch[q] *= (q / fi);
+  }
   ch = ayTrimBasTail(ch, ab.sampleRate);
   const out = new Int16Array(ch.length);
   for(let i=0;i<ch.length;i++){
@@ -9260,31 +9284,57 @@ function paintAyahProgress(){
     setTimeout(function(){ window.__ayDialMoved = false; }, 400);
     if(!(window.AY && AY.on && AY.cont && AY.t0)) return;
     const seg = Math.max(0, Math.min(AY.segs.length-1, a0 + steps));
-    const target = AY.t0[seg] + 0.001;
-    /* the element can drop a seek that was made while it was paused, so the position is put
-       back once playback is really running - the ayah she landed on is where it plays from */
-    const fix = function(){
-      try{
-        if(Math.abs((audio.currentTime||0) - target) > 0.25){ audio.currentTime = target; }
-        ayTrackCont(); ayPaintNow(); paintAyahProgress();
-      }catch(e){}
-    };
     AY.lagSkip = performance.now() + 800;
-    /* v3.8: the dial moves inside the surah's stream, so if the basmala clip is still in the
-       element the stream goes back in first - the seek must land on the stream, not the clip */
-    if(AY.basClip){ AY.basClip = false; try{ audio.src = AY.url; }catch(e){} }
-    try{ audio.currentTime = target; }catch(e){}
-    if(steps !== 0 || wasPlaying){
+    /* v3.11: الرجوع بالقرص لأول السورة = نفس بدايتها: كليب البسملة المنضّف الأول، وبعدها أول
+       آية من مكانها. من غير كده الشريط المتصل بيشغّل جزء البسملة اللي في آخره أول حرف من
+       الآية، فالحرف بيتكرر - وده اللي سمعه لما رجعت للبداية وشغّلت. */
+    if(seg === 0 && AY.basUrl){
+      AY.basClip = true; AY.stage = 'bas'; AY.segIx = 0; AY.idx = 0;
+      try{ audio.src = AY.basUrl; }catch(e){}
+      try{ audio.currentTime = 0; }catch(e){}
+      ayCardBuild(); ayPaintNow(); paintAyahProgress();
+      if(steps !== 0 || wasPlaying){
+        const p0 = audio.play(); syncIcon();
+        if(p0 && p0.catch) p0.catch(function(){ syncIcon(); });
+      }
+      return;
+    }
+    const target = AY.t0[seg] + 0.001;
+    /* v3.8: القرص بيتحرك جوه شريط السورة؛ لو كليب البسملة لسه في العنصر السورة بترجع الأول */
+    const needLoad = !!AY.basClip;
+    AY.basClip = false;
+    const startPlay = function(){
+      if(!(steps !== 0 || wasPlaying)) return;
       const pr = audio.play();
       syncIcon();
-      /* one check only, and only if the element really moved off the ayah: nothing keeps
-         poking it, so playback is never left hunting for a position */
+      /* one check only, and only if the element really moved off the ayah */
       if(pr && pr.then) pr.then(function(){ syncIcon(); setTimeout(function(){
         try{
           if(Math.abs((audio.currentTime||0) - target) > 0.6){ audio.currentTime = target; ayTrackCont(); ayPaintNow(); }
         }catch(e){}
       }, 60); }).catch(function(){ syncIcon(); });
+    };
+    if(needLoad){
+      /* v3.11: المصدر بيتغيّر، فما ينفعش نشغّل قبل ما الموضع يتثبت - نفس قاعدة بداية السورة */
+      try{ audio.pause(); audio.src = AY.url; }catch(e){}
+      const afterMeta = function(){
+        try{ audio.currentTime = target; }catch(e){}
+        let fin = false;
+        const afterSeek = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('seeked', afterSeek); }catch(e){} startPlay(); };
+        try{ audio.addEventListener('seeked', afterSeek); }catch(e){}
+        setTimeout(afterSeek, 400);
+      };
+      if(audio.readyState >= 1){ afterMeta(); }
+      else{
+        let fm = false;
+        const onMeta = function(){ if(fm) return; fm = true; try{ audio.removeEventListener('loadedmetadata', onMeta); }catch(e){} afterMeta(); };
+        try{ audio.addEventListener('loadedmetadata', onMeta); }catch(e){}
+        setTimeout(onMeta, 1500);
+      }
+      return;
     }
+    try{ audio.currentTime = target; }catch(e){}
+    startPlay();
   }
   wrap.addEventListener('touchend', end);
   wrap.addEventListener('touchcancel', end);
