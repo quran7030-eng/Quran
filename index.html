@@ -1770,6 +1770,14 @@ html[data-layout="night"] .mn-chip.mn-mut.sel{border-color:transparent;backgroun
   box-shadow:0 4px 12px rgba(0,0,0,.45)}
 .mn-chip.mn-mut.sel .c1{fill:#FFFFFF}
 .mn-chip.mn-mut.sel .c2{fill:#6E7A55}
+/* v3.4: the dock's colours icon, when it is on, matches the one in the tafsir sheet exactly -
+   the same light-gold fill inside the ring and the same two circle colours, in both themes.
+   The icon keeps its own ring and size; only the colours change. */
+.mn-chip.mn-mut.sel{ border-color:#D8B563; background:#FBEECB; box-shadow:0 4px 12px rgba(120,88,26,.22); }
+.mn-chip.mn-mut.sel .c1{ fill:#E9D19F; }
+.mn-chip.mn-mut.sel .c2{ fill:#808B67; }
+html[data-layout="night"] .mn-chip.mn-mut.sel{ border-color:#D8B563; background:#FBEECB;
+  box-shadow:0 4px 12px rgba(0,0,0,.40); }
 
 
 /* تنبيه ورد الحفظ: الدرع نفسه بينوّر وينطفى لحد ما تخلّص ورد اليوم، وبعدها يبقى معبّى ثابت */
@@ -1995,7 +2003,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.3ش</div>
+      <div class="foot">v3.4ش</div>
     </div>
   </div>
 
