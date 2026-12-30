@@ -2004,7 +2004,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.8ش</div>
+      <div class="foot">v3.9ش</div>
     </div>
   </div>
 
@@ -8608,6 +8608,78 @@ async function ayGlueZip(blob, byNum, cnt){
   if(!parts.length) return null;
   return {blob: new Blob(parts, {type:'audio/mpeg'}), byNum: out};
 }
+/* v3.9: build the basmala clip that «استماع» plays before the surah.
+   Her finding: the surah's own part 0 carries the first letter of ayah 1 stuck on its end -
+   «المفروض جزء بداية السورة اللي لازق في البسملة يتحذف». So the clip «معًا» already uses
+   (الفاتحة آية ١ - a pure basmala, nothing after it, and the one she has accepted by ear in
+   «معًا») is tried first; the surah's own part is the offline fallback, cut where its last
+   extra onset begins. The cut is measured from the audio itself, per surah and per reciter,
+   never a fixed number, and it takes a 6 ms fade so it cannot click. */
+function ayWavBlob(int16, sr){
+  const hdr = new ArrayBuffer(44), dv = new DataView(hdr);
+  const ws = function(o, t){ for(let i=0;i<t.length;i++) dv.setUint8(o+i, t.charCodeAt(i)); };
+  const dataBytes = int16.length * 2;
+  ws(0,'RIFF'); dv.setUint32(4, 36 + dataBytes, true); ws(8,'WAVE'); ws(12,'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr*2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  ws(36,'data'); dv.setUint32(40, dataBytes, true);
+  return new Blob([hdr, int16.buffer], {type:'audio/wav'});
+}
+function ayTrimBasTail(ch, sr){
+  const F = Math.max(1, Math.round(sr * 0.03));
+  const n = Math.floor(ch.length / F);
+  if(n < 8) return ch;
+  const e = new Float64Array(n);
+  for(let i=0;i<n;i++){
+    let sum = 0;
+    for(let k=i*F;k<(i+1)*F;k++){ const v = ch[k]; sum += v*v; }
+    e[i] = Math.sqrt(sum / F);
+  }
+  let peak = 0;
+  for(let i=0;i<n;i++) if(e[i] > peak) peak = e[i];
+  if(!(peak > 0)) return ch;
+  const thr = peak * 0.06;
+  let i = n - 1;
+  while(i >= 0 && e[i] <= thr) i--;
+  if(i < 0) return ch;
+  const runEnd = i;
+  let j = i;
+  while(j >= 0 && e[j] > thr) j--;
+  const runStart = j + 1;
+  const runLen = (runEnd - runStart + 1) * F;
+  let k = runStart - 1, gap = 0;
+  while(k >= 0 && e[k] <= thr){ gap++; k--; }
+  const gapLen = gap * F;
+  /* the stuck letter is a short voiced run, after a clear pause, at the very end of the clip */
+  if(runLen > sr * 0.35 || gapLen < sr * 0.15) return ch;
+  const cut = Math.max(Math.round(sr * 0.2), runStart * F - F);
+  if(cut >= ch.length) return ch;
+  const out = ch.slice(0, cut);
+  const fade = Math.min(out.length, Math.round(sr * 0.006));
+  for(let q=0;q<fade;q++) out[out.length - 1 - q] *= (q / fade);
+  return out;
+}
+async function ayBasClip(rawBuf){
+  const ac = ayAC();
+  if(!ac) return null;
+  const cut = ayStripId3(new Uint8Array(rawBuf));
+  const ab = await new Promise(function(res, rej){
+    try{ ac.decodeAudioData(cut.slice().buffer, res, function(){ rej(new Error('decode')); }); }catch(e){ rej(e); }
+  });
+  if(!ab || !ab.length) return null;
+  let ch = ab.getChannelData(0);
+  let z = 0;
+  while(z < ch.length && ch[z] === 0) z++;
+  if(z > 0 && z < ch.length) ch = ch.subarray(z);
+  ch = ayTrimBasTail(ch, ab.sampleRate);
+  const out = new Int16Array(ch.length);
+  for(let i=0;i<ch.length;i++){
+    let v = ch[i];
+    if(v > 1) v = 1; else if(v < -1) v = -1;
+    out[i] = v < 0 ? (v * 0x8000) : (v * 0x7FFF);
+  }
+  return ayWavBlob(out, ab.sampleRate);
+}
 async function aySetup(rid, n, rec){
   ayTeardown();
   const blob = rec.blob;
@@ -8721,9 +8793,20 @@ async function aySetup(rid, n, rec){
      file already carries the basmala gets no clip (her rule: add nothing that is there). */
   if(AY.cont && AY.bas && typeof AY.bas.off === 'number' && AY_BAS_IN_FILE[S.reciter] !== true){
     try{
-      const basRaw = await srcBlob.slice(AY.bas.off, AY.bas.off + AY.bas.size).arrayBuffer();
-      const bw = await ayWavFromBuffers([basRaw]);
-      if(bw && bw.blob && bw.total > 0) AY.basUrl = URL.createObjectURL(bw.blob);
+      let clip = null;
+      try{
+        const shared = await tgClipUrl();            /* الفاتحة آية ١: the clip «معًا» plays */
+        if(shared){
+          const rr = await fetch(shared);
+          const bb = await rr.blob();
+          if(bb && bb.size) clip = await ayBasClip(await bb.arrayBuffer());
+        }
+      }catch(e){ clip = null; }
+      if(!clip){
+        const basRaw = await srcBlob.slice(AY.bas.off, AY.bas.off + AY.bas.size).arrayBuffer();
+        clip = await ayBasClip(basRaw);
+      }
+      if(clip) AY.basUrl = URL.createObjectURL(clip);
     }catch(e){ AY.basUrl = null; }
   }
   ayCardBuild();
@@ -8751,26 +8834,44 @@ async function ayNext(){
      so nothing of the first letter is heard twice. */
   if(AY.cont && AY.basClip){
     AY.basClip = false; AY.stage = 'ayah';
-    AY.lagSkip = performance.now() + 900;
+    AY.lagSkip = performance.now() + 1200;
+    const z = (AY.t0 && AY.t0.length > 1) ? AY.t0[1] : 0;
+    /* v3.9: nothing may sound before the position is set. v3.8 played and then put the seek
+       right, and on her phone the few milliseconds before the seek landed came out as the
+       first letter again. Here the element stays paused and silent until the stream is loaded
+       and the seek has actually landed; only then is play called, once. */
+    try{ audio.pause(); }catch(e){}
     try{ audio.src = AY.url; }catch(e){}
     await new Promise(function(res){
+      if(audio.readyState >= 1){ res(); return; }
       let fin = false;
       const go = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('loadedmetadata', go); }catch(e){} res(); };
       try{ audio.addEventListener('loadedmetadata', go); }catch(e){}
-      setTimeout(go, 1500);
+      setTimeout(go, 2000);
     });
     if(!AY.on) return;
-    const z = (AY.t0 && AY.t0.length > 1) ? AY.t0[1] : 0;
-    try{ audio.currentTime = z; }catch(e){}
+    const seekTo = async function(){
+      try{ audio.currentTime = z; }catch(e){}
+      if(Math.abs((audio.currentTime || 0) - z) < 0.05) return true;
+      await new Promise(function(res){
+        let fin = false;
+        const d = function(){ if(fin) return; fin = true; try{ audio.removeEventListener('seeked', d); }catch(e){} res(); };
+        try{ audio.addEventListener('seeked', d); }catch(e){}
+        setTimeout(d, 500);
+      });
+      return Math.abs((audio.currentTime || 0) - z) < 0.12;
+    };
+    let landed = await seekTo();
+    if(!landed){ await new Promise(function(r){ setTimeout(r, 120); }); landed = await seekTo(); }
+    if(!AY.on) return;
     AY.segIx = 1; AY.idx = 0;
     ayCardBuild(); ayPaintNow(); if(window.paintAyahProgress) window.paintAyahProgress();
     await new Promise(function(r){ setTimeout(r, 350); });
     if(!AY.on) return;
     if(audio.paused){
+      /* the position is already on ayah 1 and the element is still silent: this is the first
+         sound of the stream, and there is no correction afterwards */
       try{ await audio.play(); }catch(e){}
-      /* if the element had not finished loading when the seek was made, it starts from the top
-         of the stream - that is the basmala again, so the position is put right at once */
-      try{ if(audio.currentTime < z - 0.25) audio.currentTime = z; }catch(e){}
     }
     return;
   }
