@@ -1982,7 +1982,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v2.96ش</div>
+      <div class="foot">v3.0ش</div>
     </div>
   </div>
 
@@ -3952,14 +3952,19 @@ async function loadSaved(n){
   if(!rec || !rec.blob) return;
   if(S.surah!==n || S.reciter!==rid) return;
   if(rec.zip || rec.ayah){
+    /* building the surah now takes a decode, so a play tap must wait for it instead of
+       starting whatever source was there before (AY.building) */
+    let ok = false;
     try{
-      if(await aySetup(rid,n,rec)){
-        /* a reciter with per-ayah audio must end up with one glued timeline; without it the
-           player can only reach the basmala file and the sound dies there */
-        if(ayahFor(rid) && !AY.cont){ await dropBroken(rid,n); return; }
-        return;
-      }
-    }catch(e){}
+      const p = aySetup(rid,n,rec);
+      AY.building = p;
+      ok = await p;
+    }catch(e){ ok = false; }
+    AY.building = null;
+    if(ok){
+      if(ayahFor(rid) && !AY.cont){ await dropBroken(rid,n); return; }
+      return;
+    }
     await dropBroken(rid,n);
     return;
   }
@@ -4250,6 +4255,7 @@ $('#playBtn').addEventListener('click', async ()=>{
   const want = S.sel || S.surah;
   if(!want) return;
   if(!isSaved(S.reciter,want)){ toast('نزّلي السورة الأول عشان تشتغل بدون إنترنت'); return; }
+  if(window.AY && AY.building){ try{ await AY.building; }catch(e){} }
   if(window.AY && AY.on && S.surah===want && AY.rid===S.reciter){
     if(typeof TG !== 'undefined' && TG.playing && window.tgStop) window.tgStop();
     if(audio.paused){
@@ -8488,6 +8494,57 @@ function ayStripId3(u8){
   if(e0 - s0 >= 128 && u8[e0-128]===0x54 && u8[e0-127]===0x41 && u8[e0-126]===0x47) e0 -= 128;
   return u8.subarray(s0, e0);
 }
+/* v3.0: one PCM stream per surah, built from the parts already on her device.
+   Each part is decoded on its own, then its leading digital zeros are dropped before the
+   parts are joined. Those zeros are the decoder's reservoir mute (~40 ms), not a pause in
+   the recitation: left in, they are the small silence she hears between ayahs. Only exact
+   zeros go - a real recorded pause always carries a non-zero sample, so it is never touched.
+   t0/dur come from the trimmed lengths, so the card's clock still lands on the ayah. */
+var AY_WAV_CAP = 20*60;          /* a longer surah cannot be decoded and held on a phone */
+var AY_AC = null;
+function ayAC(){
+  if(AY_AC) return AY_AC;
+  try{ AY_AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AY_AC = null; }
+  return AY_AC;
+}
+async function ayWavFromBuffers(raws){
+  const ac = ayAC();
+  if(!ac) return null;
+  const chunks = [], t0 = [], dur = [];
+  let total = 0, sr = 44100, zeros = 0;
+  for(let i=0;i<raws.length;i++){
+    const cut = ayStripId3(new Uint8Array(raws[i]));
+    const raw = cut.slice().buffer;
+    const ab = await new Promise(function(res, rej){
+      try{ ac.decodeAudioData(raw, res, function(){ rej(new Error('decode')); }); }catch(e){ rej(e); }
+    });
+    if(!ab || !ab.length) return null;
+    sr = ab.sampleRate;
+    const ch = ab.getChannelData(0);
+    let out = new Int16Array(ch.length);
+    for(let k=0;k<ch.length;k++){
+      let v = ch[k];
+      if(v > 1) v = 1; else if(v < -1) v = -1;
+      out[k] = v < 0 ? (v * 0x8000) : (v * 0x7FFF);
+    }
+    let z = 0;
+    while(z < out.length && out[z] === 0) z++;
+    if(z > 0 && z < out.length){ out = out.slice(z); zeros += z; }
+    t0.push(total / sr); dur.push(out.length / sr);
+    chunks.push(out);
+    total += out.length;
+  }
+  const hdr = new ArrayBuffer(44), dv = new DataView(hdr);
+  const ws = function(o, t){ for(let i=0;i<t.length;i++) dv.setUint8(o+i, t.charCodeAt(i)); };
+  const dataBytes = total * 2;
+  ws(0,'RIFF'); dv.setUint32(4, 36 + dataBytes, true); ws(8,'WAVE'); ws(12,'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, sr, true); dv.setUint32(28, sr*2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  ws(36,'data'); dv.setUint32(40, dataBytes, true);
+  const pieces = [hdr];
+  for(let i=0;i<chunks.length;i++) pieces.push(chunks[i].buffer);
+  return {blob: new Blob(pieces, {type:'audio/wav'}), t0: t0, dur: dur, total: total / sr, zeros: zeros};
+}
 async function ayGlueZip(blob, byNum, cnt){
   const parts = [], out = {};
   let off = 0;
@@ -8587,20 +8644,37 @@ async function aySetup(rid, n, rec){
   }
   if(AY.cont){
     const segs = (AY.bas ? [AY.bas] : []).concat(list);
-    const t0 = [], dur = [];
-    let t = 0;
-    for(let i=0;i<segs.length;i++){
-      let d = 0;
-      try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
-      t0.push(t); dur.push(d); t += d;
-    }
-    if(t > 0){
-      AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
+    /* v3.0: decode the parts, drop each one's leading digital zeros, join them into one WAV */
+    let w = null;
+    try{
+      const raws = [];
+      for(let i=0;i<segs.length;i++) raws.push(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer());
+      w = await ayWavFromBuffers(raws);
+    }catch(e){ w = null; }
+    if(w && w.total > 0 && w.total <= AY_WAV_CAP){
+      AY.segs = segs; AY.t0 = w.t0; AY.dur = w.dur; AY.total = w.total; AY.segIx = null;
+      AY.zeros = w.zeros;
       if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
-      AY.url = URL.createObjectURL(srcBlob);
+      AY.url = URL.createObjectURL(w.blob);
       S.blobUrl = AY.url;
       audio.src = AY.url;
-    }else{ AY.cont = false; }
+    }else{
+      /* too long to hold as PCM, or a part would not decode: today's glued mp3, unchanged */
+      const t0 = [], dur = [];
+      let t = 0;
+      for(let i=0;i<segs.length;i++){
+        let d = 0;
+        try{ d = aySegDur(await srcBlob.slice(segs[i].off, segs[i].off + segs[i].size).arrayBuffer()); }catch(e){ d = 0; }
+        t0.push(t); dur.push(d); t += d;
+      }
+      if(t > 0){
+        AY.segs = segs; AY.t0 = t0; AY.dur = dur; AY.total = t; AY.segIx = null;
+        if(S.blobUrl){ try{ URL.revokeObjectURL(S.blobUrl); }catch(e){} }
+        AY.url = URL.createObjectURL(srcBlob);
+        S.blobUrl = AY.url;
+        audio.src = AY.url;
+      }else{ AY.cont = false; }
+    }
   }
   ayCardBuild();
   if(!AY.cont) await aySetSrc(AY.stage === 'bas' ? AY.bas : list[0]);
