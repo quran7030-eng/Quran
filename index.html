@@ -1314,6 +1314,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .ts-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:2px 18px 10px;scrollbar-width:none;flex:1 1 auto;min-height:60px}
 .ts-body::-webkit-scrollbar{width:0}
+#tsBody{--sb-in:6px;--sb-k:0.1887}   /* v3.43ش: شريط أسباب النزول (قايمة السور بالضغط المطوّل) زي شريط قوايم البحث */
 .ts-card{border:1px solid var(--line);border-radius:15px;margin:0 0 9px;overflow:hidden;position:relative;
   background:color-mix(in srgb,var(--gold) 3.5%,transparent)}
 .ts-rng{font-size:10.5px;color:var(--muted)}
@@ -2068,7 +2069,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.42ش</div>
+      <div class="foot">v3.43ش</div>
     </div>
   </div>
 
@@ -5579,7 +5580,7 @@ async function ghAll(){
   TS.gdata = await cachedJson(c, GH_URL);
   return TS.gdata;
 }
-const AS_URL = './asbab_s1.json';
+const AS_URL = './asbab_s1_v343.json';
 window.ASB_LIGHT = false;;
 async function asCache(){ if(!TS.ascache) TS.ascache = await caches.open('hifzi-asbab-v1'); return TS.ascache; }
 async function asAll(){ if(TS.asdata) return TS.asdata; const c = await asCache(); TS.asdata = await cachedJson(c, AS_URL); return TS.asdata; }
@@ -9776,6 +9777,12 @@ function paintAyahProgress(){
       var cv = document.getElementById('coverFace');
       if(cv && cv.offsetParent !== null) return null;
     }
+    /* v3.43ش: شريط أسباب النزول بيخص قايمة السور بس (الضغط المطوّل) — مش كروت الأسباب
+       ومش المتشابهات، وبيختفي مع الشيت */
+    if(sc.id === 'tsBody'){
+      if(typeof TS === 'undefined' || typeof ASB === 'undefined') return null;
+      if(!TS.open || TS.mode !== 'asbab' || ASB.listMode !== 'all') return null;
+    }
     var sh = sc.closest ? sc.closest('.sheet-wrap') : null;
     if(sh && !sh.classList.contains('open')) return null;
     /* v2.90ش: شاشة التشغيل مالهاش شريط — كانت بتفضل شايلة شريط القائمة تحتها */
@@ -9947,6 +9954,7 @@ function paintAyahProgress(){
   function scan(){
     add(document.getElementById('listScroll'));
     add(document.getElementById('srBody'));   /* search results and the سورة/جزء/حزب/ربع lists */
+    add(document.getElementById('tsBody'));   /* v3.43ش: قايمة سور أسباب النزول (الضغط المطوّل) */
     document.querySelectorAll('.rec-list').forEach(add);
     all();
   }
@@ -9957,7 +9965,7 @@ function paintAyahProgress(){
     var t = e.target;
     if(t && t.closest && t.closest('.sec-btn')) setTimeout(function(){ all(1200); }, 120);
   }, true);
-  ['tgSurahSheet','recSheet','player'].forEach(function(id){
+  ['tgSurahSheet','recSheet','player','tsWrap'].forEach(function(id){
     var el = document.getElementById(id); if(!el) return;
     new MutationObserver(function(){
       setTimeout(function(){ all(1400); }, 60);
