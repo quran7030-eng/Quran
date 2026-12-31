@@ -1243,7 +1243,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
   background:linear-gradient(180deg,#F7F1E4 0%,#F0E7D6 100%);
   box-shadow:none}
 #tsSeg button.ts-ico svg{width:22px;height:22px;display:block}
-#tsSeg button.ts-ico[data-m].on{color:#FFF6DC;border-color:rgba(255,246,212,.6);
+#tsSeg button.ts-ico[data-m].on{color:#FFF6DC;border-color:transparent;
   background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);box-shadow:none}
 
 /* ── أسباب النزول: السبب المعتمد — بدون صندوق، الآية في إطار، والسبب تحتها ── */
@@ -1253,7 +1253,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .asb-plain .asb-num{display:inline-block;min-width:15px;height:15px;line-height:15px;margin:0 4px;padding:0 2px;
   font-family:"Amiri Quran",serif;font-size:10.5px;color:#8A6B26;border:1px solid rgba(176,135,46,.42);border-radius:50%;vertical-align:middle;
   text-align:center}
-/* v3.43ش: الشكل زي ما هو بالظبط (نفس الصندوق والحشو والإطار)، والتغيير الوحيد إن الرقم بيتوسط
+/* v3.44ش: الشكل زي ما هو بالظبط (نفس الصندوق والحشو والإطار)، والتغيير الوحيد إن الرقم بيتوسط
    جوه الحلقة أفقيًا ورأسيًا — Amiri Quran بيرسم الأرقام الهندية قريبة من السطر فبتقع تحت */
 .asb-plain .asb-num .d{display:inline-block;line-height:1;transform:translateY(var(--numdy,-4.2px))}
 .asb-plain .asb-txt{font-size:13px;line-height:1.95;color:#33230a;margin-top:11px}
@@ -1318,7 +1318,7 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .ts-body{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
   padding:2px 18px 10px;scrollbar-width:none;flex:1 1 auto;min-height:60px}
 .ts-body::-webkit-scrollbar{width:0}
-#tsBody{--sb-in:6px;--sb-k:0.1887}   /* v3.43ش: شريط أسباب النزول (قايمة السور بالضغط المطوّل) زي شريط قوايم البحث */
+#tsBody{--sb-in:6px;--sb-k:0.1887}   /* v3.44ش: شريط أسباب النزول (قايمة السور بالضغط المطوّل) زي شريط قوايم البحث */
 .ts-card{border:1px solid var(--line);border-radius:15px;margin:0 0 9px;overflow:hidden;position:relative;
   background:color-mix(in srgb,var(--gold) 3.5%,transparent)}
 .ts-rng{font-size:10.5px;color:var(--muted)}
@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.43ش</div>
+      <div class="foot">v3.44ش</div>
     </div>
   </div>
 
@@ -9781,7 +9781,7 @@ function paintAyahProgress(){
       var cv = document.getElementById('coverFace');
       if(cv && cv.offsetParent !== null) return null;
     }
-    /* v3.43ش: شريط أسباب النزول بيخص قايمة السور بس (الضغط المطوّل) — مش كروت الأسباب
+    /* v3.44ش: شريط أسباب النزول بيخص قايمة السور بس (الضغط المطوّل) — مش كروت الأسباب
        ومش المتشابهات، وبيختفي مع الشيت */
     if(sc.id === 'tsBody'){
       if(typeof TS === 'undefined' || typeof ASB === 'undefined') return null;
@@ -9958,7 +9958,7 @@ function paintAyahProgress(){
   function scan(){
     add(document.getElementById('listScroll'));
     add(document.getElementById('srBody'));   /* search results and the سورة/جزء/حزب/ربع lists */
-    add(document.getElementById('tsBody'));   /* v3.43ش: قايمة سور أسباب النزول (الضغط المطوّل) */
+    add(document.getElementById('tsBody'));   /* v3.44ش: قايمة سور أسباب النزول (الضغط المطوّل) */
     document.querySelectorAll('.rec-list').forEach(add);
     all();
   }
