@@ -297,7 +297,7 @@ html[data-layout="night"] .aycard{border-width:2.8px;
 html:not([data-layout="night"]) .aycard .orn{color:#6f4607;filter:drop-shadow(0 0 1.1px rgba(255,252,235,.9))}
 html[data-layout="night"] .aycard .orn{color:#f6e6b8;filter:drop-shadow(0 0 1.3px rgba(255,230,172,.85))}
 .aycard.hid{height:0!important;margin:0!important;border-width:0!important;opacity:0!important;pointer-events:none!important;box-shadow:none!important}
-.ayrow{display:flex;align-items:center;justify-content:center;gap:30px;margin-top:16px}
+.ayrow{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:16px}
 .ayrow .loop-btn{width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;
   display:grid;place-items:center;justify-content:center;gap:0;flex:0 0 auto}
 .ayrow .loop-btn span{display:none}
@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.46ش</div>
+      <div class="foot">v3.47ش</div>
     </div>
   </div>
 
@@ -12998,6 +12998,13 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   border-radius:999px;padding:0 8px;font-size:9.5px}
 .md-tj{-webkit-text-fill-color:currentColor}
 html:not([data-layout="night"]) .md-tj{filter:brightness(.78) saturate(1.05)}
+/* v3.47ش: في النهار الكارت ذهبي فاتح — كلام المفتاح والشريط يبقى غامق زي كلام الآية، والنقط تفضل بألوانها */
+html:not([data-layout="night"]) #mdKey{color:#4a3a12;background:rgba(60,44,10,.06)}
+html:not([data-layout="night"]) #mdKey u{color:#6b5520}
+/* v3.47ش: كلمة «مفصّل» تتوسّط في الزرار الغامق رأسيًا وأفقيًا، مع مسافة فوق الشدة (نفس الحجم والشكل) */
+/* v3.47ش: زرار «مفصّل» دهبي في النهار، نص غامق مقروء، نفس الحجم والمكان */
+html:not([data-layout="night"]) #mdKey .md-tag{background:#dcc07c;border-color:#c39a3f;color:#3a2a08}
+#mdKey .md-tag{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 8px;line-height:18px}
 </style>
 <script>
 /* ===== v3.45ش: أحكام المدود =====
