@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.47ش</div>
+      <div class="foot">v3.48ش</div>
     </div>
   </div>
 
@@ -13070,6 +13070,17 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
   }
   /* التلوين بيقع على الحرف نفسه: ملف البيانات فيه حرف لكل حرف من نص الآية،
      فأي اختلاف في الطول بينه وبين النص المعروض = منلوّنش (أضمن من التلوين الغلط) */
+  var MDL='\u0627\u0648\u064A\u0649\u0670';
+  var MDM='\u0653\u0654\u0655\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0670\u06E5\u06E6\u06E7\u06E8\u06E2\u06DF\u06E0';
+  /* حرف المد وحده هو اللي بيتلوّن: بيرجّع [اللي قبله بدون لون, الجزء الملوّن] */
+  function mdTrim(seg){
+    var idx=-1;
+    for(var i=0;i<seg.length;i++){ if(MDL.indexOf(seg.charAt(i))>=0) idx=i; }
+    if(idx<0) return ['',seg];
+    var j=idx+1;
+    while(j<seg.length && MDM.indexOf(seg.charAt(j))>=0) j++;
+    return [seg.slice(0,idx), seg.slice(idx,j)];
+  }
   function paintSpan(sp, sura, an){
     if(!sp) return;
     var row=M.data.a[String(sura)]; if(!row) return;
@@ -13092,10 +13103,12 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
       if(g==='0'){ frag.appendChild(document.createTextNode(seg)); }
       else {
         var f=M.order[parseInt(g,36)-1];
+        var tr=mdTrim(seg);
+        if(tr[0]) frag.appendChild(document.createTextNode(tr[0]));
         var el=document.createElement('span');
         el.className='md-tj';
-        if(f){ el.setAttribute('data-f',f[0]); el.style.color=(M.mode==='3')?bucket(f[0]):f[3]; }
-        el.textContent=seg;
+        if(f){ el.setAttribute('data-f',f[0]); el.style.color=bucket(f[0]); }
+        el.textContent=tr[1];
         frag.appendChild(el);
       }
       p=q;
@@ -13120,17 +13133,13 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     var el=keyEl(); if(!el) return;
     if(!M.on){ el.innerHTML=''; el.style.display='none'; return; }
     el.style.display='flex';
-    if(M.mode==='3'){
-      el.innerHTML='<b>'+dot(C2)+'مدّ ٢</b><b>'+dot(C45)+'مدّ ٤–٥</b><b>'+dot(C6)+'مدّ ٦</b>';
-    }else{
-      var h='<b class="md-tag">مفصّل</b>';
-      F.forEach(function(f){ h+='<b>'+dot(f[3])+f[1]+'<u>'+f[2]+'</u></b>'; });
-      el.innerHTML=h;
-    }
+    el.innerHTML='<b>'+dot(C2)+'مدّ ٢</b><b>'+dot(C45)+'مدّ ٤–٥</b><b>'+dot(C6)+'مدّ ٦</b>';
   }
   function showChip(f){
     var c=chipBox(); if(!c) return;
-    c.textContent=f[1]+' · '+f[2]+' حركات';
+    var col=bucket(f[0]);
+    var len = (col===C45) ? '٤–٥' : ((col===C6) ? '٦' : '٢');
+    c.textContent='مدّ '+len+' · '+len+' حركات';
     c.style.display='table';
   }
   function hideChip(){ var c=chipBox(); if(c) c.style.display='none'; }
