@@ -1237,13 +1237,13 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #tsGo{margin-bottom:8px}
 /* أسباب النزول: بلاطة كريمية بارزة، والقلم الذهبي جوّاها — زي البلاطة اللي بعتتها */
-#tsSeg button.ts-ico{padding:0;width:58px;height:40px;border-radius:50%/50%;
+#tsSeg button.ts-ico[data-m]{padding:0;width:58px;height:40px;border-radius:50%/50%;
   display:flex;align-items:center;justify-content:center;
   border:1px solid rgba(150,112,38,.55);color:#8A6B26;
   background:linear-gradient(180deg,#F7F1E4 0%,#F0E7D6 100%);
   box-shadow:none}
 #tsSeg button.ts-ico svg{width:22px;height:22px;display:block}
-#tsSeg button.ts-ico.on{color:#FFF6DC;border-color:rgba(255,246,212,.6);
+#tsSeg button.ts-ico[data-m].on{color:#FFF6DC;border-color:rgba(255,246,212,.6);
   background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);box-shadow:none}
 
 /* ── أسباب النزول: السبب المعتمد — بدون صندوق، الآية في إطار، والسبب تحتها ── */
@@ -1251,7 +1251,11 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
 .asb-plain .asb-ayahframe{border:1px solid rgba(176,135,46,.22);border-radius:14px;padding:10px 12px 8px;background:linear-gradient(180deg,rgba(248,241,225,.96) 0%,rgba(244,236,215,.96) 100%)}
 .asb-plain .asb-ayah{font-family:"UH9","Amiri Quran",serif;font-size:14.5px;line-height:2.05;color:#8A6B26;direction:rtl}
 .asb-plain .asb-num{display:inline-block;min-width:15px;height:15px;line-height:15px;margin:0 4px;padding:0 2px;
-  font-family:"Amiri Quran",serif;font-size:10.5px;color:#8A6B26;border:1px solid rgba(176,135,46,.42);border-radius:50%;vertical-align:middle}
+  font-family:"Amiri Quran",serif;font-size:10.5px;color:#8A6B26;border:1px solid rgba(176,135,46,.42);border-radius:50%;vertical-align:middle;
+  text-align:center}
+/* v3.43ش: الشكل زي ما هو بالظبط (نفس الصندوق والحشو والإطار)، والتغيير الوحيد إن الرقم بيتوسط
+   جوه الحلقة أفقيًا ورأسيًا — Amiri Quran بيرسم الأرقام الهندية قريبة من السطر فبتقع تحت */
+.asb-plain .asb-num .d{display:inline-block;line-height:1;transform:translateY(var(--numdy,-4.2px))}
 .asb-plain .asb-txt{font-size:13px;line-height:1.95;color:#33230a;margin-top:11px}
 .asb-plain .asb-txt + .asb-txt{margin-top:9px}
 .asb-plain .asb-tkh{font-size:10.5px;line-height:1.7;color:#A38C60;margin-top:9px;letter-spacing:.1px;text-align:center}
@@ -2277,7 +2281,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
       <button class="ts-close" id="tsXBtn" aria-label="إغلاق"><svg viewBox="4 4 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7.6 7.6l8.8 8.8"/><path d="M16.4 7.6l-8.8 8.8"/></svg></button>
       <button data-m="tafsir">تفسير السعدي</button>
       <button data-m="gharib">غريب القرآن</button>
-      <button class="ts-ico" data-m="asbab" aria-label="أسباب النزول" title="أسباب النزول"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M6.9 4.8h10.2a2 2 0 0 1 2 2v12.4H8.9a2 2 0 0 1-2-2z"/><path d="M6.9 4.8a2 2 0 0 0 0 4h2"/><path d="M10.4 9.6h5.4"/><path d="M10.4 13h3.6"/></svg></button>
+      <button class="ts-ico" data-m="asbab" aria-label="أسباب النزول" title="أسباب النزول"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/></svg></button>
     </div>
     <div class="ts-idx" id="tsIdx"></div>
     <div class="ts-body" id="tsBody"></div>
@@ -5790,7 +5794,7 @@ function asbCard(s, a, texts, from, to, xs, ayIn){
         (it.x ? '<div class="asb-tkh">'+tsEsc(it.x)+'</div>' : '')+'</div>';
     }).join('');
   }
-  const ay = ayah ? ('<div class="asb-ayah">'+tsEsc(ayah)+'<span class="asb-num">'+num+'</span></div>') : '';
+  const ay = ayah ? ('<div class="asb-ayah">'+tsEsc(ayah)+'<span class="asb-num"><span class="d">'+num+'</span></span></div>') : '';
   const suraLbl = 'سورة ' + SURAHS[s-1];
   return '<div class="asb-plain">'+
     '<div class="asb-sura">'+tsEsc(suraLbl)+'</div>'+
