@@ -1236,6 +1236,40 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
     inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #tsGo{margin-bottom:8px}
+#tsSeg button.ts-ico{padding:8px 11px;display:flex;align-items:center}
+#tsSeg button.ts-ico svg{width:15px;height:15px;display:block}
+
+/* ── أسباب النزول: السبب المعتمد — بدون صندوق، الآية في إطار، والسبب تحتها ── */
+.asb-plain{margin:10px 0 2px;text-align:center}
+.asb-plain .asb-ayahframe{border:1px solid rgba(176,135,46,.22);border-radius:14px;padding:10px 12px 8px;background:linear-gradient(180deg,rgba(248,241,225,.96) 0%,rgba(244,236,215,.96) 100%)}
+.asb-plain .asb-ayah{font-family:"UH9","Amiri Quran",serif;font-size:14.5px;line-height:2.05;color:#8A6B26;direction:rtl}
+.asb-plain .asb-num{display:inline-block;min-width:15px;height:15px;line-height:15px;margin:0 4px;padding:0 2px;
+  font-family:"Amiri Quran",serif;font-size:10.5px;color:#8A6B26;border:1px solid rgba(176,135,46,.42);border-radius:50%;vertical-align:middle}
+.asb-plain .asb-txt{font-size:13px;line-height:1.95;color:#33230a;margin-top:11px}
+.asb-plain .asb-txt + .asb-txt{margin-top:9px}
+.asb-plain .asb-tkh{font-size:10.5px;line-height:1.7;color:#A38C60;margin-top:9px;letter-spacing:.1px;text-align:center}
+.asb-plain .asb-div{height:1px;background:linear-gradient(90deg,transparent,rgba(176,135,46,.34) 16%,rgba(176,135,46,.34) 84%,transparent);margin:11px auto 11px}
+.asb-plain .asb-n{display:inline-block;min-width:14px;font-family:"Amiri Quran",serif;font-size:11.5px;color:#B08A2E;margin-inline-end:6px;vertical-align:1px}
+.asb-plain .asb-mk{display:inline-block;vertical-align:middle;margin-inline-end:8px;flex:0 0 auto}
+.asb-plain .asb-mk.dot{width:5px;height:5px;border-radius:50%;background:#B08A2E;vertical-align:3px}
+.asb-plain .asb-mk.dash{width:13px;height:1.5px;border-radius:1px;background:#C09A3E;vertical-align:4px}
+.asb-plain .asb-mk.orn{width:6px;height:6px;border:1px solid #B08A2E;transform:rotate(45deg);vertical-align:2px;border-radius:1px}
+.asb-plain .asb-sep{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px 12px 13px}
+.asb-plain .asb-sep i{display:block}
+.asb-plain .asb-sep i.l{height:1px;flex:1;background:linear-gradient(270deg,transparent,rgba(176,135,46,.34))}
+.asb-plain .asb-sep i.r{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(176,135,46,.34))}
+.asb-plain .asb-sep i.d{width:5px;height:5px;border:1px solid #B08A2E;transform:rotate(45deg);border-radius:1px;flex:0 0 auto}
+.asb-plain .asb-div2{height:1px;background:linear-gradient(90deg,transparent,rgba(176,135,46,.16) 20%,rgba(176,135,46,.16) 80%,transparent);margin:14px 10px 14px}
+.asb-plain .asb-sura{text-align:left;font-size:10px;line-height:1.5;color:#A38C60;letter-spacing:.2px;margin:0 2px 7px}
+.asb-plain .asb-rule{height:1px;width:46%;margin:12px auto 7px;
+  background:linear-gradient(90deg,transparent,rgba(176,135,46,.22),transparent)}
+.asb-plain .asb-src{font-size:10px;color:#9C8B6B;line-height:1.6}
+.asb-plain .asb-ayahframe{position:relative}
+.asb-plain .asb-ayahframe.clamp:not(.open) .asb-ayah{max-height:6.4em;overflow:hidden}
+.asb-plain .asb-ayahframe.clamp:not(.open)::after{content:'';position:absolute;left:1px;right:1px;bottom:1px;height:2.6em;
+  border-radius:0 0 11px 11px;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(244,236,215,0),rgba(244,236,215,.96) 62%,rgba(243,234,211,.99))}
+.asb-none{font-size:12.5px;line-height:1.7;color:color-mix(in srgb,var(--ink) 58%,transparent)}
 #tsSeg button[data-m],#tsSeg #tsMut{padding:8px 15px;border-radius:999px;font-size:12px;line-height:1;transition:.18s;
   border:1px solid color-mix(in srgb,var(--gold) 42%,transparent);
   color:color-mix(in srgb,var(--ink) 74%,var(--gold));
@@ -2027,7 +2061,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.39ش</div>
+      <div class="foot">v3.41ش</div>
     </div>
   </div>
 
@@ -2235,6 +2269,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
       <button class="ts-close" id="tsXBtn" aria-label="إغلاق"><svg viewBox="4 4 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7.6 7.6l8.8 8.8"/><path d="M16.4 7.6l-8.8 8.8"/></svg></button>
       <button data-m="tafsir">تفسير السعدي</button>
       <button data-m="gharib">غريب القرآن</button>
+      <button class="ts-ico" data-m="asbab" aria-label="أسباب النزول" title="أسباب النزول"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="M6.9 4.8h10.2a2 2 0 0 1 2 2v12.4H8.9a2 2 0 0 1-2-2z"/><path d="M6.9 4.8a2 2 0 0 0 0 4h2"/><path d="M10.4 9.6h5.4"/><path d="M10.4 13h3.6"/></svg></button>
     </div>
     <div class="ts-idx" id="tsIdx"></div>
     <div class="ts-body" id="tsBody"></div>
@@ -5515,12 +5550,12 @@ window.tgStop = tgStop;
 window.tgIsPlaying = ()=>TG.playing;
 window.tgForceClose = tgForceClose;
 /* ---------- tafsir + gharib: one sheet, three states, off by default, follows the page ---------- */
-const TS = { open:false, mode:'tafsir', loading:false, cache:null, gcache:null, gdata:null, tcache:{}, full:false };
+const TS = { open:false, mode:'tafsir', loading:false, cache:null, gcache:null, gdata:null, asdata:null, ascache:null, tcache:{}, full:false };
 const TS_BASE = 'https://cdn.jsdelivr.net/gh/meibassam/Quran-Data-JSON@main/tafsir/ar/saadi/';
 const tsUrl = n => TS_BASE + String(n).padStart(3,'0') + '.json';
 const GH_URL = './gharib.json';   /* one file for the whole book, fetched and cached on first open */
 const tsEsc = t => String(t).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-try{ const m = localStorage.getItem('hifzi.tsmode'); TS.mode = (m==='gharib') ? 'gharib' : (m==='mut' ? 'mut' : 'tafsir'); }catch(e){}
+try{ const m = localStorage.getItem('hifzi.tsmode'); TS.mode = (m==='gharib'||m==='asbab') ? m : (m==='mut' ? 'mut' : 'tafsir'); }catch(e){}
 async function tsCache(){ if(!TS.cache) TS.cache = await caches.open('hifzi-tafsir-v1'); return TS.cache; }
 async function ghCache(){ if(!TS.gcache) TS.gcache = await caches.open('hifzi-gharib-v1'); return TS.gcache; }
 async function cachedJson(cache, url){
@@ -5537,6 +5572,10 @@ async function ghAll(){
   TS.gdata = await cachedJson(c, GH_URL);
   return TS.gdata;
 }
+const AS_URL = './asbab_s1.json';
+window.ASB_LIGHT = false;;
+async function asCache(){ if(!TS.ascache) TS.ascache = await caches.open('hifzi-asbab-v1'); return TS.ascache; }
+async function asAll(){ if(TS.asdata) return TS.asdata; const c = await asCache(); TS.asdata = await cachedJson(c, AS_URL); return TS.asdata; }
 /* the ayahs of the page she is on, in page order, across a surah boundary too */
 function pageSegs(p){
   const raw = (typeof PAGE_AYAHS !== 'undefined' && PAGE_AYAHS[p]) || '';
@@ -5579,6 +5618,173 @@ function tsTopOf(card){
   const body = $('#tsBody'); if(!body || !card) return 0;
   return card.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
 }
+
+/* ---------- أسباب النزول: ضغطة عادية = الآية اللي على الصفحة، وضغطة طويلة = السور كلها ---------- */
+const ASB = { listMode:'surah', queue:[], txtTried:0 };
+/* كل سورة فيها سبب نزول، بالترتيب */
+function asbSuraKeys(){
+  const d = TS.asdata || {};
+  return Object.keys(d).map(Number).filter(function(s){
+    const su = d[String(s)] || {};
+    return Object.keys(su).some(function(a){ return (su[String(a)]||[]).length; });
+  }).sort(function(a,b){ return a-b; });
+}
+/* سورة واحدة: الآيات اللي ليها سبب، واحدة تحت التانية. رواية واحدة مكرّرة على أكتر من آية
+   في نفس السورة تظهر مرة واحدة تحت أول آية، وبتاخد مدى الآيات زي كروت التفسير */
+function asbSuraHtml(s){
+  const su = (TS.asdata || {})[String(s)] || {};
+  const ks = Object.keys(su).map(Number).filter(function(a){ return (su[String(a)]||[]).length; })
+    .sort(function(a,b){ return a-b; });
+  if(!ks.length) return '';
+  const txtOf = function(o){ return (typeof o==='string') ? o : (o.t||''); };
+  const shown = {};
+  let out = '<div class="ts-div mut-suradv"><span class="ts-div-p">سورة ' + (SURAHS[s-1]||'') + '</span></div>';
+  ks.forEach(function(a){
+    const list = su[String(a)] || [];
+    const inner = [], xin = [];
+    let from = 0, to = 0;
+    list.forEach(function(o){
+      if(o && o.h) return;
+      const t = txtOf(o);
+      if(shown[t]) return;
+      shown[t] = 1;
+      let lo = a, hi = a;
+      ks.forEach(function(q){
+        const l2 = su[String(q)] || [];
+        if(l2.some(function(z){ return txtOf(z) === t; })){ if(q < lo) lo = q; if(q > hi) hi = q; }
+      });
+      if(!from || lo < from) from = lo;
+      if(hi > to) to = hi;
+      inner.push((typeof o==='string') ? o : (o.s || o.t || ''));
+      xin.push((typeof o==='string') ? '' : (o.x || ''));
+    });
+    if(!inner.length) return;
+    out += asbCard(s, a, inner, from, to, xin);
+  });
+  return out;
+}
+function asbListHtml(){
+  ASB.queue = asbSuraKeys();
+  let html = '';
+  for(let n = 0; n < 3 && ASB.queue.length; n++) html += asbSuraHtml(ASB.queue.shift());
+  return html;
+}
+/* الباقي بينزل وهو بتسلّح، زي المتشابهات */
+function asbListLazy(body){
+  if(!body || body.dataset.asblazy) return;
+  body.dataset.asblazy = '1';
+  body.addEventListener('scroll', function(){
+    if(TS.mode !== 'asbab' || ASB.listMode !== 'all' || !ASB.queue.length) return;
+    if(body.scrollTop + body.clientHeight < body.scrollHeight - 400) return;
+    const wrap = document.createElement('div');
+    wrap.innerHTML = asbSuraHtml(ASB.queue.shift());
+    while(wrap.firstChild) body.appendChild(wrap.firstChild);
+  }, {passive:true});
+}
+/* الآية الطويلة: البانل بيظهر منها كام سطر بتلاشي ناعم، ولمسة عليه تفتحها كاملة ولمسة تاني تقفلها */
+function asbFitPanels(root){
+  if(!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.asb-ayahframe').forEach(function(fr){
+    const ay = fr.querySelector('.asb-ayah');
+    if(!ay) return;
+    fr.classList.remove('open');
+    /* نقيس عدد السطور من ارتفاع النص نفسه، لأن الـmax-height بيتطبق بعد إضافة الكلاس */
+    const cs = getComputedStyle(ay);
+    const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 2);
+    const lines = ay.scrollHeight / lh;
+    fr.classList.toggle('clamp', lines > 3.15);
+    if(!fr.dataset.wired){
+      fr.dataset.wired = '1';
+      fr.addEventListener('click', function(){
+        if(!fr.classList.contains('clamp')) return;
+        fr.classList.toggle('open');
+      });
+    }
+  });
+}
+/* الضغط الطويل على أيقونة أسباب النزول: الضغطة العادية تفضل على الصفحة زي ما هي */
+function asbBindPress(b){
+  if(!b) return;
+  let lp = null, held = false;
+  b.addEventListener('touchstart', function(){
+    held = false;
+    if(lp) clearTimeout(lp);
+    lp = setTimeout(function(){
+      lp = null; held = true; ASB.listMode = 'all'; tsSetMode('asbab');
+      setTimeout(function(){ held = false; }, 700);
+    }, 480);
+  }, {passive:true});
+  ['touchend','touchcancel','touchmove'].forEach(function(ev){
+    b.addEventListener(ev, function(){ if(lp){ clearTimeout(lp); lp = null; } }, {passive:true});
+  });
+  b.addEventListener('click', function(){
+    if(held){ held = false; return; }
+    ASB.listMode = 'surah';
+    tsSetMode('asbab');
+  });
+}
+function asbCard(s, a, texts, from, to, xs){
+  let ayah = (window.__ayTextFor ? (window.__ayTextFor(s, a-1) || '') : '');
+  /* نص المصحف بيتحمّل مرة واحدة قبل الرسم (tsLoad). لو لسه مش موجود بنحاول مرة واحدة بس،
+     عشان الكارت ما يعيدش الرسم لنفسه في لفّة ما بتخلصش */
+  if(!ayah && window.__ayTextLoad && !ASB.txtTried){
+    ASB.txtTried = 1;
+    try{ window.__ayTextLoad(); }catch(e){}
+    /* نص المصحف ممكن يكون لسه بيتحمّل وقت الرسم: بنستنى ظهوره ونعيد الرسم مرة واحدة،
+       عشان الكارت ما يفضلش من غير بانل الآية */
+    let tries = 0;
+    const tick = function(){
+      tries++;
+      if(TS.mode === 'asbab' && TS.open && window.__ayTextFor && window.__ayTextFor(s, a-1)){ ASB.txtTried = 0; tsPaint(); return; }
+      if(tries < 14) setTimeout(tick, 600); else ASB.txtTried = 0;
+    };
+    setTimeout(tick, 600);
+  }
+  const num = arDigits(a);
+  const ref = (from && to && from !== to)
+    ? ('سورة ' + SURAHS[s-1] + ' · الآيات ' + arDigits(from) + '–' + arDigits(to))
+    : ('سورة ' + SURAHS[s-1] + ' · الآية ' + num);
+  const src = ref;
+  const items = texts.map(function(t, i){ return { t: t, x: ((xs && xs[i]) || '') }; });
+  const B = (window.ASB_B || 1);
+  let body;
+  if(B === 2){
+    body = items.map(function(it, i){
+      const M = (window.ASB_M || 1);
+      const mk = (M === 2) ? '<span class="asb-mk dash"></span>' : (M === 3) ? '<span class="asb-mk orn"></span>' : '<span class="asb-mk dot"></span>';
+      return '<div class="asb-blk"><div class="asb-txt">'+mk+tsEsc(it.t)+'</div>'+
+        (it.x ? '<div class="asb-tkh">'+tsEsc(it.x)+'</div>' : '')+'</div>';
+    }).join('');
+  } else if(B === 4){
+    body = items.map(function(it, i){
+      return (i ? '<div class="asb-div2"></div>' : '')+
+        '<div class="asb-blk"><div class="asb-txt">'+tsEsc(it.t)+'</div>'+
+        (it.x ? '<div class="asb-tkh">'+tsEsc(it.x)+'</div>' : '')+'</div>';
+    }).join('');
+  } else if(B === 3){
+    const names = [];
+    items.forEach(function(it){
+      if(!it.x) return;
+      const n = it.x.replace(/^أخرجه\s*/, '');
+      if(names.indexOf(n) < 0) names.push(n);
+    });
+    body = items.map(function(it){
+      return '<div class="asb-blk"><div class="asb-txt">'+tsEsc(it.t)+'</div></div>';
+    }).join('') + (names.length ? '<div class="asb-tkh">أخرجه '+names.join('، و')+'</div>' : '');
+  } else {
+    body = items.map(function(it, i){
+      return '<div class="asb-blk">'+(i ? '<div class="asb-div"></div>' : '')+
+        '<div class="asb-txt">'+tsEsc(it.t)+'</div>'+
+        (it.x ? '<div class="asb-tkh">'+tsEsc(it.x)+'</div>' : '')+'</div>';
+    }).join('');
+  }
+  const ay = ayah ? ('<div class="asb-ayah">'+tsEsc(ayah)+'<span class="asb-num">'+num+'</span></div>') : '';
+  const suraLbl = 'سورة ' + SURAHS[s-1];
+  return '<div class="asb-plain">'+
+    '<div class="asb-sura">'+tsEsc(suraLbl)+'</div>'+
+    (ay ? '<div class="asb-ayahframe">'+ay+'</div>' : '')+
+    body + '</div>';
+}
 function tsCard(ayahNum, rangeLabel, inner){
   return '<div class="ts-card" data-a="'+ayahNum+'"><div class="ts-card-h"><span class="ts-n">'+arDigits(ayahNum)+'</span>'+
     (rangeLabel ? '<span class="ts-rng">'+rangeLabel+'</span>' : '')+
@@ -5595,7 +5801,7 @@ function tsPaint(){
   const goBtn = $('#tsGo'); if(goBtn) goBtn.style.display = TS.jump ? '' : 'none';
   attr.textContent = TS.mode==='tsm' ? 'تسميع — المس السطر يظهر كلماته، ومرّر صباعك عليه يفتح الباقي' : TS.mode==='tafsir' ? 'تفسير السعدي'
     : (TS.mode==='gharib' ? 'الميسر في غريب القرآن — مركز الدراسات القرآنية بمجمع الملك فهد'
-    : (TS.mode==='mut' ? '' : ''));
+    : (TS.mode==='mut' ? '' : (TS.mode==='asbab' ? 'أسباب النزول الصحيحة' : '')));
   if(TS.loading){ body.innerHTML = '<div class="ts-msg">نجيب…</div>'; return; }
   if(TS.mode === 'tsm'){
     const ix = document.getElementById('tsIdx');
@@ -5630,6 +5836,44 @@ function tsPaint(){
     });
   } else if(TS.mode==='mut'){
     out.push(mutListHtml());
+  } else if(TS.mode==='asbab'){
+    if(ASB.listMode === 'all'){ out.push(asbListHtml()); } else {
+    /* only ayahs that really have a سبب get a card: no empty cards and no «لا يوجد» rows.
+       a narration the source attaches to a run of ayahs is shown once, under the first of
+       them, with the same ayah-range chip the tafsir cards use */
+    const shown = {};
+    let any = 0;
+    ayahs.forEach(([s,a])=>{
+      const su = TS.asdata && TS.asdata[String(s)];
+      const list = (su && su[String(a)]) || [];
+      if(!list.length) return;
+      const txtOf = function(o){ return (typeof o === 'string') ? o : (o.t || ''); };
+      const inner = [], xin = [];
+      let from = 0, to = 0;
+      list.forEach(function(o){
+        if(o && o.h) return;          /* ملاحظات المخرّج عن روايات أخرى، مش رواية */
+        const t = txtOf(o);
+        const key = s + '|' + t;
+        if(shown[key]) return;
+        shown[key] = 1;
+        let lo = a, hi = a;
+        ayahs.forEach(function(q){
+          if(q[0] !== s) return;
+          const l2 = (TS.asdata[String(s)] || {})[String(q[1])] || [];
+          if(l2.some(function(z){ return txtOf(z) === t; })){ if(q[1] < lo) lo = q[1]; if(q[1] > hi) hi = q[1]; }
+        });
+        if(!from || lo < from) from = lo;
+        if(hi > to) to = hi;
+        const txt = (typeof o === 'string') ? o : (o.s || o.t || '');
+        inner.push(txt);
+        xin.push((typeof o === 'string') ? '' : (o.x || ''));
+      });
+      if(!inner.length) return;
+      any++;
+      out.push(divFor(s, a) + asbCard(s, a, inner, from, to, xin));
+    });
+    if(!any) out.push('<div class="asb-none" style="padding:16px 6px;text-align:center">لا يوجد</div>');
+    }
   } else {
     ayahs.forEach(([s,a])=>{
       const su = TS.gdata && TS.gdata.surahs && TS.gdata.surahs[String(s)];
@@ -5653,6 +5897,7 @@ function tsPaint(){
     body.classList.remove('mut-empty');
   }
   body.scrollTop = 0;
+  if(TS.mode === 'asbab'){ asbFitPanels(body); if(ASB.listMode === 'all') asbListLazy(body); }
   if(TS.mode === 'mut'){
     mutWire(body); mutListWire(body); mutListLazy(body); mutFitMarks(body);
     if(MUT.listMode !== 'all' && TS.focusAyah){
@@ -5666,7 +5911,7 @@ function tsPaint(){
     const seen = {};
     idx.innerHTML = ayahs.filter(([s2,a2])=>{ const k=s2+':'+a2; if(seen[k]) return false; seen[k]=1; return true; })
       .map(([s2,a2])=>'<button data-a="'+a2+'"'+(a2===focus?' class="on"':'')+'>'+arDigits(a2)+'</button>').join('');
-    idx.style.display = (TS.mode==='mut' || idx.children.length <= 1) ? 'none' : '';
+    idx.style.display = ((TS.mode==='mut' || (TS.mode==='asbab' && ASB.listMode==='all')) || idx.children.length <= 1) ? 'none' : '';
     idx.querySelectorAll('button').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const card = body.querySelector('.ts-card[data-a="'+btn.dataset.a+'"]');
@@ -5719,6 +5964,10 @@ async function tsLoad(){
     } else if(TS.mode==='tsm'){
       /* only the mushaf text is needed, the same file the reader already uses */
       if(!(SR && SR.data)){ try{ await srLoadText(); }catch(e){} }
+    } else if(TS.mode==='asbab'){
+      await asAll();
+      /* كل الكروت بتحتاج نص الآية، في الصفحة وفي قائمة السور */
+      if(window.__ayTextLoad){ try{ await window.__ayTextLoad(); }catch(e){} }
     } else {
       await ghAll();
     }
@@ -5727,6 +5976,7 @@ async function tsLoad(){
 }
 function tsSetMode(m){
   TS.mode = m;
+  if(m === 'asbab' && typeof ASB !== 'undefined') ASB.txtTried = 0;
   try{ localStorage.setItem('hifzi.tsmode', m === 'tsm' ? (TSM_PREV || 'tafsir') : m); }catch(e){}
   tsPaintSeg(); tsPaintChip();
   if(m !== 'mut'){ try{ mtMutRelease(); }catch(e){} }
@@ -5739,6 +5989,7 @@ function tsOpen(){
   /* a fresh open starts on the surah she is reading, even if the last visit was the whole
      mushaf pass; the long press sets its own mode after this */
   if(typeof MUT !== 'undefined') MUT.listMode = 'surah';
+  if(typeof ASB !== 'undefined') ASB.listMode = 'surah';
   TS.focusAyah = TG.hlAyah || null;
 
   $('#tsWrap').classList.add('open'); tsPaintSeg(); tsLoad();
@@ -6800,7 +7051,10 @@ async function tsAll(){
     }, {passive:true});
   })();
   $('#tsDl').addEventListener('click', tsAll);
-  document.querySelectorAll('#tsSeg button[data-m]').forEach(b=>b.addEventListener('click', ()=>tsSetMode(b.dataset.m)));
+  document.querySelectorAll('#tsSeg button[data-m]').forEach(function(b){
+    if(b.dataset.m === 'asbab'){ asbBindPress(b); return; }
+    b.addEventListener('click', ()=>tsSetMode(b.dataset.m));
+  });
   const xb = $('#tsXBtn'); if(xb) xb.addEventListener('click', e=>{ e.stopPropagation(); tsClose(); });
   const gb = $('#tsGo'); if(gb) gb.addEventListener('click', ()=>{ const j = TS.jump; tsClose(); if(j){ closeSearch(); tgOpen(j.surah); tgOpenPage(j.page); } });
   const el = $('#ts'); let y0 = null, dy = 0, drag = false;
