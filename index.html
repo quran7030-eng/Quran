@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.44ش</div>
+      <div class="foot">v3.46ش</div>
     </div>
   </div>
 
@@ -2145,6 +2145,10 @@ body:has(#wirdCard.on) #mnDock{display:none}
         <div class="orn" id="ayOrn"></div>
         <div class="astrip"><div class="atrack" id="ayTrack"></div></div>
       </div>
+      <div id="mdUnder" aria-hidden="true">
+        <div id="mdChip"></div>
+        <div id="mdKey"></div>
+      </div>
 
       <div class="ayrow">
         <button class="loop-btn" id="queueBtn" aria-pressed="false" aria-label="قائمة التشغيل">
@@ -2156,6 +2160,9 @@ body:has(#wirdCard.on) #mnDock{display:none}
         </button>
         <button class="loop-btn" id="sleepBtn" aria-pressed="false" aria-label="مؤقت النوم">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14.4A7.6 7.6 0 1 1 9.4 4.8a6.1 6.1 0 0 0 9.6 9.6z"/><path d="M14.3 8.3c1.35 1.55 3.65 1.55 5 0"/></svg>
+        </button>
+        <button class="aytoggle off" id="mdBtn" aria-pressed="false" aria-label="أحكام المدود">
+          <span class="gl"></span><span class="ayicon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M2.20 11.55 L2.85 10.52 L3.51 9.54 L4.16 8.64 L4.81 7.85 L5.47 7.21 L6.12 6.74 L6.77 6.45 L7.43 6.35 L8.08 6.45 L8.73 6.74 L9.39 7.19 L10.04 7.79 L10.69 8.52 L11.35 9.33 L12.00 10.20 L12.65 11.08 L13.31 11.94 L13.96 12.73 L14.61 13.43 L15.27 14.01 L15.92 14.44 L16.57 14.71 L17.23 14.81 L17.88 14.73 L18.53 14.49 L19.19 14.10 L19.84 13.58 L20.49 12.95 L21.15 12.27 L21.80 11.55 L21.80 12.45 L21.15 13.48 L20.49 14.46 L19.84 15.36 L19.19 16.15 L18.53 16.79 L17.88 17.26 L17.23 17.55 L16.57 17.65 L15.92 17.55 L15.27 17.26 L14.61 16.81 L13.96 16.21 L13.31 15.48 L12.65 14.67 L12.00 13.80 L11.35 12.92 L10.69 12.06 L10.04 11.27 L9.39 10.57 L8.73 9.99 L8.08 9.56 L7.43 9.29 L6.77 9.19 L6.12 9.27 L5.47 9.51 L4.81 9.90 L4.16 10.42 L3.51 11.05 L2.85 11.73 L2.20 12.45 Z"/></svg></span>
         </button>
         <button class="aytoggle lit" id="ayToggle" aria-pressed="true" aria-label="إظهار أو إخفاء كارت الآية"></button>
       </div>
@@ -9405,6 +9412,7 @@ function ayCardBuild(){
   AY.margin = 0;
   AY.off = 0;
   track.style.transform = 'translateY(-50%) translateX(0px)';
+  try{ if(window.MADD) MADD.afterBuild(); }catch(e){}
 }
 window.ayCardRebuild = ayCardBuild;
 /* one painter, always derived from the audio that is playing right now - the card keeps no
@@ -11214,13 +11222,17 @@ function paintAyahProgress(){
     eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12s-3.6 6.2-9.8 6.2S2.2 12 2.2 12z"/><circle cx="12" cy="12" r="2.7"/><path class="eyeSlash" d="M4.6 20.4 19.4 3.6"/>',
     mic:'<rect x="9" y="3.2" width="6" height="11" rx="3"/><path d="M5.6 11.4a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.8V21"/>',
     mut:'<circle class="c1" cx="9.6" cy="10.4" r="5.1" fill="#F2E5CA" stroke="none"/><circle class="c2" cx="14.3" cy="13.5" r="5.1" fill="#BDC2AD" stroke="none"/>',
+    /* v3.45ش: أحكام المدود — موجة المدّة (سُمك متغيّر، أرفع عند الطرفين) مرسومة كتعبئة مش خط */
+    madd:'<path d="M2.20 11.55 L2.85 10.52 L3.51 9.54 L4.16 8.64 L4.81 7.85 L5.47 7.21 L6.12 6.74 L6.77 6.45 L7.43 6.35 L8.08 6.45 L8.73 6.74 L9.39 7.19 L10.04 7.79 L10.69 8.52 L11.35 9.33 L12.00 10.20 L12.65 11.08 L13.31 11.94 L13.96 12.73 L14.61 13.43 L15.27 14.01 L15.92 14.44 L16.57 14.71 L17.23 14.81 L17.88 14.73 L18.53 14.49 L19.19 14.10 L19.84 13.58 L20.49 12.95 L21.15 12.27 L21.80 11.55 L21.80 12.45 L21.15 13.48 L20.49 14.46 L19.84 15.36 L19.19 16.15 L18.53 16.79 L17.88 17.26 L17.23 17.55 L16.57 17.65 L15.92 17.55 L15.27 17.26 L14.61 16.81 L13.96 16.21 L13.31 15.48 L12.65 14.67 L12.00 13.80 L11.35 12.92 L10.69 12.06 L10.04 11.27 L9.39 10.57 L8.73 9.99 L8.08 9.56 L7.43 9.29 L6.77 9.19 L6.12 9.27 L5.47 9.51 L4.81 9.90 L4.16 10.42 L3.51 11.05 L2.85 11.73 L2.20 12.45 Z"/>',
   };
-  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['mut','متشابهات'],['bm','العلامة']];
+  var ITEMS=[['wird','ورد الحفظ'],['eye','تسميع'],['mic','تسميع بالصوت'],['madd','أحكام المدود'],['mut','متشابهات'],['bm','العلامة']];
   rail.innerHTML=ITEMS.map(function(it){
     var mc=(it[0]==='mut')?' mn-mut':'';
-    return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+
-      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">'+
-      ICON[it[0]]+'</svg></button>';
+    var isM=(it[0]==='madd');
+    var svg='<svg viewBox="0 0 24 24" width="18" height="18"'+
+      (isM?' fill="currentColor"':' fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"')+'>'+
+      ICON[it[0]]+'</svg>';
+    return '<button class="mn-chip'+mc+'" type="button" data-k="'+it[0]+'" aria-label="'+it[1]+'" title="'+it[1]+'">'+svg+'</button>';
   }).join('');
   var open=false;
   function setOpen(v){
@@ -12968,6 +12980,201 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paint();
   setInterval(paint, 2500);
   document.addEventListener('visibilitychange', paint);
+})();
+</script>
+<style>
+/* ===== v3.45ش: أحكام المدود ===== */
+#mdUnder{display:none;flex:0 0 auto;width:100%;max-width:388px;margin:7px auto 0}
+#mdChip{display:none;margin:0 auto;padding:3px 11px;border-radius:999px;
+  font-family:"Noto Naskh Arabic","Amiri Quran",serif;font-size:11px;color:#f0d79a;
+  background:rgba(32,29,20,.92);border:1px solid rgba(194,166,105,.55);white-space:nowrap}
+#mdKey{display:none;flex-wrap:wrap;gap:5px 11px;justify-content:center;align-items:center;
+  font-family:"Noto Naskh Arabic","Amiri Quran",serif;font-size:10.5px;color:#d8cba8;
+  margin-top:6px;padding:6px 8px;border-radius:11px;background:rgba(255,255,255,.05)}
+#mdKey b{font-weight:400;display:inline-flex;align-items:center;gap:4px}
+#mdKey i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#mdKey u{text-decoration:none;font-size:9px;color:#c9b98f}
+#mdKey .md-tag{color:#f0d79a;background:rgba(32,29,20,.92);border:1px solid rgba(194,166,105,.55);
+  border-radius:999px;padding:0 8px;font-size:9.5px}
+.md-tj{-webkit-text-fill-color:currentColor}
+html:not([data-layout="night"]) .md-tj{filter:brightness(.78) saturate(1.05)}
+</style>
+<script>
+/* ===== v3.45ش: أحكام المدود =====
+   الزر في قائمة «إضافات» تحت المايك. ضغطة خفيفة = تلوين ٣ أقسام، ضغطة مطولة = مفصّل.
+   التلوين على كارت الاستماع بس (صفحة المصحف صورة مش نص). البيانات ملف تجويد أوفلاين
+   مبني على quran.ws tajweed-annotations (CC BY 4.0)، ومطابَق حرف-بحرف مع نص التطبيق:
+   أي آية مش متطابقة بتفضل من غير تلوين بدل ما تتلوّن غلط. */
+(function(){
+  var F=[
+    ['tabee','مدّ طبيعي','٢','#E22BA8'],
+    ['badal','مدّ بدل','٢','#FF8A3D'],
+    ['iwad','مدّ عوض','٢','#F2C744'],
+    ['silah','مدّ صلة صغرى','٢','#2FD9A8'],
+    ['leen','مدّ لين','٢','#9BE04A'],
+    ['seven','الألفات السبع','٢','#4ADE80'],
+    ['muttasil','مدّ متصل','٤–٥','#35D6E8'],
+    ['munfasil','مدّ منفصل','٤–٥','#5B8CFF'],
+    ['laz_muth','مدّ لازم كلمي مثقل','٦','#8B5CF6'],
+    ['laz_mukh','مدّ لازم كلمي مخفف','٦','#FB7185'],
+    ['laz_harfi','مدّ لازم حرفي','٦','#F0ABFC']
+  ];
+  var BY={}; F.forEach(function(f){ BY[f[0]]=f; });
+  var C2='#E22BA8', C45='#35D6E8', C6='#8B5CF6';
+  function bucket(k){
+    if(k==='muttasil'||k==='munfasil') return C45;
+    if(k==='laz_muth'||k==='laz_mukh'||k==='laz_harfi') return C6;
+    return C2;
+  }
+  var M={on:false, mode:'3', data:null, busy:false, order:null};
+  window.MADD=M;
+  function chipEl(){ return document.querySelector('.mn-chip[data-k="madd"]'); }
+  function keyEl(){ return document.getElementById('mdKey'); }
+  function underEl(){ return document.getElementById('mdUnder'); }
+  function chipBox(){ return document.getElementById('mdChip'); }
+  function syncChip(){
+    var c=chipEl(); if(c) c.classList.toggle('sel',!!M.on);
+    var b=document.getElementById('mdBtn');
+    if(b){ b.classList.toggle('lit',!!M.on); b.classList.toggle('off',!M.on);
+      b.setAttribute('aria-pressed', M.on?'true':'false'); }
+  }
+  function load(){
+    if(M.busy||M.data) return;
+    M.busy=true;
+    fetch('./tajweed_madd_v1.json',{cache:'force-cache'}).then(function(r){ return r.json(); }).then(function(d){
+      M.data=d; M.order=d.fams.map(function(k){ return BY[k]; }); M.busy=false; paint();
+    }).catch(function(){ M.busy=false; });
+  }
+  function paint(){
+    var u=underEl(); if(u) u.style.display = M.on ? 'block' : 'none';
+    if(!M.on){ var cb=chipBox(); if(cb) cb.style.display='none'; plainAll(); drawKey(); return; }
+    if(!M.data){ load(); drawKey(); return; }
+    var track=document.getElementById('ayTrack'), ay=window.AY;
+    if(track && ay && ay.on && ay.stage!=='bas'){
+      var sps=track.querySelectorAll('.acp');
+      for(var i=0;i<sps.length;i++){
+        var k = i===0 ? ay.idx : (ay.idx+1)%(ay.count||1);
+        paintSpan(sps[i], ay.n, k+1);
+      }
+    }
+    drawKey();
+  }
+  /* التلوين بيقع على الحرف نفسه: ملف البيانات فيه حرف لكل حرف من نص الآية،
+     فأي اختلاف في الطول بينه وبين النص المعروض = منلوّنش (أضمن من التلوين الغلط) */
+  function paintSpan(sp, sura, an){
+    if(!sp) return;
+    var row=M.data.a[String(sura)]; if(!row) return;
+    var str=row[an-1]; if(!str) return;
+    var text=sp.__mdtext;
+    if(text===undefined){
+      var kids=sp.childNodes, tn=null;
+      for(var i=0;i<kids.length;i++){ if(kids[i].nodeType===3){ tn=kids[i]; break; } }
+      if(!tn) return;
+      text=tn.nodeValue||''; sp.__mdtext=text;
+    }
+    if(text.length!==str.length) return;
+    var ano=sp.querySelector('.ano');
+    var frag=document.createDocumentFragment();
+    var p=0,n=str.length;
+    while(p<n){
+      var g=str.charAt(p), q=p+1;
+      while(q<n && str.charAt(q)===g) q++;
+      var seg=text.slice(p,q);
+      if(g==='0'){ frag.appendChild(document.createTextNode(seg)); }
+      else {
+        var f=M.order[parseInt(g,36)-1];
+        var el=document.createElement('span');
+        el.className='md-tj';
+        if(f){ el.setAttribute('data-f',f[0]); el.style.color=(M.mode==='3')?bucket(f[0]):f[3]; }
+        el.textContent=seg;
+        frag.appendChild(el);
+      }
+      p=q;
+    }
+    sp.innerHTML=''; sp.appendChild(frag);
+    if(ano) sp.appendChild(ano);
+  }
+  /* الإطفاء بيرجّع الكارت زي ما كان بالحرف: بنعيد بناء نص الآية الأصلي بدون أي span ملوّن */
+  function plainAll(){
+    var sps=document.querySelectorAll('#ayTrack .acp');
+    for(var i=0;i<sps.length;i++){
+      var sp=sps[i];
+      if(sp.__mdtext===undefined) continue;
+      var ano=sp.querySelector('.ano');
+      sp.innerHTML='';
+      sp.appendChild(document.createTextNode(sp.__mdtext));
+      if(ano) sp.appendChild(ano);
+    }
+  }
+  function dot(c){ return '<i style="background:'+c+'"></i>'; }
+  function drawKey(){
+    var el=keyEl(); if(!el) return;
+    if(!M.on){ el.innerHTML=''; el.style.display='none'; return; }
+    el.style.display='flex';
+    if(M.mode==='3'){
+      el.innerHTML='<b>'+dot(C2)+'مدّ ٢</b><b>'+dot(C45)+'مدّ ٤–٥</b><b>'+dot(C6)+'مدّ ٦</b>';
+    }else{
+      var h='<b class="md-tag">مفصّل</b>';
+      F.forEach(function(f){ h+='<b>'+dot(f[3])+f[1]+'<u>'+f[2]+'</u></b>'; });
+      el.innerHTML=h;
+    }
+  }
+  function showChip(f){
+    var c=chipBox(); if(!c) return;
+    c.textContent=f[1]+' · '+f[2]+' حركات';
+    c.style.display='table';
+  }
+  function hideChip(){ var c=chipBox(); if(c) c.style.display='none'; }
+  M.tap=function(){
+    if(!M.on){ M.mode='3'; M.on=true; load(); } else { M.on=false; }
+    hideChip(); syncChip(); paint();
+  };
+  M.longPress=function(){
+    if(!M.on){ M.mode='detail'; M.on=true; load(); }
+    else { M.mode = (M.mode==='3') ? 'detail' : '3'; }
+    hideChip(); syncChip(); paint();
+  };
+  M.afterBuild=function(){ if(M.on) paint(); };
+  M.isOn=function(){ return !!M.on; };
+  M.modeOf=function(){ return M.mode; };
+  /* لمسة على أي مد في الكارت: اسمه وطوله تحت الكارت، من غير أي لمس للصوت أو الحركة */
+  document.addEventListener('click',function(e){
+    if(!M.on) return;
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var el=t.closest('.md-tj');
+    if(!el) return;
+    var f=BY[el.getAttribute('data-f')];
+    if(f) showChip(f);
+  },true);
+  /* ضغطة خفيفة / مطولة على زر المدود */
+  var holdT=null, holdDone=false;
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var c=t.closest('.mn-chip, #mdBtn');
+    if(!c) return;
+    if(c.classList.contains('mn-chip') && c.getAttribute('data-k')!=='madd') return;
+    holdDone=false;
+    if(holdT) clearTimeout(holdT);
+    holdT=setTimeout(function(){ holdT=null; holdDone=true; M.longPress(); },550);
+  },true);
+  document.addEventListener('pointerup',function(){ if(holdT){ clearTimeout(holdT); holdT=null; } },true);
+  document.addEventListener('pointercancel',function(){ if(holdT){ clearTimeout(holdT); holdT=null; } },true);
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t || !t.closest) return;
+    var c=t.closest('.mn-chip, #mdBtn');
+    if(!c) return;
+    var isRail=c.classList.contains('mn-chip');
+    if(isRail && c.getAttribute('data-k')!=='madd') return;
+    if(holdDone){
+      holdDone=false; e.stopPropagation(); e.preventDefault();
+      if(isRail){ var b=document.getElementById('mnBtn'); if(b) b.click(); }
+      return;
+    }
+    M.tap();
+  },true);
 })();
 </script>
 </body>

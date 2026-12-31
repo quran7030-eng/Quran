@@ -3,7 +3,7 @@
    pages: the Madinah mushaf images from jsDelivr, cached as she reads or when she
           asks for the full download. Kept across app updates.
    audio: never here. Each surah she downloads is stored whole in IndexedDB by the app. */
-const V = '264';
+const V = '266';
 const APP = 'hifzi-';            /* every cache this app owns starts with this */
 const SHELL = APP + 'shell-v' + V;
 const PAGES = APP + 'pages-v1';
@@ -25,7 +25,9 @@ const ASSETS = [
   /* the meanings themselves: in the shell so a card works offline from the first launch */
   './gharib.json',
   /* أسباب النزول: معاها في الهيكل عشان الشيت يشتغل من غير نت */
-  './asbab_s1_v343.json'
+  './asbab_s1_v343.json',
+  /* أحكام المدود: التلوين على كارت الاستماع — أوفلاين من أول تشغيل */
+  './tajweed_madd_v1.json'
 ];
 
 self.addEventListener('install', e => {
