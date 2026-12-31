@@ -1236,8 +1236,15 @@ html[data-layout="night"] .tsm-w.hid{background:rgba(214,178,112,.08);box-shadow
     inset 0 -1px 0 color-mix(in srgb,var(--gold) 16%,transparent);
   -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 #tsGo{margin-bottom:8px}
-#tsSeg button.ts-ico{padding:8px 11px;display:flex;align-items:center}
-#tsSeg button.ts-ico svg{width:15px;height:15px;display:block}
+/* أسباب النزول: بلاطة كريمية بارزة، والقلم الذهبي جوّاها — زي البلاطة اللي بعتتها */
+#tsSeg button.ts-ico{padding:0;width:58px;height:40px;border-radius:50%/50%;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(150,112,38,.55);color:#8A6B26;
+  background:linear-gradient(180deg,#F7F1E4 0%,#F0E7D6 100%);
+  box-shadow:none}
+#tsSeg button.ts-ico svg{width:22px;height:22px;display:block}
+#tsSeg button.ts-ico.on{color:#FFF6DC;border-color:rgba(255,246,212,.6);
+  background:radial-gradient(circle at 84% 42%, #f3e3b4 0%, #dcc07c 32%, #c39a3f 68%, #b0872e 100%);box-shadow:none}
 
 /* ── أسباب النزول: السبب المعتمد — بدون صندوق، الآية في إطار، والسبب تحتها ── */
 .asb-plain{margin:10px 0 2px;text-align:center}
@@ -2061,7 +2068,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.41ش</div>
+      <div class="foot">v3.42ش</div>
     </div>
   </div>
 
@@ -5642,6 +5649,7 @@ function asbSuraHtml(s){
   ks.forEach(function(a){
     const list = su[String(a)] || [];
     const inner = [], xin = [];
+    let ayin = '';
     let from = 0, to = 0;
     list.forEach(function(o){
       if(o && o.h) return;
@@ -5657,9 +5665,10 @@ function asbSuraHtml(s){
       if(hi > to) to = hi;
       inner.push((typeof o==='string') ? o : (o.s || o.t || ''));
       xin.push((typeof o==='string') ? '' : (o.x || ''));
+      if(!ayin && typeof o!=='string' && o.a) ayin = o.a;
     });
     if(!inner.length) return;
-    out += asbCard(s, a, inner, from, to, xin);
+    out += asbCard(s, a, inner, from, to, xin, ayin);
   });
   return out;
 }
@@ -5723,8 +5732,10 @@ function asbBindPress(b){
     tsSetMode('asbab');
   });
 }
-function asbCard(s, a, texts, from, to, xs){
-  let ayah = (window.__ayTextFor ? (window.__ayTextFor(s, a-1) || '') : '');
+function asbCard(s, a, texts, from, to, xs, ayIn){
+  /* نص الآية: الأولوية لنص المصحف المحمّل، ولو مش موجود بناخده من الكارت نفسه (a في الداتا)
+     عشان كل كارت يبقى معاه آيته، زي كارت البقرة */
+  let ayah = (window.__ayTextFor ? (window.__ayTextFor(s, a-1) || '') : '') || ayIn || '';
   /* نص المصحف بيتحمّل مرة واحدة قبل الرسم (tsLoad). لو لسه مش موجود بنحاول مرة واحدة بس،
      عشان الكارت ما يعيدش الرسم لنفسه في لفّة ما بتخلصش */
   if(!ayah && window.__ayTextLoad && !ASB.txtTried){
@@ -5849,6 +5860,7 @@ function tsPaint(){
       if(!list.length) return;
       const txtOf = function(o){ return (typeof o === 'string') ? o : (o.t || ''); };
       const inner = [], xin = [];
+      let ayin = '';
       let from = 0, to = 0;
       list.forEach(function(o){
         if(o && o.h) return;          /* ملاحظات المخرّج عن روايات أخرى، مش رواية */
@@ -5867,10 +5879,11 @@ function tsPaint(){
         const txt = (typeof o === 'string') ? o : (o.s || o.t || '');
         inner.push(txt);
         xin.push((typeof o === 'string') ? '' : (o.x || ''));
+        if(!ayin && typeof o !== 'string' && o.a) ayin = o.a;
       });
       if(!inner.length) return;
       any++;
-      out.push(divFor(s, a) + asbCard(s, a, inner, from, to, xin));
+      out.push(divFor(s, a) + asbCard(s, a, inner, from, to, xin, ayin));
     });
     if(!any) out.push('<div class="asb-none" style="padding:16px 6px;text-align:center">لا يوجد</div>');
     }
