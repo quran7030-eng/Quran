@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.53ش</div>
+      <div class="foot">v3.54ش</div>
     </div>
   </div>
 
@@ -13042,7 +13042,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
   function underEl(){ return document.getElementById('mdUnder'); }
   function chipBox(){ return document.getElementById('mdChip'); }
   function syncChip(){
-    var c=chipEl(); if(c) c.classList.toggle('sel',!!M.on);
+    var c=chipEl(); if(c && !window.TX) c.classList.toggle('sel',!!M.on);
     var b=document.getElementById('mdBtn');
     if(b){ b.classList.toggle('lit',!!M.on); b.classList.toggle('off',!M.on);
       b.setAttribute('aria-pressed', M.on?'true':'false'); }
@@ -13216,7 +13216,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
 })();
 </script>
 
-<!-- v3.53ش: النسخة النصية — المصحف النصي ٦٠٤ صفحة يتفتح من أيقونة المدود -->
+<!-- v3.54ش: النسخة النصية — المصحف النصي ٦٠٤ صفحة يتفتح من أيقونة المدود -->
 <script>
 (function(){
   var NS='http://www.w3.org/2000/svg';
@@ -13239,7 +13239,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     +'font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;direction:rtl';
   box.appendChild(key);
   wrap.appendChild(box);
-  var PAL=['#141008','#E22BA8','#35D6E8','#8B5CF6','#8a6a2a'];
+  var PAL=['#000000','#E22BA8','#35D6E8','#8B5CF6','#8a6a2a'];
   var FC=['#E22BA8','#F97316','#B58900','#0D9488','#84CC16','#16A34A','#2563EB','#7C3AED','#C026D3','#DB2777','#0EA5E9'];
   var FN=['مدّ طبيعي','مدّ بدل','مدّ عوض','مدّ صلة صغرى','مدّ لين','الألفات السبع','مدّ متصل','مدّ منفصل','مدّ لازم كلمي مثقل','مدّ لازم كلمي مخفف','مدّ لازم حرفي'];
   var FS=['٢','٢','٢','٢','٢','٢','٤–٥','٤–٥','٦','٦','٦'];
@@ -13258,7 +13258,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     if(TX.db) return Promise.resolve(TX.db);
     if(TX.dbr) return TX.dbr;
     function getDB(u){ return fetch(u,{cache:'force-cache'}).then(function(r){ if(!r.ok) throw new Error('nf'); return r.json(); }); }
-    TX.dbr=getDB('db.json').catch(function(){ return getDB('txt/db.json'); }).then(function(j){
+    TX.dbr=getDB('db.json?v=354').catch(function(){ return getDB('txt/db.json?v=354'); }).then(function(j){
       TX.db=j;
       var d=document.createElementNS(NS,'defs'), out='';
       for(var k in j.g) out+='<path id="g'+k+'" d="'+j.g[k]+'"/>';
@@ -13301,6 +13301,44 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     }catch(e){}
     return (window.TG && TG.page) || 1;
   }
+  var BGB='#151210', BGG='#c9a44e', BGL='#ecd9a6', BGD='#8a6520';
+  function txBand(bt,bh,su){
+    var x=12, w=366, h=bh, ymid=bt+bh*0.5, ybot=bt+bh, cx=x+w/2;
+    var nm='\u0633\u064f\u0648\u0631\u064e\u0629\u064f '+((typeof SURAHS!=='undefined'&&SURAHS[su-1])||'');
+    var nw=nm.length*6.6, cl=cx-(nw/2+13), cr=cx+(nw/2+13);
+    var o='<g><rect x="'+x+'" y="'+bt+'" width="'+w+'" height="'+h+'" fill="'+BGB+'"/>';
+    [0.9,3.0,h-3.0,h-0.9].forEach(function(dy){
+      o+='<path d="M'+(x+0.5)+' '+(bt+dy)+' H'+(x+w-0.5)+'" stroke="'+BGG+'" stroke-width="0.6" stroke-linecap="round" opacity="0.9"/>';
+    });
+    var amp=h*0.19, lam=30.0;
+    [0,Math.PI].forEach(function(ph){
+      var pts='';
+      for(var xx=x+8;xx<=x+w-8;xx+=2){ pts+=xx.toFixed(1)+' '+(ymid+amp*Math.sin(2*Math.PI*(xx-x)/lam+ph)).toFixed(1)+' '; }
+      o+='<polyline points="'+pts+'" fill="none" stroke="'+BGG+'" stroke-width="0.85" stroke-linecap="round" opacity="0.95"/>';
+    });
+    function star(c2,y2,r){
+      var pp='';
+      for(var i=0;i<16;i++){ var a=Math.PI*i/8, rr=(i%2===0)?r:r*0.42; pp+=(c2+rr*Math.cos(a)).toFixed(2)+','+(y2+rr*Math.sin(a)).toFixed(2)+' '; }
+      return '<polygon points="'+pp+'" fill="'+BGL+'" stroke="'+BGD+'" stroke-width="0.35"/>';
+    }
+    var xx=x+8+lam/4, kk=0;
+    while(xx<x+w-10){
+      if(xx>cl-8 && xx<cr+8){ xx+=lam/2; continue; }
+      if(kk%4===0){ var kz=4.2;
+        o+='<path d="M'+(xx-kz)+' '+(ymid-kz)+' L'+(xx+kz)+' '+(ymid+kz)+' M'+(xx-kz)+' '+(ymid+kz)+' L'+(xx+kz)+' '+(ymid-kz)+'" stroke="'+BGG+'" stroke-width="0.7"/>';
+        o+='<rect x="'+(xx-kz)+'" y="'+(ymid-kz)+'" width="'+(2*kz)+'" height="'+(2*kz)+'" fill="none" stroke="'+BGD+'" stroke-width="0.55" opacity="0.9"/>';
+      } else if(kk%2===0){ o+=star(xx, ymid-amp*1.15, h*0.13); }
+      else { o+=star(xx, ymid+amp*1.15, h*0.11); }
+      kk++; xx+=lam/2;
+    }
+    var yb=bt+bh-2.2;
+    var arch='M'+cl+' '+yb+' L'+cl+' '+(bt+bh*0.44)+' Q'+cl+' '+(bt+3.0)+' '+cx+' '+(bt+1.8)+' Q'+cr+' '+(bt+3.0)+' '+cr+' '+(bt+bh*0.44)+' L'+cr+' '+yb+' Z';
+    o+='<path d="'+arch+'" fill="'+BGB+'" stroke="'+BGG+'" stroke-width="1.1" stroke-linejoin="round"/>';
+    o+='<circle cx="'+cx+'" cy="'+(bt+0.6)+'" r="'+(bh*0.035)+'" fill="'+BGL+'"/>';
+    o+='<text x="'+cx+'" y="'+(bt+bh*0.5+4.8)+'" text-anchor="middle" font-family="UH9,AmiriQuran,serif" font-size="14" fill="#f4e8c8">'+nm+'</text>';
+    return o+'</g>';
+  }
+
   function paint(){
     if(!TX.on) return;
     var p=curPage();
@@ -13309,8 +13347,9 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
       var data=db.p[p-1];
       if(!data) return;
       var cnt=new Array(11).fill(0);
-      var s='<rect x="0" y="0" width="390" height="590" fill="#f8f2e0"/>'
+      var s='<rect x="0" y="0" width="390" height="590" fill="#ffffff"/>'
            +'<rect x="1.5" y="1.5" width="387" height="587" fill="none" stroke="#c9a44e" stroke-width="3" rx="6"/>';
+      if(data.H){ for(var hh=0;hh<data.H.length;hh++){ s+=txBand(data.H[hh][0],data.H[hh][1],data.H[hh][2]); } }
       for(var i=0;i<data.L.length;i++){
         var flat=data.L[i], sm=flat[1]/1e6, n=flat[2];
         for(var j=0;j<n;j++){
@@ -13329,12 +13368,13 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     });
   }
 
-  function show(v){ TX.on=!!v; if(!TX.on){ box.style.display='none'; return; } sync(); paint(); }
+  function show(v){ TX.on=!!v; if(!TX.on){ box.style.display='none'; sync(); return; } sync(); paint(); }
   function setMode(m){ TX.mode=m; if(TX.on) paint(); }
 
   TX.tap=function(){ if(!TX.on){ TX.mode=3; show(true); } else if(TX.mode===11){ setMode(3); } else { show(false); } };
   TX.hold=function(){ if(!TX.on){ TX.mode=11; show(true); } else setMode(TX.mode===11?3:11); };
   TX.show=show; TX.paint=paint;
+  sync();
 
   /* تبديل الصفحة أثناء وضع النص */
   setInterval(function(){ if(TX.on && curPage()!==TX.page) paint(); }, 400);
