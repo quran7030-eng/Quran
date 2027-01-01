@@ -2073,7 +2073,7 @@ body:has(#wirdCard.on) #mnDock{display:none}
   <div id="listScroll">
     <div class="shell">
       <ul class="surahs" id="surahList"></ul>
-      <div class="foot">v3.54ش</div>
+      <div class="foot">v3.56ش</div>
     </div>
   </div>
 
@@ -12961,6 +12961,49 @@ html[data-layout="night"] #vsmToast{background:#1a1c20;color:#f0e6cf;border-colo
   paintSleep(); paintQueue();
 })();
 </script>
+<style id="ahkCss">
+/* ===== v3.56ش: الأحكام كاملة ===== */
+.md-hit,.md-tj{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.md-tj.press{background:rgba(90,60,10,.18);border-radius:4px;box-shadow:0 0 0 3px rgba(90,60,10,.18)}
+html:not([data-layout="night"]) .ahk-c{filter:brightness(.78) saturate(1.05)}
+.ahk-row{display:flex;align-items:center;gap:9px;padding:6px 4px;border-bottom:1px solid var(--line)}
+.ahk-row:last-child{border-bottom:0}
+.ahk-row i{width:14px;height:14px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1px rgba(0,0,0,.10)}
+.ahk-row b{font-size:14.5px;font-weight:600;color:var(--ink)}
+.ahk-row span{margin-inline-start:auto;font-size:11.5px;color:#8a7a4e}
+.ahk-foot{display:flex;align-items:center;justify-content:center}
+.ahk-sw{width:46px;height:26px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent);
+  background:rgba(0,0,0,.10);padding:0;position:relative;transition:background .18s}
+.ahk-sw i{position:absolute;top:2px;inset-inline-start:2px;width:19px;height:19px;border-radius:50%;
+  background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s}
+.ahk-sw.on{background:linear-gradient(180deg,#d9b264,#b98f33);border-color:#b98f33}
+.ahk-sw.on i{transform:translateX(-20px)}
+</style>
+<div class="ts-wrap" id="ahkSheet">
+  <div class="ts-back" id="ahkBack"></div>
+  <div class="ts" id="ahkPane">
+    <div class="ts-grip"></div>
+    <div class="ts-seg"><button class="ts-close" id="ahkX" aria-label="إغلاق"><svg viewBox="4 4 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button><button class="on">أحكام التجويد</button></div>
+    <div class="ts-body" id="ahkBody"><div class="ahk-row"><i style="background:#E22BA8"></i><b>مدّ ٢</b><span>حركتان</span></div><div class="ahk-row"><i style="background:#35D6E8"></i><b>مدّ ٤–٥</b><span>متصل ومنفصل</span></div><div class="ahk-row"><i style="background:#8B5CF6"></i><b>مدّ ٦</b><span>لازم</span></div><div class="ahk-row"><i style="background:#008100"></i><b>غنّة</b><span>حركتان</span></div><div class="ahk-row"><i style="background:#005C5E"></i><b>إخفاء</b><span>غنّة مخفاة</span></div><div class="ahk-row"><i style="background:#453E00"></i><b>إدغام</b><span>بغنة وبغير غنة</span></div><div class="ahk-row"><i style="background:#AA5707"></i><b>إقلاب</b><span>ميم مكان نون</span></div><div class="ahk-row"><i style="background:#79171C"></i><b>قلقلة</b><span>قِطْبُ جَدٍّ</span></div><div class="ahk-row"><i style="background:#746B6D"></i><b>لا تُنطق</b><span>همزة وصل ولام شمسية</span></div></div>
+    <div class="ts-foot"><div class="ahk-foot"><button class="ahk-sw on" id="ahkSw" role="switch" aria-checked="true"><i></i></button></div></div>
+  </div>
+</div>
+<script>
+(function(){
+  var sh=document.getElementById('ahkSheet'), sw=document.getElementById('ahkSw');
+  function syncSw(){ var M=window.MADD; if(!sw||!M) return; var on=M.isOn(); sw.classList.toggle('on',!!on); sw.setAttribute('aria-checked',on?'true':'false'); }
+  window.AHK_sync=syncSw;
+  window.AHK_open=function(){ if(sh) sh.classList.add('open'); syncSw(); };
+  window.AHK_close=function(){ if(sh) sh.classList.remove('open'); };
+  var b=document.getElementById('ahkBack'); if(b) b.addEventListener('click',window.AHK_close);
+  var x=document.getElementById('ahkX'); if(x) x.addEventListener('click',window.AHK_close);
+  if(sw) sw.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    var M=window.MADD; if(!M) return;
+    M.tap(); syncSw();
+  });
+})();
+</script>
 </body><script>
 /* تنبيه ورد الحفظ على الدرع نفسه — بينوّر وينطفى لحد ما تخلّص ورد اليوم،
    وبعدها يبقى معبّى ثابت لحد بكره. */
@@ -13035,7 +13078,52 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     if(k==='laz_muth'||k==='laz_mukh'||k==='laz_harfi') return C6;
     return C2;
   }
-  var M={on:false, mode:'3', data:null, busy:false, order:null};
+  var M={on:false, mode:'nine', data:null, busy:false, order:null};
+  /* ===== v3.56ش: الستة اللي مش مدّ — من ملف الأحكام، بألوانها الجديدة ===== */
+  var SIX={'ghunnah':'#008100','ikhafa':'#005C5E','idgham':'#453E00','iqlab':'#AA5707','qalaqah':'#79171C','silent':'#746B6D'};
+  var AHK=null, AHKbusy=false;
+  function ahkLoad(){
+    if(AHK||AHKbusy) return;
+    AHKbusy=true;
+    fetch('./tajweed_ahkam_v1.json',{cache:'force-cache'}).then(function(r){ return r.json(); }).then(function(d){
+      AHK=d; AHKbusy=false; if(M.on) paint();
+    }).catch(function(){ AHKbusy=false; });
+  }
+  function escH(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function wrapSix(t,col){ return col? '<span class="ahk-c" style="color:'+col+'">'+escH(t)+'</span>' : escH(t); }
+  /* الستة بيتحطّوا على الحروف اللي مش مدّ. أي حرف جوه مدّ بيفضل بلونه — المدّ ما بيتغيّرش */
+  function sixPaintSpan(sp, sura, an){
+    if(!AHK || !sp || !M.on) return;
+    var row=AHK.a[String(sura)]; if(!row) return;
+    var code=row[an-1]; if(!code) return;
+    var ano=sp.querySelector('.ano');
+    if(ano) ano.remove();
+    var parts=[], total=0, n, nd;
+    for(n=0;n<sp.childNodes.length;n++){
+      nd=sp.childNodes[n];
+      if(nd.nodeType===3){ parts.push({t:nd.nodeValue,col:null,df:null,ahk:0}); total+=nd.nodeValue.length; }
+      else if(nd.classList && nd.classList.contains('md-tj')){ parts.push({t:nd.textContent,col:nd.style.color,df:nd.getAttribute('data-f'),ahk:0}); total+=nd.textContent.length; }
+      else if(nd.classList && nd.classList.contains('ahk-c')){ parts.push({t:nd.textContent,col:nd.style.color,df:null,ahk:1}); total+=nd.textContent.length; }
+    }
+    if(total!==code.length){ if(ano) sp.appendChild(ano); return; }
+    var out='', off=0, p, pt, buf, cur, c, g, fam, col;
+    for(p=0;p<parts.length;p++){
+      pt=parts[p];
+      if(pt.col){ out+='<span class="'+(pt.ahk?'ahk-c':'md-tj')+'" data-f="'+(pt.df||'')+'" style="color:'+pt.col+'">'+escH(pt.t)+'</span>'; off+=pt.t.length; continue; }
+      buf=''; cur=null;
+      for(c=0;c<pt.t.length;c++){
+        g=code.charAt(off+c);
+        fam = g==='0'?null:AHK.fams[parseInt(g,36)-1];
+        col = (fam && SIX[fam]) ? SIX[fam] : null;
+        if(col!==cur){ if(buf) out+=wrapSix(buf,cur); buf=''; cur=col; }
+        buf+=pt.t.charAt(c);
+      }
+      if(buf) out+=wrapSix(buf,cur);
+      off+=pt.t.length;
+    }
+    sp.innerHTML=out;
+    if(ano) sp.appendChild(ano);
+  }
   window.MADD=M;
   function chipEl(){ return document.querySelector('.mn-chip[data-k="madd"]'); }
   function keyEl(){ return document.getElementById('mdKey'); }
@@ -13064,7 +13152,9 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
       for(var i=0;i<sps.length;i++){
         var k = i===0 ? ay.idx : (ay.idx+1)%(ay.count||1);
         paintSpan(sps[i], ay.n, k+1);
+        sixPaintSpan(sps[i], ay.n, k+1);
       }
+      if(!AHK) ahkLoad();
     }
     drawKey();
   }
@@ -13112,7 +13202,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
         if(tr[1]){
           var el=document.createElement('span');
           el.className='md-tj';
-          if(f){ el.setAttribute('data-f',f[0]); el.style.color=(M.mode==='3')?bucket(f[0]):f[3]; }
+          if(f){ el.setAttribute('data-f',f[0]); el.style.color=(M.mode==='detail')?f[3]:bucket(f[0]); }
           el.textContent=tr[1];
           frag.appendChild(el);
         }
@@ -13142,6 +13232,10 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
     el.style.display='flex';
     if(M.mode==='3'){
       el.innerHTML='<b>'+dot(C2)+'مدّ ٢</b><b>'+dot(C45)+'مدّ ٤–٥</b><b>'+dot(C6)+'مدّ ٦</b>';
+    }else if(M.mode==='nine'){
+      el.innerHTML='<b>'+dot(C2)+'مدّ ٢</b><b>'+dot(C45)+'مدّ ٤–٥</b><b>'+dot(C6)+'مدّ ٦</b>'
+        +'<b>'+dot(SIX.ghunnah)+'غنّة</b><b>'+dot(SIX.ikhafa)+'إخفاء</b><b>'+dot(SIX.idgham)+'إدغام</b>'
+        +'<b>'+dot(SIX.iqlab)+'إقلاب</b><b>'+dot(SIX.qalaqah)+'قلقلة</b><b>'+dot(SIX.silent)+'لا تُنطق</b>';
     }else{
       /* المفصّل رجع زي ما كان، بس النقط من الـ٣ ألوان — مفيش أخضر */
       var h='<b class="md-tag">مفصّل</b>';
@@ -13151,7 +13245,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
   }
   function showChip(f){
     var c=chipBox(); if(!c) return;
-    if(M.mode==='3'){
+    if(M.mode!=='detail'){
       var col=bucket(f[0]);
       var len = (col===C45) ? '٤–٥' : ((col===C6) ? '٦' : '٢');
       c.textContent='مدّ '+len+' · '+len+' حركات';
@@ -13162,27 +13256,60 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
   }
   function hideChip(){ var c=chipBox(); if(c) c.style.display='none'; }
   M.tap=function(){
-    if(!M.on){ M.mode='3'; M.on=true; load(); } else { M.on=false; }
+    if(!M.on){ M.mode='nine'; M.on=true; load(); } else { M.on=false; }
     hideChip(); syncChip(); paint();
   };
   M.longPress=function(){
     if(!M.on){ M.mode='detail'; M.on=true; load(); }
-    else { M.mode = (M.mode==='3') ? 'detail' : '3'; }
+    else { M.mode = (M.mode==='detail') ? '3' : 'detail'; }
     hideChip(); syncChip(); paint();
   };
+  M.setMode=function(m){ if(!M.on){ M.on=true; load(); } M.mode=m; hideChip(); syncChip(); paint(); };
+  M.setOn=function(v){ if(v){ if(!M.on){ M.mode='nine'; M.on=true; load(); } } else { M.on=false; } hideChip(); syncChip(); paint(); };
   M.afterBuild=function(){ if(M.on) paint(); };
   M.isOn=function(){ return !!M.on; };
   M.modeOf=function(){ return M.mode; };
   /* لمسة على أي مد في الكارت: اسمه وطوله تحت الكارت، من غير أي لمس للصوت أو الحركة */
-  document.addEventListener('click',function(e){
-    if(!M.on) return;
-    var t=e.target;
-    if(!t || !t.closest) return;
-    var el=t.closest('.md-tj');
-    if(!el) return;
-    var f=BY[el.getAttribute('data-f')];
-    if(f) showChip(f);
+  /* ===== v3.56ش: تلات مستويات على علامة المدّ =====
+     لمسة = المدود التلاتة · ٦٢٠ مللي = الأنواع الـ١١ · ٣ ثواني = الأحكام كاملة.
+     أي حركة أكتر من ١٢ بكسل أو رفع الصباع بيلغي اللي بعده. */
+  var G={t1:null,t2:null,el:null,x0:0,y0:0,fired:0,idx:null};
+  function gStop(){ if(G.t1){clearTimeout(G.t1);G.t1=null;} if(G.t2){clearTimeout(G.t2);G.t2=null;} if(G.el){G.el.classList.remove('press');} G.el=null; G.fired=0; G.idx=null; }
+  function gMark(){
+    /* التظليل بيفضل على نفس الحرف بعد ما التلوين يتعاد بناؤه */
+    if(!G.el) return;
+    var all=document.querySelectorAll('#ayTrack .md-tj');
+    for(var i=0;i<all.length;i++){ if(all[i]===G.el) G.idx=i; }
+    G.el=null;
+  }
+  function gRestore(){
+    if(G.idx===null) return;
+    var all=document.querySelectorAll('#ayTrack .md-tj');
+    if(all[G.idx]){ all[G.idx].classList.add('press'); G.el=all[G.idx]; }
+  }
+  function gL2(){ G.t1=null; if(!G.el) return; G.fired=1; gMark(); M.setMode('detail'); gRestore(); }
+  function gL3(){ G.t2=null; if(!G.el) return; G.fired=2; gMark(); M.setMode('nine'); gRestore(); if(window.AHK_open) window.AHK_open(); }
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target; if(!t || !t.closest) return;
+    var el=t.closest('#ayTrack .md-tj'); if(!el) return;
+    gStop();
+    G.el=el; G.x0=e.clientX||0; G.y0=e.clientY||0; G.fired=0; G.idx=null;
+    el.classList.add('press');
+    G.t1=setTimeout(gL2,620);
+    G.t2=setTimeout(gL3,3000);
   },true);
+  document.addEventListener('pointermove',function(e){
+    if(!G.el) return;
+    var dx=(e.clientX||0)-G.x0, dy=(e.clientY||0)-G.y0;
+    if(dx*dx+dy*dy > 144) gStop();
+  },true);
+  document.addEventListener('pointerup',function(e){
+    if(!G.el) return;
+    var f=BY[G.el.getAttribute('data-f')], fired=G.fired;
+    gStop();
+    if(fired===0 && f){ M.setMode('3'); showChip(f); }
+  },true);
+  document.addEventListener('pointercancel',function(){ gStop(); },true);
   /* ضغطة خفيفة / مطولة على زر المدود */
   var holdT=null, holdDone=false;
   document.addEventListener('pointerdown',function(e){
@@ -13216,7 +13343,7 @@ html:not([data-layout="night"]) #mdKey .md-tag{color:#2b2416;border-color:rgba(2
 })();
 </script>
 
-<!-- v3.54ش: النسخة النصية — المصحف النصي ٦٠٤ صفحة يتفتح من أيقونة المدود -->
+<!-- v3.56ش: النسخة النصية — المصحف النصي ٦٠٤ صفحة يتفتح من أيقونة المدود -->
 <script>
 (function(){
   var NS='http://www.w3.org/2000/svg';
